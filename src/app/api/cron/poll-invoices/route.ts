@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { pollSupplierInvoices } from '@/lib/imap-poller';
 
-// Vercel cron invokes GET with the Authorization header set to CRON_SECRET.
+// Called by the Railway cron service (curl) with Authorization: Bearer CRON_SECRET.
 export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization');
   if (

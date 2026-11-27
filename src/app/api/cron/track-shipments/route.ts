@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { checkDispatchedShipments } from '@/lib/tracking';
 
 // Daily: ask each dispatched order's courier whether it has been delivered.
-// Vercel cron invokes GET with the Authorization header set to CRON_SECRET.
+// Called by the Railway cron service (curl) with Authorization: Bearer CRON_SECRET.
 export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization');
   if (process.env.CRON_SECRET && authHeader !== `Bearer ${process.env.CRON_SECRET}`) {

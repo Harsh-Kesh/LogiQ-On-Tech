@@ -266,7 +266,7 @@ export async function sendComposedEmail(
 
 export async function sendVendorApprovalEmail(vendorEmail: string, companyName: string) {
   const subject = 'Vendor Application Approved — LogiQ-On Tech';
-  const portalUrl = 'https://logi-q-on-tech-git-dev-myh-itch.vercel.app/dashboard/vendor';
+  const portalUrl = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/dashboard/vendor`;
   const html = renderEmailShell({
     eyebrow: 'Vendor Governance',
     heading: 'Application Approved',
