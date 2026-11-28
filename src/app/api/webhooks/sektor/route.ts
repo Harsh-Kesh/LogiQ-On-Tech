@@ -1,7 +1,7 @@
 // Sektor delivery status webhook — POST /api/webhooks/sektor
 // Sektor calls this URL whenever an order's fulfilment status changes.
 // Configure in Sektor portal: Webhook URL = https://yourdomain.com/api/webhooks/sektor
-// Set SEKTOR_WEBHOOK_SECRET in Vercel env vars to the secret Sektor provides.
+// Set SEKTOR_WEBHOOK_SECRET in Railway variables (production → web) to the secret Sektor provides.
 //
 // Status progression Sektor sends:
 //   PROCESSING       → order received by Sektor, being picked

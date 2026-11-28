@@ -1,5 +1,5 @@
 // MYOB OAuth callback — exchanges the authorization code for tokens.
-// Displays the refresh_token for the admin to copy into Vercel env vars.
+// Displays the refresh_token for the admin to copy into Railway variables.
 
 import { NextResponse } from 'next/server';
 
@@ -81,10 +81,10 @@ export async function GET(req: Request) {
 <head><title>MYOB Connected</title></head>
 <body style="font-family:sans-serif;padding:40px;max-width:700px;margin:0 auto">
   <h2 style="color:#16a34a">✓ MYOB Authorization Successful</h2>
-  <p>Copy the values below into your <strong>Vercel Environment Variables</strong>.</p>
+  <p>Copy the values below into your <strong>Railway variables</strong> (production → web → Variables).</p>
 
   <h3 style="margin-top:32px">1. Refresh Token (most important — store this)</h3>
-  <p style="color:#64748b;font-size:14px">Add this as <code>MYOB_REFRESH_TOKEN</code> in Vercel. It auto-renews and never expires as long as it's used regularly.</p>
+  <p style="color:#64748b;font-size:14px">Add this as <code>MYOB_REFRESH_TOKEN</code> in Railway. It auto-renews and never expires as long as it's used regularly.</p>
   <textarea
     rows="3"
     onclick="this.select()"
@@ -104,7 +104,7 @@ export async function GET(req: Request) {
     <tbody>${fileRows}</tbody>
   </table>
 
-  <h3 style="margin-top:32px">3. Vercel env vars summary</h3>
+  <h3 style="margin-top:32px">3. Railway variables summary</h3>
   <table style="width:100%;border-collapse:collapse;font-size:13px">
     <tr><td style="padding:6px;border:1px solid #e2e8f0;font-family:monospace">MYOB_CLIENT_ID</td><td style="padding:6px;border:1px solid #e2e8f0">Already set</td></tr>
     <tr><td style="padding:6px;border:1px solid #e2e8f0;font-family:monospace">MYOB_CLIENT_SECRET</td><td style="padding:6px;border:1px solid #e2e8f0">Already set</td></tr>
@@ -113,7 +113,7 @@ export async function GET(req: Request) {
   </table>
 
   <p style="margin-top:24px;color:#64748b;font-size:13px">
-    After adding these to Vercel, redeploy and MYOB is fully connected.
+    After adding these to Railway (it redeploys automatically), MYOB is fully connected.
     The refresh token will auto-renew on every API call — no manual rotation needed.
   </p>
 </body>

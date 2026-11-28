@@ -10,7 +10,7 @@ import { graph, graphConfigured, mailboxPath, senderMailbox, toRecipients } from
 // emailButton) and wrap the result in renderEmailShell().
 
 const BRAND_GRADIENT = 'linear-gradient(90deg, #4C3AE3 0%, #06B6D4 100%)';
-// Same env var the Stripe checkout success_url already relies on — Vercel sets
+// Same env var the Stripe checkout success_url already relies on — Railway sets
 // it to the real production domain, so this resolves correctly once deployed.
 const LOGO_URL = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/images/logo.png`;
 const INK = '#0f172a';
