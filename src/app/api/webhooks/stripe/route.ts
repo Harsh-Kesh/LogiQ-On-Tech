@@ -47,6 +47,13 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
   const session = event.data.object as Stripe.Checkout.Session;
   const sessionId = session.id;
 
+  // Dev, pre-production and production share one Stripe account, so every environment's
+  // webhook receives every checkout. Only handle sessions this environment created.
+  const appUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+  if (session.success_url && !session.success_url.startsWith(`${appUrl}/`)) {
+    return NextResponse.json({ received: true, ignored: 'other environment' });
+  }
+
   // Idempotency guard — if we already processed this session, skip
   const existing = await prisma.storefrontOrder.findUnique({ where: { stripeSessionId: sessionId } });
   if (existing) {
