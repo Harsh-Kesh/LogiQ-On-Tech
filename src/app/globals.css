@@ -7,7 +7,7 @@
    Palette:  --bg white canvas / --ink near-black navy / --indigo + --violet
              brand gradient / --cyan scan accent / --mist cool-grey panels
    Type:     Space Grotesk (display) · Inter (body) · IBM Plex Mono (utility)
-             loaded via next/font/google in layout.tsx as --ff-display /
+             self-hosted via next/font/local in layout.tsx as --ff-display /
              --ff-body / --ff-mono, then aliased below.
    Signature: the "barcode rule" + sweeping scan-line — a literal nod to
              barcode/RFID data-capture, used sparingly as the one motif.

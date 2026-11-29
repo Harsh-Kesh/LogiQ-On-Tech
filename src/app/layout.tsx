@@ -1,27 +1,32 @@
 import type { Metadata } from 'next';
-import { Space_Grotesk, Inter, IBM_Plex_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 import './stitch.css';
 import { Providers } from '@/components/Providers';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--ff-display",
+// Self-hosted (latin subset from Google Fonts) — next/font/google downloads fonts at
+// build time and intermittently failed Railway builds when that download failed.
+// Space Grotesk and Inter are variable fonts, so one file covers every weight.
+const spaceGrotesk = localFont({
+  src: './fonts/SpaceGrotesk-latin.woff2',
+  weight: '500 700',
+  variable: '--ff-display',
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--ff-body",
+const inter = localFont({
+  src: './fonts/Inter-latin.woff2',
+  weight: '400 700',
+  variable: '--ff-body',
 });
 
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  variable: "--ff-mono",
+const plexMono = localFont({
+  src: [
+    { path: './fonts/IBMPlexMono-500-latin.woff2', weight: '500' },
+    { path: './fonts/IBMPlexMono-600-latin.woff2', weight: '600' },
+  ],
+  variable: '--ff-mono',
 });
 
 export const metadata: Metadata = {
