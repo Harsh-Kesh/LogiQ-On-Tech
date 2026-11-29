@@ -5,6 +5,7 @@ export const dynamic = 'force-dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, ExternalLink, FileText, Mail, Receipt } from 'lucide-react';
+import EmailFrame from '@/components/email/EmailFrame';
 
 interface ReceivedEmail { id: string; to: string; subject: string; sentAt: string; orderId?: string | null }
 
@@ -117,7 +118,7 @@ export default function AccountsMailboxPage() {
               {html === null ? (
                 <div className="flex items-center justify-center h-full text-slate-400 text-sm">Loading…</div>
               ) : (
-                <iframe srcDoc={html} sandbox="" className="flex-1 w-full border-0 bg-white" title={selected.subject} />
+                <EmailFrame html={html} className="flex-1 w-full border-0 bg-white" title={selected.subject} />
               )}
             </>
           )}

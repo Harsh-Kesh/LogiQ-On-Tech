@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useCallback, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
+import EmailFrame from '@/components/email/EmailFrame';
 import {
   Search, Package, ShoppingCart, FileText, ChevronRight, ExternalLink,
   Shield, Truck, CreditCard, Mail, CheckCircle2, AlertCircle, Clock, Download, X, Loader2
@@ -248,7 +249,7 @@ function EmailPreviewModal({ emailId, onClose }: { emailId: string; onClose: () 
             <div className="flex items-center justify-center h-full text-sm font-semibold" style={{ color: '#991b1b' }}>{error}</div>
           )}
           {!loading && detail && (
-            <iframe srcDoc={detail.html} className="w-full h-full border-0 bg-white" title={detail.subject} sandbox="allow-same-origin" />
+            <EmailFrame html={detail.html} className="w-full h-full border-0 bg-white" title={detail.subject} />
           )}
         </div>
       </div>

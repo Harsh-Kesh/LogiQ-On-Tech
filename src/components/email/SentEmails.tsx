@@ -4,6 +4,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { RefreshCw, Mail } from 'lucide-react';
+import EmailFrame from './EmailFrame';
 
 interface EmailSummary {
   id: string;
@@ -174,12 +175,7 @@ export default function SentEmails() {
               </div>
               {/* iframe render */}
               <div className="flex-1 overflow-hidden">
-                <iframe
-                  srcDoc={detail.html}
-                  className="w-full h-full border-0 bg-white"
-                  title={detail.subject}
-                  sandbox="allow-same-origin"
-                />
+                <EmailFrame html={detail.html} className="w-full h-full border-0 bg-white" title={detail.subject} />
               </div>
             </div>
           ) : null}
