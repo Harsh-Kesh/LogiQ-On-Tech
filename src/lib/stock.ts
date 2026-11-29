@@ -220,9 +220,13 @@ export async function addStockLedgerEntry(entry: Omit<StockLedgerEntry, 'id' | '
  * Evaluates sum(quantityDelta) for every item, warehouse, and bin location.
  */
 export async function calculateStockOnHand(): Promise<StockOnHandItem[]> {
-  const ledger = await loadPersistentStockLedger();
+  // Independent reads: run them together, not one DB round trip after another.
+  const [ledger, orders, salesOrders] = await Promise.all([
+    loadPersistentStockLedger(),
+    loadPersistentOrders(),
+    loadSalesOrders(),
+  ]);
   const stockMap = new Map<string, StockOnHandItem>();
-  const orders = await loadPersistentOrders();
   const reservedMap = new Map<string, number>();
 
   for (const order of orders) {
@@ -242,7 +246,6 @@ export async function calculateStockOnHand(): Promise<StockOnHandItem[]> {
   // one warehouse's undispatched share that must stay reserved (not up for grabs by
   // another order's allocation) until every warehouse has actually shipped.
   const soReservations = new Map<string, number>(); // key: warehouseCode___sku
-  const salesOrders = await loadSalesOrders();
   for (const so of salesOrders) {
     if (['PARTIALLY_ALLOCATED', 'ALLOCATED', 'PARTIALLY_DISPATCHED', 'READY_FOR_DISPATCH'].includes(so.status)) {
       for (const line of so.lines) {

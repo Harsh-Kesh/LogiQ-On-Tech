@@ -77,9 +77,8 @@ function toPublicProduct(item: PersistentProduct, categories: CategoryItem[], av
 }
 
 export async function getPublishedProducts(categorySlug?: string): Promise<PublicProduct[]> {
-  const products = Object.values(await loadPersistentProducts()).filter(isPublished);
-  const categories = await loadCategories();
-  const availability = await availabilityBySku();
+  const [all, categories, availability] = await Promise.all([loadPersistentProducts(), loadCategories(), availabilityBySku()]);
+  const products = Object.values(all).filter(isPublished);
   let mapped = products.map((p) => toPublicProduct(p, categories, availability));
   if (categorySlug) {
     mapped = mapped.filter((p) => categorySlugChain(p.categoryId, categories).includes(categorySlug));
@@ -88,9 +87,8 @@ export async function getPublishedProducts(categorySlug?: string): Promise<Publi
 }
 
 export async function getPublishedProductBySku(sku: string): Promise<PublicProduct | null> {
-  const products = Object.values(await loadPersistentProducts()).filter(isPublished);
-  const categories = await loadCategories();
-  const availability = await availabilityBySku();
+  const [all, categories, availability] = await Promise.all([loadPersistentProducts(), loadCategories(), availabilityBySku()]);
+  const products = Object.values(all).filter(isPublished);
   const match = products.find((p) => p.sku === sku);
   return match ? toPublicProduct(match, categories, availability) : null;
 }
@@ -100,8 +98,8 @@ export async function getPublishedProductBySku(sku: string): Promise<PublicProdu
 // category list to keep in sync. The owner "adds a category" to the storefront simply
 // by publishing an item under a category that doesn't have one published yet.
 export async function getPublishedCategories(): Promise<PublicCategory[]> {
-  const products = Object.values(await loadPersistentProducts()).filter(isPublished);
-  const categories = await loadCategories();
+  const [all, categories] = await Promise.all([loadPersistentProducts(), loadCategories()]);
+  const products = Object.values(all).filter(isPublished);
   const byCategory = new Map<string, PersistentProduct[]>();
   for (const p of products) {
     if (!p.categoryId) continue;
