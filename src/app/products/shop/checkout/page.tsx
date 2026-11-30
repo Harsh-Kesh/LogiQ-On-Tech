@@ -144,7 +144,7 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || !freight}
               className="w-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-60 text-white font-bold text-sm px-6 py-3.5 rounded-full transition-colors flex items-center justify-center gap-2"
               style={{ color: '#ffffff' }}
             >
@@ -180,7 +180,7 @@ export default function CheckoutPage() {
               </div>
               <div className="flex justify-between text-sm text-on-surface-variant">
                 <span>Freight</span>
-                <span className="tabular-nums">{freightExGst > 0 ? `${currency} ${freightExGst.toFixed(2)}` : 'Free'}</span>
+                <span className="tabular-nums">{!freight ? '…' : freightExGst > 0 ? `${currency} ${freightExGst.toFixed(2)}` : 'Free'}</span>
               </div>
               <div className="flex justify-between text-sm text-on-surface-variant">
                 <span>GST (10%)</span>
