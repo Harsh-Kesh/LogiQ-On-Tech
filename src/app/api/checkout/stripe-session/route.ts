@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { getPublishedProductBySku } from '@/lib/store-catalog';
+import { currentFreightExGst } from '@/lib/freight';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_URL = process.env.NEXTAUTH_URL || 'http://localhost:3000';
@@ -72,6 +73,19 @@ export async function POST(req: Request) {
     });
   }
 
+  // Flat freight per order (ex GST in settings; Stripe charges inc GST).
+  const freight = await currentFreightExGst();
+  if (freight.amountExGst > 0) {
+    lineItems.push({
+      price_data: {
+        currency: 'aud',
+        product_data: { name: 'Freight', metadata: { sku: 'FREIGHT' } },
+        unit_amount: Math.round(freight.amountExGst * 1.1 * 100),
+      },
+      quantity: 1,
+    });
+  }
+
   // Pass customer info as metadata so the webhook can reconstruct the order
   // without a round-trip to our DB (keeps the webhook handler simple + idempotent).
   let session: Awaited<ReturnType<typeof stripe.checkout.sessions.create>>;
@@ -84,6 +98,8 @@ export async function POST(req: Request) {
         customerName,
         customerPhone,
         deliveryAddress,
+        freightExGst: String(freight.amountExGst),
+        freightWaived: freight.waived ? 'true' : 'false',
         linesJson: JSON.stringify(
           resolvedLines.map((l) => ({
             sku: l.sku,

@@ -32,6 +32,7 @@ interface Order {
   subtotal: string | number;
   taxTotal: string | number;
   totalAmount: string | number;
+  freight?: string | number;
   status: string;
   stripeSessionId?: string;
   stripePaymentId?: string;
@@ -396,6 +397,7 @@ export default function ShopOrderDetailPage() {
             )}
             <div className="border-t pt-2 space-y-1.5" style={{ borderColor: '#f1f5f9' }}>
               <Row label="Subtotal" value={`${order.currency} ${fmt(order.subtotal)}`} />
+              {Number(order.freight) > 0 && <Row label="Freight (ex GST)" value={`${order.currency} ${fmt(order.freight!)}`} />}
               <Row label="GST (10%)" value={`${order.currency} ${fmt(order.taxTotal)}`} />
               <div className="flex justify-between items-center pt-1">
                 <span className="text-xs font-bold" style={{ color: '#0f172a' }}>Total Paid</span>

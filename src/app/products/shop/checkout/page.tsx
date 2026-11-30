@@ -2,10 +2,10 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
-import { LockKeyhole, CreditCard } from 'lucide-react';
+import { LockKeyhole, CreditCard, Truck } from 'lucide-react';
 
 export default function CheckoutPage() {
   const { lines, totalValue } = useCart();
@@ -19,9 +19,16 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  // Flat freight per order (ex GST) — the Stripe session charges whatever the server says, this is display only.
+  const [freight, setFreight] = useState<{ amountExGst: number; inquiryEmail: string } | null>(null);
+  useEffect(() => {
+    fetch('/api/store/freight').then((r) => (r.ok ? r.json() : null)).then(setFreight).catch(() => {});
+  }, []);
+
   const currency = lines[0]?.currency || 'AUD';
-  const taxTotal = Math.round(totalValue * 0.1 * 100) / 100;
-  const grandTotal = Math.round((totalValue + taxTotal) * 100) / 100;
+  const freightExGst = freight?.amountExGst ?? 0;
+  const taxTotal = Math.round((totalValue + freightExGst) * 0.1 * 100) / 100;
+  const grandTotal = Math.round((totalValue + freightExGst + taxTotal) * 100) / 100;
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -172,6 +179,10 @@ export default function CheckoutPage() {
                 <span className="tabular-nums">{currency} {totalValue.toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-sm text-on-surface-variant">
+                <span>Freight</span>
+                <span className="tabular-nums">{freightExGst > 0 ? `${currency} ${freightExGst.toFixed(2)}` : 'Free'}</span>
+              </div>
+              <div className="flex justify-between text-sm text-on-surface-variant">
                 <span>GST (10%)</span>
                 <span className="tabular-nums">{currency} {taxTotal.toFixed(2)}</span>
               </div>
@@ -183,6 +194,19 @@ export default function CheckoutPage() {
             <p className="text-[11px] text-on-surface-variant mt-4">
               GST included. A tax invoice will be emailed after your order is dispatched.
             </p>
+            {freight && (
+              <div className="mt-4 flex gap-2.5 rounded-xl border border-indigo-100 bg-indigo-50/60 px-3.5 py-3 text-xs text-slate-700">
+                <Truck className="w-4 h-4 shrink-0 text-indigo-600 mt-0.5" />
+                <p>
+                  {freightExGst > 0 ? `A flat ${currency} ${freightExGst.toFixed(2)} + GST freight applies to each order.` : 'Freight is free on this order.'}{' '}
+                  Questions about freight? Email us at{' '}
+                  <a href={`mailto:${freight.inquiryEmail}?subject=Freight%20enquiry`} className="font-semibold text-indigo-700 hover:underline">
+                    {freight.inquiryEmail}
+                  </a>
+                  .
+                </p>
+              </div>
+            )}
           </div>
         </div>
       </div>

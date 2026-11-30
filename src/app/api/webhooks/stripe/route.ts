@@ -8,6 +8,7 @@ import { nextDocumentNumber } from '@/lib/document-sequences';
 import { createSalesOrder } from '@/lib/sales-orders';
 import { sendTransactionalEmail, renderEmailShell, emailInfoTable, emailItemsTable } from '@/lib/email';
 import { logAuditEvent } from '@/lib/audit';
+import { saveFreightSetting } from '@/lib/freight';
 import { createMyobPurchaseOrder, createMyobSalesOrder, createMyobSupplierCard } from '@/lib/myob';
 
 // Stripe requires the raw body for signature verification — Next.js App Router
@@ -76,8 +77,11 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
   }
 
   const subtotal = resolvedLines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
-  const taxTotal = resolvedLines.reduce((s, l) => s + l.qty * l.unitPrice * (l.taxPercent / 100), 0);
-  const totalAmount = subtotal + taxTotal;
+  const goodsTax = resolvedLines.reduce((s, l) => s + l.qty * l.unitPrice * (l.taxPercent / 100), 0);
+  // Freight (ex GST) is charged as its own Stripe line; kept out of subtotal, GST on it goes into taxTotal.
+  const freight = Number(meta.freightExGst) || 0;
+  const taxTotal = goodsTax + freight * 0.1;
+  const totalAmount = subtotal + freight + taxTotal;
 
   // Generate one number for this order and use it everywhere — as the Sales Order
   // number internally/in MYOB, and as the order number the customer sees. There's no
@@ -97,6 +101,7 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
         subtotal,
         taxTotal,
         totalAmount,
+        freight,
         status: 'PAID',
         stripeSessionId: sessionId,
         stripePaymentId: typeof session.payment_intent === 'string' ? session.payment_intent : (session.payment_intent as any)?.id ?? null,
@@ -115,6 +120,11 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
     });
     return sfOrder;
   });
+
+  // A one-order freight waiver is used up once that order is paid.
+  if (meta.freightWaived === 'true') {
+    await saveFreightSetting({ waiveNextOrder: false }).catch((err) => console.warn('Stripe webhook: could not reset freight waiver:', err));
+  }
 
   // Create a linked SalesOrder (standard fulfilment pipeline entry)
   let salesOrder: Awaited<ReturnType<typeof createSalesOrder>> | null = null;
@@ -138,8 +148,8 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
       currency: 'AUD',
       lines: soLines,
       subtotal,
-      taxTotal,
-      totalValue: totalAmount,
+      taxTotal: goodsTax,
+      totalValue: subtotal + goodsTax,
       source: 'ONLINE_STORE',
       createdBy: customerEmail,
       status: 'DRAFT',
@@ -174,7 +184,7 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
           quantity: l.qty,
           unitPrice: l.unitPrice,
           taxCode: 'GST',
-        })),
+        })).concat(freight > 0 ? [{ itemCode: 'FREIGHT', description: 'Freight', quantity: 1, unitPrice: freight, taxCode: 'GST' }] : []),
         memo: `Sales Order ${orderNumber} — ${customerName} — prepaid online`,
       });
       await prisma.storefrontOrder.update({
@@ -199,7 +209,9 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
           { label: 'Deliver To', value: deliveryAddress },
         ])}
         ${emailItemsTable(
-          resolvedLines.map((l) => ({ label: l.itemName, qty: l.qty, unitPrice: l.unitPrice * 1.1, lineTotal: l.qty * l.unitPrice * 1.1 })),
+          resolvedLines
+            .map((l) => ({ label: l.itemName, qty: l.qty, unitPrice: l.unitPrice * 1.1, lineTotal: l.qty * l.unitPrice * 1.1 }))
+            .concat(freight > 0 ? [{ label: 'Freight', qty: 1, unitPrice: freight * 1.1, lineTotal: freight * 1.1 }] : []),
           'AUD',
           { totals: [{ label: 'Total Paid', value: `AUD ${totalAmount.toFixed(2)}`, strong: true }] }
         )}

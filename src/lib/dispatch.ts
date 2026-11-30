@@ -124,7 +124,9 @@ export async function dispatchOrder(storefrontOrderId: string, input: DispatchIn
       ])}
       <p style="margin:16px 0 4px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b">Tax Invoice</p>
       ${emailItemsTable(
-        sfOrder.items.map((item) => ({ label: item.itemName, qty: item.quantity, unitPrice: Number(item.unitPrice), lineTotal: Number(item.lineTotal) })),
+        sfOrder.items
+          .map((item) => ({ label: item.itemName, qty: item.quantity, unitPrice: Number(item.unitPrice), lineTotal: Number(item.lineTotal) }))
+          .concat(Number(sfOrder.freight) > 0 ? [{ label: 'Freight', qty: 1, unitPrice: Number(sfOrder.freight), lineTotal: Number(sfOrder.freight) * 1.1 }] : []),
         'AUD',
         {
           totals: [

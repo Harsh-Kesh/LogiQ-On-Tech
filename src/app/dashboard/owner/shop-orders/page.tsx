@@ -10,6 +10,7 @@ import {
   ShieldAlert, Scale, Receipt,
 } from 'lucide-react';
 import DispatchModal, { DeliveredModal } from '@/components/orders/DispatchModal';
+import FreightSettingCard from '@/components/orders/FreightSettingCard';
 
 interface Order {
   id: string;
@@ -275,6 +276,8 @@ export default function ShopOrdersPage() {
           </button>
         </div>
       </div>
+
+      <FreightSettingCard />
 
       {/* Search */}
       <div className="bg-white rounded-2xl border p-4 flex items-center gap-3" style={{ borderColor: '#e2e8f0' }}>

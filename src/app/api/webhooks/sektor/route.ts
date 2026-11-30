@@ -127,7 +127,9 @@ export async function POST(req: Request) {
         ])}
         <p style="margin:16px 0 4px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b">Tax Invoice</p>
         ${emailItemsTable(
-          sfOrder.items.map((item) => ({ label: item.itemName, qty: item.quantity, lineTotal: Number(item.lineTotal) })),
+          sfOrder.items
+            .map((item) => ({ label: item.itemName, qty: item.quantity, lineTotal: Number(item.lineTotal) }))
+            .concat(Number(sfOrder.freight) > 0 ? [{ label: 'Freight', qty: 1, lineTotal: Number(sfOrder.freight) * 1.1 }] : []),
           'AUD',
           {
             totals: [
