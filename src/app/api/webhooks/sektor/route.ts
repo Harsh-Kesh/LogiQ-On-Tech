@@ -137,7 +137,7 @@ export async function POST(req: Request) {
             ],
           }
         )}
-        <p style="margin:0 0 4px;font-size:11.5px;color:#94a3b8">ABN: [LogiQ-On Tech ABN] · Payment received ${sfOrder.paidAt ? new Date(sfOrder.paidAt).toLocaleDateString('en-AU') : invoiceDate}</p>
+        <p style="margin:0 0 4px;font-size:11.5px;color:#94a3b8">ABN: 87 641 792 770 · Payment received ${sfOrder.paidAt ? new Date(sfOrder.paidAt).toLocaleDateString('en-AU') : invoiceDate}</p>
         <p style="margin:0;font-size:13px;color:#64748b">Thank you for your business.</p>`,
     });
     await sendTransactionalEmail({
