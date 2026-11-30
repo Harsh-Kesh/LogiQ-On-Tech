@@ -144,7 +144,7 @@ export default function CheckoutPage() {
 
             <button
               type="submit"
-              disabled={submitting || !freight}
+              disabled={submitting}
               className="w-full bg-slate-950 hover:bg-indigo-600 disabled:opacity-60 text-white font-bold text-sm px-6 py-3.5 rounded-full transition-colors flex items-center justify-center gap-2"
               style={{ color: '#ffffff' }}
             >
