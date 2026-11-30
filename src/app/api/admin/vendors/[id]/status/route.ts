@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/audit';
 import { sendVendorApprovalEmail, sendVendorRejectionEmail } from '@/lib/email';
+import { cleanText, textError } from '@/lib/validation';
 
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
   PENDING: ['UNDER_REVIEW', 'REJECTED', 'APPROVED'],
@@ -22,11 +23,18 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const vendorId = params.id;
-  const { targetStatus, rejectionReason } = await req.json();
+  const body = await req.json().catch(() => null);
+  const targetStatus = body?.targetStatus;
 
-  if (!targetStatus || !Object.keys(ALLOWED_TRANSITIONS).includes(targetStatus)) {
+  if (!targetStatus || typeof targetStatus !== 'string' || !Object.keys(ALLOWED_TRANSITIONS).includes(targetStatus)) {
     return NextResponse.json({ error: 'Invalid target status provided.' }, { status: 400 });
   }
+  if (body.rejectionReason !== undefined && body.rejectionReason !== null && typeof body.rejectionReason !== 'string') {
+    return NextResponse.json({ error: 'Rejection reason must be text.' }, { status: 400 });
+  }
+  const rejectionReason = cleanText(body.rejectionReason) || undefined;
+  const reasonError = textError(rejectionReason || '', 'Rejection reason', { required: false, min: 5, max: 500 });
+  if (reasonError) return NextResponse.json({ error: reasonError }, { status: 400 });
 
   const dbVendor = await prisma.vendor.findFirst({
     where: { OR: [{ id: vendorId }, { userId: vendorId.replace('vnd_', '') }] },

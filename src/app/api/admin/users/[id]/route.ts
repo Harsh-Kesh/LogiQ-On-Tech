@@ -15,7 +15,18 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const userId = params.id;
-  const { isSuspended, role } = await req.json();
+  const body = await req.json().catch(() => null);
+  const { isSuspended, role } = body || {};
+
+  if (isSuspended !== undefined && typeof isSuspended !== 'boolean') {
+    return NextResponse.json({ error: 'isSuspended must be true or false.' }, { status: 400 });
+  }
+  if (role !== undefined && (typeof role !== 'string' || !(Object.values(UserRole) as string[]).includes(role))) {
+    return NextResponse.json({ error: 'Invalid role.' }, { status: 400 });
+  }
+  if (isSuspended === undefined && role === undefined) {
+    return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
+  }
 
   const updateData: any = {};
   if (typeof isSuspended === 'boolean') updateData.isSuspended = isSuspended;

@@ -13,6 +13,7 @@ export default function MFAVerifyPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [codeFocused, setCodeFocused] = useState(false);
+  const [codeError, setCodeError] = useState("");
 
   async function handleVerify(inputOtp: string) {
     setLoading(true);
@@ -50,6 +51,11 @@ export default function MFAVerifyPage() {
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!/^\d{6}$/.test(code)) {
+      setCodeError("Enter the 6-digit code from your authenticator app.");
+      return;
+    }
+    setCodeError("");
     handleVerify(code);
   }
 
@@ -164,18 +170,23 @@ export default function MFAVerifyPage() {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 20 }}>
               <div>
                 <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 8 }}>
                   6-Digit Verification Code
                 </label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  pattern="\d{6}"
                   maxLength={6}
                   required
+                  autoFocus
+                  aria-invalid={!!codeError}
                   placeholder="••••••"
                   value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, ''))}
+                  onChange={(e) => { setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setCodeError(""); }}
                   onFocus={() => setCodeFocused(true)}
                   onBlur={() => setCodeFocused(false)}
                   style={{
@@ -187,11 +198,12 @@ export default function MFAVerifyPage() {
                     textAlign: "center",
                     color: "#0f172a",
                     borderRadius: 14,
-                    border: codeFocused ? "2px solid #4C3AE3" : "2px solid #cbd5e1",
+                    border: codeError ? "2px solid #dc2626" : codeFocused ? "2px solid #4C3AE3" : "2px solid #cbd5e1",
                     background: "#f8fafc",
                     outline: "none",
                   }}
                 />
+                {codeError && <p style={{ color: "#b91c1c", fontSize: 12, fontWeight: 600, margin: "6px 0 0" }}>{codeError}</p>}
               </div>
 
               <button

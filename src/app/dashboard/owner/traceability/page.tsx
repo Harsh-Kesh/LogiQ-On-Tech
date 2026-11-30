@@ -598,7 +598,8 @@ export default function TraceabilityPage() {
         <div className="bg-white rounded-2xl border p-4 flex items-center gap-3" style={{ borderColor: '#e2e8f0' }}>
           <Search className="w-4 h-4 shrink-0" style={{ color: '#94a3b8' }} />
           <input
-            type="text"
+            type="search"
+            maxLength={100}
             value={query}
             onChange={(e) => { setQuery(e.target.value); search(e.target.value); }}
             placeholder="Serial, order #, PO, customer…"

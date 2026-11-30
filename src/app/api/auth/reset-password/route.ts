@@ -8,17 +8,24 @@ import {
   updateRuntimeUserPassword,
   isUserRegistered,
 } from '@/lib/auth';
-import { isValidEmail, validatePasswordPolicy } from '@/lib/validation';
+import { emailError, validatePasswordPolicy } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
-    const { action, email, otpCode, newPassword } = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+    const { action } = body;
+    const email = typeof body.email === 'string' ? body.email.trim() : '';
+    const otpCode = typeof body.otpCode === 'string' ? body.otpCode.trim() : '';
+    const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
 
-    if (!email || !isValidEmail(email)) {
+    if (emailError(email)) {
       return NextResponse.json({ error: 'A valid account email address is required' }, { status: 400 });
     }
 
-    const emailClean = email.toLowerCase().trim();
+    const emailClean = email.toLowerCase();
 
     // PHASE 1: Request Password Reset OTP Code
     if (action === 'REQUEST_OTP') {
@@ -48,12 +55,16 @@ export async function POST(req: Request) {
 
     // PHASE 2: Verify OTP Code & Set New Password
     if (action === 'VERIFY_AND_RESET') {
-      if (!otpCode || otpCode.trim().length !== 6) {
+      if (!/^\d{6}$/.test(otpCode)) {
         return NextResponse.json({ error: 'Please enter a valid 6-digit OTP verification code' }, { status: 400 });
       }
 
       if (!newPassword) {
         return NextResponse.json({ error: 'New password is required' }, { status: 400 });
+      }
+      // bcrypt only uses the first 72 bytes; cap length so huge bodies can't be hashed.
+      if (newPassword.length > 128) {
+        return NextResponse.json({ error: 'Password must be 128 characters or fewer.' }, { status: 400 });
       }
 
       const passwordCheck = validatePasswordPolicy(newPassword);

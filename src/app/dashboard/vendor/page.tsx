@@ -17,6 +17,7 @@ import { FileUpload } from '@/components/ui/FileUpload';
 import { CategoryItem } from '@/lib/categories';
 import { UnitOfMeasureItem } from '@/lib/uom';
 import { BarcodeRenderer } from '@/components/ui/BarcodeRenderer';
+import { cleanText, isValidAbnAcn, moneyError, textError } from '@/lib/validation';
 
 interface ComplianceDoc {
   id: string;
@@ -72,6 +73,31 @@ interface Product {
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.png', '.jpg', '.jpeg', '.doc', '.docx'];
 const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+type FieldErrors = Record<string, string>;
+/** Keep only the fields that have an error message. */
+const compact = (e: Record<string, string | null>) => Object.fromEntries(Object.entries(e).filter(([, m]) => m)) as FieldErrors;
+
+/** Type + size + name checks for any file picked on this page (mirrors /api/vendor/documents). */
+function fileError(file: File): string | null {
+  const ext = '.' + file.name.split('.').pop()?.toLowerCase();
+  if (!ALLOWED_EXTENSIONS.includes(ext)) return `Invalid file format (${ext}). Only PDF, PNG, JPG, JPEG, DOC, and DOCX files are permitted.`;
+  if (file.size === 0) return 'The selected file is empty.';
+  if (file.size > MAX_FILE_SIZE) return `File size exceeds maximum limit of 5MB (${(file.size / (1024 * 1024)).toFixed(2)}MB).`;
+  if (file.name.length > 200) return 'File name must be 200 characters or fewer.';
+  return null;
+}
+
+// Same rules and limits as POST /api/vendor/profile.
+function profileErrors(p: { companyName: string; abnAcn: string; businessRegisteredAddress: string; businessLocation: string }) {
+  const abn = isValidAbnAcn(p.abnAcn);
+  return compact({
+    companyName: textError(cleanText(p.companyName), 'Company name', { min: 3, max: 150 }),
+    abnAcn: abn.valid ? null : abn.message || 'Invalid ABN/ACN.',
+    businessRegisteredAddress: textError(cleanText(p.businessRegisteredAddress), 'Business registered address', { min: 5, max: 250 }),
+    businessLocation: textError(cleanText(p.businessLocation), 'Business location', { required: false, max: 250 }),
+  });
+}
 
 // LogiQ semantic status palette — purely presentational, buckets every status string
 // used on this page into one of the four semantic colors (never the navy brand color).
@@ -136,6 +162,7 @@ export default function VendorDashboardPage() {
   const [businessRegisteredAddress, setBusinessRegisteredAddress] = useState('');
   const [businessLocation, setBusinessLocation] = useState('');
   const [profileError, setProfileError] = useState('');
+  const [profileFieldErrors, setProfileFieldErrors] = useState<FieldErrors>({});
   const [profileSubmitting, setProfileSubmitting] = useState(false);
 
   // Compliance Document Upload State
@@ -164,6 +191,7 @@ export default function VendorDashboardPage() {
     attachment: null as { fileName: string; fileUrl: string } | null,
   });
   const [viSubmitting, setViSubmitting] = useState(false);
+  const [viErrors, setViErrors] = useState<FieldErrors>({});
   const [poAllowedTransitions, setPoAllowedTransitions] = useState<Record<string, string[]>>({});
   const [viewPoModal, setViewPoModal] = useState<any | null>(null);
 
@@ -177,6 +205,7 @@ export default function VendorDashboardPage() {
     warehouseCode: '', trackingNumber: '', totalCost: '', dnNumbers: [], notes: '',
   });
   const [tcSubmitting, setTcSubmitting] = useState(false);
+  const [tcErrors, setTcErrors] = useState<FieldErrors>({});
 
   // Toast Feedback State
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
@@ -258,11 +287,20 @@ export default function VendorDashboardPage() {
 
   async function handleSubmitVendorInvoice(e: React.FormEvent) {
     e.preventDefault();
+    const po = vendorPOs.find((p) => p.poNumber === viSubmitForm.linkedPoNumber);
+    const due = String(viSubmitForm.dueDate || '');
+    const errs = compact({
+      vendorInvoiceNumber: textError(cleanText(viSubmitForm.vendorInvoiceNumber), 'Invoice number', { max: 50 }),
+      linkedPoNumber: po ? null : 'Select the purchase order this invoice is for.',
+      invoiceAmount: moneyError(viSubmitForm.invoiceAmount, 'Invoice amount', 0.01, 100_000_000),
+      dueDate: !due ? 'Due date is required.' : /^\d{4}-\d{2}-\d{2}$/.test(due) && !isNaN(Date.parse(due)) ? null : 'Enter a valid due date.',
+    });
+    setViErrors(errs);
+    if (Object.keys(errs).length) return;
     setViSubmitting(true);
     try {
-      const po = vendorPOs.find((p) => p.poNumber === viSubmitForm.linkedPoNumber);
       const body: any = {
-        vendorInvoiceNumber: viSubmitForm.vendorInvoiceNumber,
+        vendorInvoiceNumber: cleanText(viSubmitForm.vendorInvoiceNumber),
         linkedPoNumber: viSubmitForm.linkedPoNumber,
         vendorName: vendor?.companyName || session?.user?.name || '',
         invoiceAmount: Number(viSubmitForm.invoiceAmount),
@@ -279,6 +317,7 @@ export default function VendorDashboardPage() {
       setToast({ message: `Invoice ${data.vendorInvoice.vendorInvoiceNumber} submitted.`, type: 'success' });
       setIsViSubmitOpen(false);
       setViSubmitForm({ vendorInvoiceNumber: '', linkedPoNumber: '', invoiceAmount: 0, dueDate: '', attachment: null });
+      setViErrors({});
       fetchVendorInvoices();
     } catch (err: any) {
       setToast({ message: err.message || 'Submission failed.', type: 'error' });
@@ -288,8 +327,11 @@ export default function VendorDashboardPage() {
   function handleViAttachmentUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      setToast({ message: 'Attachment file size exceeds 5MB limit.', type: 'error' });
+    const invalid = fileError(file);
+    setViErrors((prev) => compact({ ...prev, attachment: invalid }));
+    if (invalid) {
+      e.target.value = '';
+      setViSubmitForm((prev: any) => ({ ...prev, attachment: null }));
       return;
     }
     const reader = new FileReader();
@@ -305,8 +347,16 @@ export default function VendorDashboardPage() {
 
   async function handleSubmitTransportCost(e: React.FormEvent) {
     e.preventDefault();
-    if (tcForm.dnNumbers.length === 0) {
-      setToast({ message: 'Select at least one dispatch note this shipment covers.', type: 'error' });
+    const errs = compact({
+      warehouseCode: tcForm.warehouseCode ? null : 'Select the warehouse this shipment left from.',
+      dnNumbers: tcForm.dnNumbers.length ? null : 'Select at least one dispatch note this shipment covers.',
+      trackingNumber: textError(cleanText(tcForm.trackingNumber), 'Tracking / consignment number', { max: 60 }),
+      totalCost: moneyError(tcForm.totalCost, 'Total transport cost', 0.01, 1_000_000),
+      notes: textError(cleanText(tcForm.notes), 'Notes', { required: false, max: 500 }),
+    });
+    setTcErrors(errs);
+    if (Object.keys(errs).length) {
+      if (errs.dnNumbers) setToast({ message: errs.dnNumbers, type: 'error' });
       return;
     }
     setTcSubmitting(true);
@@ -315,10 +365,10 @@ export default function VendorDashboardPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          trackingNumber: tcForm.trackingNumber,
+          trackingNumber: cleanText(tcForm.trackingNumber),
           totalCost: Number(tcForm.totalCost),
           relatedDnNumbers: tcForm.dnNumbers,
-          notes: tcForm.notes,
+          notes: cleanText(tcForm.notes),
         }),
       });
       const data = await res.json();
@@ -436,13 +486,21 @@ export default function VendorDashboardPage() {
   async function handleRegisterProfile(e: React.FormEvent) {
     e.preventDefault();
     setProfileError('');
+    const errs = profileErrors({ companyName, abnAcn, businessRegisteredAddress, businessLocation });
+    setProfileFieldErrors(errs);
+    if (Object.keys(errs).length) return;
     setProfileSubmitting(true);
 
     try {
       const res = await fetch('/api/vendor/profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ companyName, abnAcn, businessRegisteredAddress, businessLocation }),
+        body: JSON.stringify({
+          companyName: cleanText(companyName),
+          abnAcn: abnAcn.replace(/\s+/g, ''),
+          businessRegisteredAddress: cleanText(businessRegisteredAddress),
+          businessLocation: cleanText(businessLocation),
+        }),
       });
 
       const data = await res.json();
@@ -472,16 +530,11 @@ export default function VendorDashboardPage() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    const ext = '.' + file.name.split('.').pop()?.toLowerCase();
-    if (!ALLOWED_EXTENSIONS.includes(ext)) {
-      setFileValidationError(`Invalid file format (${ext}). Only PDF, PNG, JPG, JPEG, DOC, and DOCX files are permitted.`);
+    const invalid = fileError(file);
+    if (invalid) {
+      setFileValidationError(invalid);
       setSelectedFile(null);
-      return;
-    }
-
-    if (file.size > MAX_FILE_SIZE) {
-      setFileValidationError(`File size exceeds maximum limit of 5MB (${(file.size / (1024 * 1024)).toFixed(2)}MB).`);
-      setSelectedFile(null);
+      e.target.value = '';
       return;
     }
 
@@ -494,6 +547,11 @@ export default function VendorDashboardPage() {
       setFileValidationError('Please select a file to upload.');
       return;
     }
+    const invalid = fileError(selectedFile);
+    if (invalid) {
+      setFileValidationError(invalid);
+      return;
+    }
 
     setUploading(true);
     setFileValidationError('');
@@ -501,6 +559,10 @@ export default function VendorDashboardPage() {
     try {
       const reader = new FileReader();
       reader.readAsDataURL(selectedFile);
+      reader.onerror = () => {
+        setFileValidationError('Could not read the selected file. Please choose it again.');
+        setUploading(false);
+      };
       reader.onload = async () => {
         const fileUrl = reader.result as string;
 
@@ -626,38 +688,51 @@ export default function VendorDashboardPage() {
             </div>
           )}
 
-          <form onSubmit={handleRegisterProfile} className="space-y-4 text-xs font-sans">
+          <form onSubmit={handleRegisterProfile} noValidate className="space-y-4 text-xs font-sans">
             <Input
               label="Registered Company / Entity Name"
               required
+              maxLength={150}
+              autoComplete="organization"
               disabled={isApproved}
               value={companyName}
               onChange={(e) => setCompanyName(e.target.value)}
+              onBlur={() => companyName && setProfileFieldErrors((p) => compact({ ...p, companyName: profileErrors({ companyName, abnAcn, businessRegisteredAddress, businessLocation }).companyName ?? null }))}
+              error={profileFieldErrors.companyName}
               placeholder="e.g. Apex Hardware & Logistics Ltd"
             />
             <Input
               label="Australian Business Number (ABN 11-digits) or ACN (9-digits)"
               required
+              inputMode="numeric"
+              maxLength={14}
               disabled={isApproved}
               value={abnAcn}
-              onChange={(e) => setAbnAcn(e.target.value)}
+              onChange={(e) => setAbnAcn(e.target.value.replace(/[^\d\s]/g, ''))}
+              onBlur={() => abnAcn && setProfileFieldErrors((p) => compact({ ...p, abnAcn: profileErrors({ companyName, abnAcn, businessRegisteredAddress, businessLocation }).abnAcn ?? null }))}
+              error={profileFieldErrors.abnAcn}
               placeholder="e.g. 51824753910"
               helperText="Must be exact numeric digits (e.g. 11 digits for ABN or 9 digits for ACN)."
             />
             <Input
               label="Business Registered Address"
               required
+              maxLength={250}
+              autoComplete="street-address"
               disabled={isApproved}
               value={businessRegisteredAddress}
               onChange={(e) => setBusinessRegisteredAddress(e.target.value)}
+              error={profileFieldErrors.businessRegisteredAddress}
               placeholder="e.g. 12 Industrial Ave, Eastern Creek NSW 2766"
               helperText="The official registered address on file with ASIC/ATO."
             />
             <Input
               label="Business Location (Trading Address, if different)"
+              maxLength={250}
               disabled={isApproved}
               value={businessLocation}
               onChange={(e) => setBusinessLocation(e.target.value)}
+              error={profileFieldErrors.businessLocation}
               placeholder="e.g. Warehouse — 45 Distribution Rd, Chullora NSW 2190"
             />
 
@@ -697,7 +772,7 @@ export default function VendorDashboardPage() {
             </div>
           )}
 
-          <form onSubmit={handleUploadDocument} className="space-y-4 text-xs font-sans">
+          <form onSubmit={handleUploadDocument} noValidate className="space-y-4 text-xs font-sans">
             <Select
               label="Document Type"
               value={docType}
@@ -725,7 +800,8 @@ export default function VendorDashboardPage() {
                     type="file"
                     accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
                     onChange={handleFileSelect}
-                    className="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#EEF0FE] file:text-[#4C3AE3] hover:file:bg-[#dbeafe] cursor-pointer"
+                    aria-invalid={!!fileValidationError}
+                    className={`w-full px-4 py-2.5 rounded-xl bg-white border ${fileValidationError ? 'border-rose-400' : 'border-slate-200'} text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#EEF0FE] file:text-[#4C3AE3] hover:file:bg-[#dbeafe] cursor-pointer`}
                   />
                 </div>
 
@@ -814,6 +890,7 @@ export default function VendorDashboardPage() {
             <input
               type="text"
               placeholder="Search catalog by Item Name, SKU, or Barcode..."
+              maxLength={100}
               value={productSearch}
               onChange={(e) => setProductSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#4C3AE3] font-mono"
@@ -1210,20 +1287,22 @@ export default function VendorDashboardPage() {
           </div>
 
           <Modal isOpen={isTcModalOpen} onClose={() => setIsTcModalOpen(false)} title="Submit Transport Cost Claim" maxWidth="lg">
-            <form onSubmit={handleSubmitTransportCost} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmitTransportCost} noValidate className="space-y-4 text-xs">
               <div>
                 <label className="font-bold block mb-1">Warehouse *</label>
                 <select
                   value={tcForm.warehouseCode}
                   onChange={(e) => setTcForm({ ...tcForm, warehouseCode: e.target.value, dnNumbers: [] })}
                   required
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#4C3AE3] bg-white"
+                  aria-invalid={!!tcErrors.warehouseCode}
+                  className={`w-full px-3 py-2 rounded-xl border ${tcErrors.warehouseCode ? 'border-rose-400' : 'border-slate-200'} text-xs focus:outline-none focus:border-[#4C3AE3] bg-white`}
                 >
                   <option value="">-- Select the warehouse this shipment left from --</option>
                   {claimableWarehouses.map((wh) => (
                     <option key={wh} value={wh}>{wh}</option>
                   ))}
                 </select>
+                {tcErrors.warehouseCode && <p className="text-[11px] text-rose-600 font-semibold mt-1">{tcErrors.warehouseCode}</p>}
                 <p className="text-[11px] text-slate-500 mt-1">A claim can only cover dispatches that physically shipped together — from one warehouse.</p>
               </div>
 
@@ -1240,17 +1319,18 @@ export default function VendorDashboardPage() {
                     ))}
                     {dnsForSelectedWarehouse.length === 0 && <div className="px-3 py-4 text-center text-slate-400">No un-claimed dispatched notes at this warehouse.</div>}
                   </div>
+                  {tcErrors.dnNumbers && <p className="text-[11px] text-rose-600 font-semibold mt-1">{tcErrors.dnNumbers}</p>}
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold block mb-1">Tracking / Consignment No. *</label>
-                  <Input value={tcForm.trackingNumber} onChange={(e) => setTcForm({ ...tcForm, trackingNumber: e.target.value })} required placeholder="e.g. ST-998822-AU" />
+                  <Input value={tcForm.trackingNumber} onChange={(e) => setTcForm({ ...tcForm, trackingNumber: e.target.value })} required maxLength={60} error={tcErrors.trackingNumber} placeholder="e.g. ST-998822-AU" />
                 </div>
                 <div>
                   <label className="font-bold block mb-1">Total Transport Cost ({vendorPOs[0]?.currency || 'AUD'}) *</label>
-                  <Input type="number" step="0.01" min="0.01" value={tcForm.totalCost} onChange={(e) => setTcForm({ ...tcForm, totalCost: e.target.value })} required />
+                  <Input type="number" inputMode="decimal" step="0.01" min="0.01" max="1000000" value={tcForm.totalCost} onChange={(e) => setTcForm({ ...tcForm, totalCost: e.target.value })} required error={tcErrors.totalCost} />
                 </div>
               </div>
 
@@ -1273,7 +1353,7 @@ export default function VendorDashboardPage() {
 
               <div>
                 <label className="font-bold block mb-1">Notes (optional)</label>
-                <Input value={tcForm.notes} onChange={(e) => setTcForm({ ...tcForm, notes: e.target.value })} placeholder="Consolidated shipment covering these three orders..." />
+                <Input value={tcForm.notes} onChange={(e) => setTcForm({ ...tcForm, notes: e.target.value })} maxLength={500} error={tcErrors.notes} placeholder="Consolidated shipment covering these three orders..." />
               </div>
 
               <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
@@ -1347,19 +1427,21 @@ export default function VendorDashboardPage() {
           </div>
 
           <Modal isOpen={isViSubmitOpen} onClose={() => setIsViSubmitOpen(false)} title="Submit Vendor Invoice" maxWidth="md">
-            <form onSubmit={handleSubmitVendorInvoice} className="space-y-4 text-xs">
+            <form onSubmit={handleSubmitVendorInvoice} noValidate className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold block mb-1">Invoice Number *</label>
-                  <Input value={viSubmitForm.vendorInvoiceNumber} onChange={(e) => setViSubmitForm({ ...viSubmitForm, vendorInvoiceNumber: e.target.value })} required placeholder="e.g. VND-INV-2026-001" />
+                  <Input value={viSubmitForm.vendorInvoiceNumber} onChange={(e) => setViSubmitForm({ ...viSubmitForm, vendorInvoiceNumber: e.target.value })} required maxLength={50} error={viErrors.vendorInvoiceNumber} placeholder="e.g. VND-INV-2026-001" />
                 </div>
                 <div>
                   <label className="font-bold block mb-1">Linked PO *</label>
                   <Select
                     value={viSubmitForm.linkedPoNumber}
+                    required
+                    error={viErrors.linkedPoNumber}
                     onChange={(e) => {
                       const po = vendorPOs.find((p) => p.poNumber === e.target.value);
-                      setViSubmitForm({ ...viSubmitForm, linkedPoNumber: e.target.value, invoiceAmount: po?.totalValue || 0 });
+                      setViSubmitForm({ ...viSubmitForm, linkedPoNumber: e.target.value, invoiceAmount: Math.round((po?.totalValue || 0) * 100) / 100 });
                     }}
                     options={[
                       { value: '', label: '— Select PO —' },
@@ -1376,11 +1458,11 @@ export default function VendorDashboardPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="font-bold block mb-1">Invoice Amount *</label>
-                  <Input type="number" step="0.01" value={viSubmitForm.invoiceAmount} onChange={(e) => setViSubmitForm({ ...viSubmitForm, invoiceAmount: e.target.value })} required />
+                  <Input type="number" inputMode="decimal" step="0.01" min="0.01" max="100000000" value={viSubmitForm.invoiceAmount} onChange={(e) => setViSubmitForm({ ...viSubmitForm, invoiceAmount: e.target.value })} required error={viErrors.invoiceAmount} />
                 </div>
                 <div>
                   <label className="font-bold block mb-1">Due Date *</label>
-                  <Input type="date" value={viSubmitForm.dueDate} onChange={(e) => setViSubmitForm({ ...viSubmitForm, dueDate: e.target.value })} required />
+                  <Input type="date" value={viSubmitForm.dueDate} onChange={(e) => setViSubmitForm({ ...viSubmitForm, dueDate: e.target.value })} required error={viErrors.dueDate} />
                 </div>
               </div>
               <div>
@@ -1394,6 +1476,7 @@ export default function VendorDashboardPage() {
                 {viSubmitForm.attachment && (
                   <p className="text-[11px] font-bold mt-1" style={{ color: '#4C3AE3' }}>Attached: {viSubmitForm.attachment.fileName}</p>
                 )}
+                {viErrors.attachment && <p className="text-[11px] text-rose-600 font-semibold mt-1">{viErrors.attachment}</p>}
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
                 <Button type="button" variant="secondary" onClick={() => setIsViSubmitOpen(false)}>Cancel</Button>

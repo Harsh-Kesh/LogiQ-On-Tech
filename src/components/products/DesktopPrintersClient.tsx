@@ -117,6 +117,8 @@ export default function DesktopPrintersClient() {
                 </span>
                 <input
                   type="text"
+                  maxLength={100}
+                  aria-label="Search desktop printers"
                   placeholder="Search by printer model, feature, or industry..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}

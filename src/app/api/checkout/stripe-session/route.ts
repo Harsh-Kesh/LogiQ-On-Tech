@@ -2,43 +2,32 @@ import { NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { getPublishedProductBySku } from '@/lib/store-catalog';
 import { currentFreightExGst } from '@/lib/freight';
+import { checkoutAddress, checkoutErrors, cleanCartLines, cleanCheckoutForm } from '@/lib/checkout-validation';
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const APP_URL = process.env.NEXTAUTH_URL || 'http://localhost:3000';
 
 export async function POST(req: Request) {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const customerName = String(body.customerName || '').trim();
-  const customerEmail = String(body.customerEmail || '').trim();
-  const customerPhone = body.customerPhone ? String(body.customerPhone).trim() : '';
-  const deliveryAddress = String(body.deliveryAddress || '').trim();
+  // Same rules as the checkout page (src/lib/checkout-validation.ts) — this is the real gate.
+  const form = cleanCheckoutForm(body);
+  const errors = checkoutErrors(form);
+  const firstError = Object.values(errors)[0];
+  if (firstError) return NextResponse.json({ error: firstError, fields: errors }, { status: 400 });
+  const { customerName, customerEmail, customerPhone } = form;
+  const deliveryAddress = checkoutAddress(form);
 
-  if (!customerName) return NextResponse.json({ error: 'Your name is required.' }, { status: 400 });
-  if (!customerEmail || !EMAIL_RE.test(customerEmail)) {
-    return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 });
-  }
-  if (!deliveryAddress) return NextResponse.json({ error: 'A delivery address is required.' }, { status: 400 });
-  if (!Array.isArray(body.lines) || body.lines.length === 0) {
-    return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
-  }
+  const cart = cleanCartLines(body.lines);
+  if ('error' in cart) return NextResponse.json({ error: cart.error }, { status: 400 });
 
   // Re-resolve every price server-side — never trust client-submitted amounts.
   const lineItems: { price_data: any; quantity: number }[] = [];
   const resolvedLines: { sku: string; itemName: string; manufacturerCode?: string; supplierItemCode?: string; quantity: number; unitPrice: number; taxPercent: number }[] = [];
 
-  for (const raw of body.lines) {
-    const sku = String(raw?.sku || '').trim();
-    const quantity = Number(raw?.quantity);
-    if (!sku || !Number.isFinite(quantity) || quantity < 1 || !Number.isInteger(quantity)) {
-      return NextResponse.json({ error: 'Each cart line needs a valid item and quantity of at least 1.' }, { status: 400 });
-    }
-
+  for (const { sku, quantity } of cart.lines) {
     const product = await getPublishedProductBySku(sku);
     if (!product) {
       return NextResponse.json({ error: `"${sku}" is no longer available in the store.` }, { status: 400 });
@@ -100,14 +89,19 @@ export async function POST(req: Request) {
         deliveryAddress,
         freightExGst: String(freight.amountExGst),
         freightWaived: freight.waived ? 'true' : 'false',
-        linesJson: JSON.stringify(
-          resolvedLines.map((l) => ({
-            sku: l.sku,
-            itemName: l.itemName,
-            qty: l.quantity,
-            unitPrice: l.unitPrice,
-            taxPercent: l.taxPercent,
-          }))
+        // Stripe caps each metadata value at 500 chars, so the lines JSON is split across
+        // linesJson, linesJson_1, linesJson_2… (the webhook joins them back).
+        ...chunkMetadata(
+          'linesJson',
+          JSON.stringify(
+            resolvedLines.map((l) => ({
+              sku: l.sku,
+              itemName: l.itemName,
+              qty: l.quantity,
+              unitPrice: l.unitPrice,
+              taxPercent: l.taxPercent,
+            }))
+          )
         ),
       },
       payment_intent_data: {
@@ -125,4 +119,10 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ url: session.url });
+}
+
+function chunkMetadata(key: string, value: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let i = 0; i * 500 < value.length; i++) out[i === 0 ? key : `${key}_${i}`] = value.slice(i * 500, (i + 1) * 500);
+  return out;
 }

@@ -8,6 +8,7 @@ import {
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { cleanText, textError, emailError, isValidAbnAcn } from '@/lib/validation';
 
 interface Supplier {
   id: string;
@@ -66,10 +67,44 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Same rules as /api/admin/vendors — the server re-checks everything.
+  const validate = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    const set = (k: string, msg: string | null) => { if (msg) errs[k] = msg; };
+    if (!isEdit) {
+      set('companyName', textError(cleanText(companyName), 'Company name', { min: 2, max: 200 }));
+      if (abnAcn.trim()) {
+        const abn = isValidAbnAcn(abnAcn.trim());
+        if (!abn.valid) set('abnAcn', abn.message || 'Invalid ABN/ACN.');
+      }
+    }
+    set('poEmail', emailError(poEmail.trim(), { required: !isEdit }));
+    set('apEmail', emailError(apEmail.trim(), { required: false }));
+    set('address', textError(cleanText(address), 'Address', { required: false, max: 300 }));
+    if (bankBsb.trim() && !/^\d{3}-?\d{3}$/.test(bankBsb.trim())) set('bankBsb', 'BSB must be 6 digits, e.g. 063-000.');
+    if (bankAccNum.trim() && !/^\d{6,10}$/.test(bankAccNum.trim().replace(/[\s-]/g, ''))) set('bankAccNum', 'Account number must be 6-10 digits.');
+    set('bankAccName', textError(cleanText(bankAccName), 'Account name', { required: false, max: 100 }));
+    const bankFilled = [bankBsb, bankAccNum, bankAccName].filter((v) => v.trim()).length;
+    if (bankFilled > 0 && bankFilled < 3) {
+      const msg = 'Enter the BSB, account number and account name together, or leave all three blank.';
+      if (!bankBsb.trim()) set('bankBsb', msg);
+      if (!bankAccNum.trim()) set('bankAccNum', msg);
+      if (!bankAccName.trim()) set('bankAccName', msg);
+    }
+    return errs;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    const errs = validate();
+    setFieldErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setError('Please fix the highlighted fields.');
+      return;
+    }
     setSaving(true);
 
     try {
@@ -82,9 +117,10 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
             vendorId: initial!.id,
             poEmail: poEmail.trim() || null,
             apEmail: apEmail.trim() || null,
+            businessRegisteredAddress: cleanText(address) || null,
             bankBsb: bankBsb.trim() || null,
             bankAccountNumber: bankAccNum.trim() || null,
-            bankAccountName: bankAccName.trim() || null,
+            bankAccountName: cleanText(bankAccName) || null,
           }),
         });
         if (!res.ok) {
@@ -108,14 +144,14 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            companyName: companyName.trim(),
+            companyName: cleanText(companyName),
             abnAcn: abnAcn.trim() || undefined,
             poEmail: poEmail.trim(),
             apEmail: apEmail.trim() || null,
-            businessRegisteredAddress: address.trim() || null,
+            businessRegisteredAddress: cleanText(address) || null,
             bankBsb: bankBsb.trim() || null,
             bankAccountNumber: bankAccNum.trim() || null,
-            bankAccountName: bankAccName.trim() || null,
+            bankAccountName: cleanText(bankAccName) || null,
           }),
         });
         const j = await res.json();
@@ -163,10 +199,10 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
               <Building2 className="w-4 h-4 text-[#4C3AE3]" />
               <span>1. Company Identity</span>
             </div>
-            <Input label="Business / Company Name" required value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="e.g. Apex Hardware Pty Ltd" disabled={isEdit} />
+            <Input label="Business / Company Name" required maxLength={200} error={fieldErrors.companyName} value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="e.g. Apex Hardware Pty Ltd" disabled={isEdit} />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="ABN or ACN" value={abnAcn} onChange={(e) => setAbnAcn(e.target.value)} placeholder="Optional — can be added later" disabled={isEdit} />
-              <Input label="Registered Business Address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. 12 Trade St, Melbourne VIC 3000" />
+              <Input label="ABN or ACN" inputMode="numeric" maxLength={14} error={fieldErrors.abnAcn} value={abnAcn} onChange={(e) => setAbnAcn(e.target.value)} placeholder="Optional — can be added later" disabled={isEdit} />
+              <Input label="Registered Business Address" maxLength={300} error={fieldErrors.address} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="e.g. 12 Trade St, Melbourne VIC 3000" />
             </div>
           </div>
 
@@ -181,6 +217,8 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
                 label="PO Email (Purchase Orders)"
                 type="email"
                 required={!isEdit}
+                maxLength={254}
+                error={fieldErrors.poEmail}
                 value={poEmail}
                 onChange={(e) => setPoEmail(e.target.value)}
                 placeholder="e.g. orders@apexhardware.com.au"
@@ -189,6 +227,8 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
               <Input
                 label="AP Email (Accounts Payable)"
                 type="email"
+                maxLength={254}
+                error={fieldErrors.apEmail}
                 value={apEmail}
                 onChange={(e) => setApEmail(e.target.value)}
                 placeholder="e.g. accounts@apexhardware.com.au"
@@ -207,10 +247,10 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
               Optional. Fill this in only if LogiQ-On should pay this supplier automatically by bank
               transfer once an order is confirmed received. Leave blank to pay them manually instead.
             </p>
-            <Input label="Supplier's Bank BSB" value={bankBsb} onChange={(e) => setBankBsb(e.target.value)} placeholder="e.g. 063-000" />
+            <Input label="Supplier's Bank BSB" inputMode="numeric" maxLength={7} error={fieldErrors.bankBsb} value={bankBsb} onChange={(e) => setBankBsb(e.target.value)} placeholder="e.g. 063-000" />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Input label="Supplier's Account Number" value={bankAccNum} onChange={(e) => setBankAccNum(e.target.value)} placeholder="e.g. 12345678" />
-              <Input label="Supplier's Account Name" value={bankAccName} onChange={(e) => setBankAccName(e.target.value)} placeholder="e.g. Apex Hardware Pty Ltd" />
+              <Input label="Supplier's Account Number" inputMode="numeric" maxLength={12} error={fieldErrors.bankAccNum} value={bankAccNum} onChange={(e) => setBankAccNum(e.target.value)} placeholder="e.g. 12345678" />
+              <Input label="Supplier's Account Name" maxLength={100} error={fieldErrors.bankAccName} value={bankAccName} onChange={(e) => setBankAccName(e.target.value)} placeholder="e.g. Apex Hardware Pty Ltd" />
             </div>
           </div>
 
@@ -429,6 +469,7 @@ export default function VendorMasterDataPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by name, ABN, contact or email…"
+          maxLength={100}
           className="flex-1 text-sm outline-none bg-transparent placeholder-slate-400"
           style={{ color: '#0f172a' }}
         />

@@ -16,15 +16,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const { storefrontOrderId } = await req.json();
-  if (!storefrontOrderId) {
+  const body = await req.json().catch(() => null);
+  const storefrontOrderId = body?.storefrontOrderId;
+  if (!storefrontOrderId || typeof storefrontOrderId !== 'string' || storefrontOrderId.length > 100) {
     return NextResponse.json({ error: 'storefrontOrderId required' }, { status: 400 });
   }
 
-  const sfOrder = await prisma.storefrontOrder.findUniqueOrThrow({
+  const sfOrder = await prisma.storefrontOrder.findUnique({
     where: { id: storefrontOrderId },
     include: { items: true },
   });
+  if (!sfOrder) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
   if (sfOrder.status !== 'SO_CREATED' && sfOrder.status !== 'PAID') {
     return NextResponse.json(

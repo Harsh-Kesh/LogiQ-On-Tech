@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getAssetPath } from "@/lib/nav";
 import { Eye, EyeOff } from "lucide-react";
+import { emailError } from "@/lib/validation";
 
 interface DemoAccount {
   id: string;
@@ -50,16 +51,23 @@ export default function LoginView() {
   const [errorMsg, setErrorMsg] = useState("");
   const [showDemoDrawer, setShowDemoDrawer] = useState(false);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    const errs = {
+      email: emailError(email.trim()) || undefined,
+      password: password ? undefined : "Password is required.",
+    };
+    setFieldErrors(errs);
+    if (errs.email || errs.password) return;
     setLoading(true);
     setErrorMsg("");
 
     try {
       const res = await signIn("credentials", {
         redirect: false,
-        email,
+        email: email.trim(),
         password,
       });
 
@@ -380,7 +388,7 @@ export default function LoginView() {
             </div>
 
             {/* Sign In Form */}
-            <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <form onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               <div>
                 <label style={{ display: "block", fontSize: 13, fontWeight: 600, color: "#334155", marginBottom: 6 }}>
                   Email Address
@@ -395,12 +403,18 @@ export default function LoginView() {
                   <input
                     type="email"
                     required
+                    maxLength={254}
+                    autoComplete="email"
+                    inputMode="email"
                     placeholder="owner@logiqon.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    style={{ width: "100%", padding: "12px 14px 12px 42px", fontSize: 14.5, color: "#0f172a", borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", outline: "none" }}
+                    onBlur={() => email && setFieldErrors((p) => ({ ...p, email: emailError(email.trim()) || undefined }))}
+                    aria-invalid={!!fieldErrors.email}
+                    style={{ width: "100%", padding: "12px 14px 12px 42px", fontSize: 14.5, color: "#0f172a", borderRadius: 12, border: `1px solid ${fieldErrors.email ? "#dc2626" : "#e2e8f0"}`, background: "#f8fafc", outline: "none" }}
                   />
                 </div>
+                {fieldErrors.email && <p style={{ color: "#b91c1c", fontSize: 12, fontWeight: 600, margin: "6px 0 0" }}>{fieldErrors.email}</p>}
               </div>
 
               <div>
@@ -419,10 +433,13 @@ export default function LoginView() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
+                    maxLength={128}
+                    autoComplete="current-password"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    style={{ width: "100%", padding: "12px 42px 12px 42px", fontSize: 14.5, color: "#0f172a", borderRadius: 12, border: "1px solid #e2e8f0", background: "#f8fafc", outline: "none" }}
+                    aria-invalid={!!fieldErrors.password}
+                    style={{ width: "100%", padding: "12px 42px 12px 42px", fontSize: 14.5, color: "#0f172a", borderRadius: 12, border: `1px solid ${fieldErrors.password ? "#dc2626" : "#e2e8f0"}`, background: "#f8fafc", outline: "none" }}
                   />
                   <button
                     type="button"
@@ -433,6 +450,7 @@ export default function LoginView() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {fieldErrors.password && <p style={{ color: "#b91c1c", fontSize: 12, fontWeight: 600, margin: "6px 0 0" }}>{fieldErrors.password}</p>}
               </div>
 
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: 13 }}>

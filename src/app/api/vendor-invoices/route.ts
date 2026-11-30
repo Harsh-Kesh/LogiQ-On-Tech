@@ -8,6 +8,42 @@ import { logAuditEvent } from '@/lib/audit';
 import { FINANCE_ROLES, guardPermission, vendorOwnsRecord, isVendorApproved, resolveVendorIdForUser } from '@/lib/api-auth';
 import { prisma } from '@/lib/prisma';
 import { findTransitionPath, getAllowedTransitions } from '@/lib/lifecycle';
+import { cleanText, textError, moneyError } from '@/lib/validation';
+
+const PAYMENT_METHODS = ['EFT', 'Cheque', 'BPAY', 'Wire Transfer', 'Credit Card'];
+const CURRENCIES = ['AUD', 'USD', 'EUR', 'GBP', 'NZD'];
+const DAY = 86_400_000;
+
+/** Real calendar date (YYYY-MM-DD or ISO) within [now - pastDays, now + futureDays]. */
+function dateError(v: unknown, label: string, pastDays: number, futureDays: number): string | null {
+  const s = String(v ?? '').trim();
+  const ymd = s.slice(0, 10);
+  const day = new Date(`${ymd}T00:00:00Z`);
+  const t = new Date(s).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) || isNaN(t) || isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== ymd) return `${label} must be a valid date.`;
+  if (t < Date.now() - pastDays * DAY) return pastDays <= 1 ? `${label} cannot be in the past.` : `${label} cannot be more than ${pastDays} days ago.`;
+  if (t > Date.now() + futureDays * DAY) return futureDays <= 1 ? `${label} cannot be in the future.` : `${label} cannot be more than ${futureDays} days ahead.`;
+  return null;
+}
+
+// Same types the upload inputs accept (.pdf,.png,.jpg,.jpeg,.doc,.docx).
+const ATTACHMENT_DATA_URL = /^data:(application\/pdf|image\/png|image\/jpeg|application\/msword|application\/vnd\.openxmlformats-officedocument\.wordprocessingml\.document);base64,([A-Za-z0-9+/]+={0,2})$/;
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+
+/** Uploaded file object ({ fileName, fileUrl }) — fileUrl must be a base64 data URL of an allowed type, ≤5MB decoded. */
+function attachmentError(a: any, label: string): string | null {
+  if (a === undefined || a === null) return null;
+  if (typeof a !== 'object') return `${label} is invalid.`;
+  const nameErr = textError(cleanText(a.fileName), `${label} file name`, { max: 255 });
+  if (nameErr) return nameErr;
+  if (typeof a.fileUrl !== 'string') return `${label} file is missing.`;
+  if (a.fileUrl.length > 8_000_000) return `${label} must be 5MB or smaller.`;
+  const m = ATTACHMENT_DATA_URL.exec(a.fileUrl);
+  if (!m) return `${label} must be a PDF, PNG, JPG, DOC or DOCX file.`;
+  const decodedBytes = Math.floor((m[2].length * 3) / 4) - (m[2].endsWith('==') ? 2 : m[2].endsWith('=') ? 1 : 0);
+  if (decodedBytes > MAX_ATTACHMENT_BYTES) return `${label} must be 5MB or smaller.`;
+  return null;
+}
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -38,11 +74,29 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Your vendor registration must be approved by the Platform Owner before you can submit invoices.' }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  for (const k of ['vendorInvoiceNumber', 'linkedPoNumber', 'vendorName', 'invoiceDate', 'dueDate', 'currency']) {
+    body[k] = cleanText(body[k]);
+  }
   const required = ['vendorInvoiceNumber', 'linkedPoNumber', 'vendorName', 'invoiceAmount', 'dueDate'];
   for (const k of required) {
     if (!body[k]) return NextResponse.json({ error: `Field '${k}' is required.` }, { status: 400 });
   }
+  body.currency = (body.currency || 'AUD').toUpperCase();
+  const fieldError =
+    textError(body.vendorInvoiceNumber, 'Vendor invoice number', { max: 50 }) ||
+    textError(body.linkedPoNumber, 'Linked PO number', { max: 50 }) ||
+    textError(body.vendorName, 'Vendor name', { max: 200 }) ||
+    moneyError(body.invoiceAmount, 'Invoice amount', 0.01, 100_000_000) ||
+    (body.invoiceDate ? dateError(body.invoiceDate, 'Invoice date', 730, 1) : null) ||
+    dateError(body.dueDate, 'Due date', 365, 365) ||
+    (body.invoiceDate && new Date(body.dueDate) < new Date(body.invoiceDate) ? 'Due date cannot be before the invoice date.' : null) ||
+    (!CURRENCIES.includes(body.currency) ? 'Select a valid currency.' : null) ||
+    (body.varianceVsPo !== undefined && body.varianceVsPo !== null && body.varianceVsPo !== '' && !Number.isFinite(Number(body.varianceVsPo)) ? 'Variance must be a number.' : null) ||
+    (body.vendorId !== undefined && body.vendorId !== null && (typeof body.vendorId !== 'string' || body.vendorId.length > 100) ? 'Invalid vendor id.' : null) ||
+    attachmentError(body.attachment, 'Invoice attachment');
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
   const existing = await loadVendorInvoices();
   if (existing.some((v) => v.vendorInvoiceNumber === body.vendorInvoiceNumber)) {
@@ -139,8 +193,8 @@ export async function PUT(req: Request) {
   if (!guardPermission(user, 'VENDOR_INVOICING', 'UPDATE')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
-  const body = await req.json();
-  if (!body.id) return NextResponse.json({ error: 'Invoice id required.' }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body.id !== 'string' || !body.id) return NextResponse.json({ error: 'Invoice id required.' }, { status: 400 });
 
   // Support both status update and payment recording in one route.
   if (body.recordPayment) {
@@ -150,12 +204,32 @@ export async function PUT(req: Request) {
     if (!body.amountPaid || !body.paymentDate || !body.paymentMethod) {
       return NextResponse.json({ error: 'amountPaid, paymentDate, paymentMethod are required.' }, { status: 400 });
     }
+    body.bankReferenceNumber = cleanText(body.bankReferenceNumber);
+    body.comments = String(body.comments ?? '').trim();
+    const payError =
+      moneyError(body.amountPaid, 'Amount paid', 0.01, 100_000_000) ||
+      dateError(body.paymentDate, 'Payment date', 3650, 1) ||
+      (!PAYMENT_METHODS.includes(body.paymentMethod) ? 'Select a valid payment method.' : null) ||
+      textError(body.bankReferenceNumber, 'Bank reference', { required: false, max: 100 }) ||
+      textError(body.comments, 'Comments', { required: false, max: 1000 }) ||
+      attachmentError(body.receiptAttachment, 'Payment receipt');
+    if (payError) return NextResponse.json({ error: payError }, { status: 400 });
+    // recordVendorPayment returns null for these too — say why instead of a generic 404.
+    const target = (await loadVendorInvoices()).find((v) => v.id === body.id);
+    if (!target) return NextResponse.json({ error: 'Vendor invoice not found.' }, { status: 404 });
+    if (!['APPROVED', 'PARTIALLY_PAID', 'OVERDUE'].includes(target.status)) {
+      return NextResponse.json({ error: `Payments can only be recorded against an approved invoice (this one is ${target.status.replace(/_/g, ' ')}).` }, { status: 400 });
+    }
+    const outstanding = Math.round((target.invoiceAmount - (target.amountPaid || 0)) * 100) / 100;
+    if (Number(body.amountPaid) > outstanding) {
+      return NextResponse.json({ error: `Amount exceeds the outstanding balance of ${target.currency} ${outstanding.toFixed(2)}.` }, { status: 400 });
+    }
     const rec = await recordVendorPayment(body.id, {
       paymentDate: body.paymentDate,
       amountPaid: Number(body.amountPaid),
       paymentMethod: body.paymentMethod,
-      bankReferenceNumber: body.bankReferenceNumber || '',
-      comments: body.comments,
+      bankReferenceNumber: body.bankReferenceNumber,
+      comments: body.comments || undefined,
       receiptAttachment: body.receiptAttachment || undefined,
       createdBy: user.email || 'owner@logiqon.com',
     });
@@ -193,6 +267,15 @@ export async function PUT(req: Request) {
 
     return NextResponse.json({ success: true, vendorInvoice: rec });
   }
+
+  if (body.status !== undefined && (typeof body.status !== 'string' || !/^[A-Z_]{2,40}$/.test(body.status))) {
+    return NextResponse.json({ error: 'Invalid status.' }, { status: 400 });
+  }
+  const updateError =
+    (body.dueDate ? dateError(body.dueDate, 'Due date', 3650, 365) : null) ||
+    (body.varianceVsPo !== undefined && body.varianceVsPo !== null && !Number.isFinite(Number(body.varianceVsPo)) ? 'Variance must be a number.' : null) ||
+    attachmentError(body.attachment, 'Invoice attachment');
+  if (updateError) return NextResponse.json({ error: updateError }, { status: 400 });
 
   const patch: any = {};
   if (body.status) {

@@ -7,6 +7,124 @@ import { loadUOMs } from '@/lib/uom';
 import { upsertVendorMasterRecord } from '@/lib/vendor-master';
 import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError, emailError, intError, moneyError, priceError } from '@/lib/validation';
+
+const ITEM_STATUSES = ['ACTIVE', 'DRAFT', 'DISCONTINUED'];
+const WARRANTY_START_RULES = ['DELIVERY_DATE', 'INVOICE_DATE', 'INSTALLATION_DATE'];
+const SKU_RE = /^[A-Z0-9][A-Z0-9._\/-]{1,49}$/i;
+const BARCODE_RE = /^\d{8,14}$/; // EAN-8 / UPC-A / EAN-13 / GTIN-14
+const CODE_RE = /^[A-Za-z0-9][A-Za-z0-9 ._\/-]*$/;
+const MAX_STORE_IMAGE_CHARS = 5_000_000; // ~3 MB image as a base64 data URL
+
+const has = (v: unknown) => v !== undefined && v !== null && v !== '';
+
+// Validates every field the Item Master form can send. On create the core fields are
+// required; on update only the fields actually present in the body are checked.
+// `barcodeChanged` lets an edit keep a legacy barcode that predates the GS1 rule.
+function itemBodyError(body: any, creating: boolean, barcodeChanged = true): string | null {
+  if (creating || body.itemName !== undefined) {
+    const e = textError(cleanText(body.itemName), 'Item Name', { min: 2, max: 200 });
+    if (e) return e;
+  }
+  if (creating && has(body.sku)) {
+    if (!SKU_RE.test(cleanText(body.sku))) return 'SKU must be 2-50 characters: letters, numbers, dot, dash, slash or underscore.';
+  }
+  if (has(body.barcode) && barcodeChanged) {
+    if (!BARCODE_RE.test(cleanText(body.barcode))) return 'Barcode must be 8-14 digits (e.g. a 13-digit EAN).';
+  }
+  if (creating || body.costPrice !== undefined) {
+    const e = priceError(body.costPrice, 'Cost Price');
+    if (e) return e;
+  }
+  if (creating || body.sellingPrice !== undefined) {
+    const e = priceError(body.sellingPrice, 'Selling Price');
+    if (e) return e;
+  }
+  if (has(body.moq)) {
+    const e = intError(body.moq, 'Minimum Order Quantity', 1, 1_000_000);
+    if (e) return e;
+  }
+  if (has(body.status) && !ITEM_STATUSES.includes(body.status)) return 'Status must be ACTIVE, DRAFT or DISCONTINUED.';
+  for (const [k, label, max] of [['description', 'Description', 2000], ['storeDescription', 'Store Description', 5000]] as const) {
+    if (body[k] !== undefined && body[k] !== null) {
+      if (typeof body[k] !== 'string') return `${label} must be text.`;
+      const e = textError(body[k].trim(), label, { required: false, max });
+      if (e) return e;
+    }
+  }
+  for (const [k, label] of [['manufacturerCode', 'Manufacturer Item Code'], ['supplierItemCode', 'Supplier Item Code']] as const) {
+    if (has(body[k])) {
+      const v = cleanText(body[k]);
+      const e = textError(v, label, { required: false, max: 64 });
+      if (e) return e;
+      if (!CODE_RE.test(v)) return `${label} can only contain letters, numbers, spaces, dot, dash, slash or underscore.`;
+    }
+  }
+  if (has(body.supplierEmail)) {
+    const e = emailError(cleanText(body.supplierEmail), { required: false });
+    if (e) return `Supplier Email: ${e}`;
+  }
+  if (has(body.leadTimeDays)) {
+    const e = intError(body.leadTimeDays, 'Lead Time (days)', 0, 365);
+    if (e) return e;
+  }
+  if (has(body.mrq)) {
+    const e = intError(body.mrq, 'Minimum Reorder Quantity', 0, 1_000_000);
+    if (e) return e;
+  }
+  if (has(body.warrantyPeriodMonths)) {
+    const e = intError(body.warrantyPeriodMonths, 'Warranty Period (months)', 0, 120);
+    if (e) return e;
+  }
+  if (has(body.warrantyStartRule) && !WARRANTY_START_RULES.includes(body.warrantyStartRule)) return 'Invalid Warranty Start Rule.';
+  if (has(body.taxPercent)) {
+    const e = moneyError(body.taxPercent, 'Tax %', 0, 100);
+    if (e) return e;
+  }
+  for (const k of ['serialTracked', 'batchTracked', 'publishToStore']) {
+    if (body[k] !== undefined && typeof body[k] !== 'boolean') return `${k} must be true or false.`;
+  }
+  if (body.imageUrl !== undefined && body.imageUrl !== null && (typeof body.imageUrl !== 'string' || body.imageUrl.length > MAX_STORE_IMAGE_CHARS)) {
+    return 'Invalid image.';
+  }
+  if (body.storeImages !== undefined) {
+    if (!Array.isArray(body.storeImages) || body.storeImages.length > 4) return 'A maximum of 4 store images is supported per item.';
+    for (const img of body.storeImages) {
+      if (typeof img !== 'string' || !/^(data:image\/(png|jpe?g|webp);base64,|https?:\/\/|\/[^\/])/i.test(img) || img.length > MAX_STORE_IMAGE_CHARS) {
+        return 'Store images must be PNG, JPG or WEBP files under 3 MB.';
+      }
+    }
+  }
+  if (body.attributes !== undefined && body.attributes !== null) {
+    if (typeof body.attributes !== 'object' || Array.isArray(body.attributes)) return 'Attributes must be key/value pairs.';
+    const entries = Object.entries(body.attributes);
+    if (entries.length > 50) return 'A maximum of 50 specification pairs is supported.';
+    for (const [key, value] of entries) {
+      const ke = textError(cleanText(key), 'Spec name', { max: 60 });
+      if (ke) return ke;
+      if (typeof value !== 'string') return `Spec '${key}' must have a text value.`;
+      const ve = textError(cleanText(value), `Spec '${key}' value`, { max: 200 });
+      if (ve) return ve;
+    }
+  }
+  if (body.additionalVendors !== undefined) {
+    if (!Array.isArray(body.additionalVendors) || body.additionalVendors.length > 20) return 'Additional vendors must be a list of up to 20 vendors.';
+    for (const v of body.additionalVendors) {
+      const ne = textError(cleanText(v?.vendorName), 'Additional vendor name', { max: 200 });
+      if (ne) return ne;
+      const ce = priceError(v?.costPrice, `Cost Price for ${cleanText(v?.vendorName)}`);
+      if (ce) return ce;
+    }
+  }
+  for (const k of ['categoryId', 'uomId', 'vendorId']) {
+    if (has(body[k]) && (typeof body[k] !== 'string' || body[k].length > 100)) return `Invalid ${k}.`;
+  }
+  if (has(body.primaryVendorName)) {
+    const e = textError(cleanText(body.primaryVendorName), 'Primary Vendor', { max: 200 });
+    if (e) return e;
+  }
+  return null;
+}
 
 async function resolveVendorIdByCompanyName(companyName: string): Promise<string | null> {
   const vendor = await prisma.vendor.findFirst({ where: { companyName } });
@@ -97,7 +215,12 @@ export async function POST(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
+    const fieldError = itemBodyError(body, true);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
     const {
       itemName,
       sku: requestedSku,
@@ -128,10 +251,6 @@ export async function POST(req: Request) {
       warrantyStartRule,
       taxPercent,
     } = body;
-
-    if (!itemName || !itemName.trim()) {
-      return NextResponse.json({ error: 'Item Name is required.' }, { status: 400 });
-    }
 
     // Every item must be supplied by a registered vendor — there is no such thing as
     // "LogiQ-On internal stock" here, since all warehouse stock is vendor-owned consigned
@@ -166,6 +285,8 @@ export async function POST(req: Request) {
     // UOM Lookup
     const uoms = await loadUOMs();
     const uomObj = uoms.find((u) => u.id === uomId || u.code === uomId);
+    if (has(categoryId) && !catObj) return NextResponse.json({ error: 'Selected category not found.' }, { status: 400 });
+    if (has(uomId) && !uomObj) return NextResponse.json({ error: 'Selected unit of measure not found.' }, { status: 400 });
 
     // Global Duplicate Governance Validation Checks
     const persistentProducts = await loadPersistentProducts();
@@ -193,7 +314,7 @@ export async function POST(req: Request) {
       if (!finalSku) finalSku = `LQ-${catCode}-${Date.now().toString().slice(-6)}`;
     }
 
-    const finalBarcode = barcode && barcode.trim() ? barcode.trim() : `93123450${Math.floor(10000 + Math.random() * 89999)}`;
+    const finalBarcode = has(barcode) ? cleanText(barcode) : `93123450${Math.floor(10000 + Math.random() * 89999)}`;
     const finalStatus = ['ACTIVE', 'DRAFT', 'DISCONTINUED'].includes(status) ? status : 'ACTIVE';
 
     const duplicateBarcode = existingItems.find((i) => i.barcode === finalBarcode);
@@ -206,11 +327,11 @@ export async function POST(req: Request) {
 
     if (catObj) {
       const duplicateName = existingItems.find(
-        (i) => i.categoryId === catObj.id && i.itemName.toLowerCase() === itemName.trim().toLowerCase()
+        (i) => i.categoryId === catObj.id && i.itemName.toLowerCase() === cleanText(itemName).toLowerCase()
       );
       if (duplicateName) {
         return NextResponse.json(
-          { error: `Data Governance Lock: An item named '${itemName.trim()}' already exists under '${catObj.name}'.` },
+          { error: `Data Governance Lock: An item named '${cleanText(itemName)}' already exists under '${catObj.name}'.` },
           { status: 400 }
         );
       }
@@ -227,6 +348,7 @@ export async function POST(req: Request) {
       resolvedVendorId = String(bodyVendorId).trim();
       const vendor = await prisma.vendor.findUnique({ where: { id: resolvedVendorId }, select: { companyName: true } });
       resolvedVendorName = vendor?.companyName || undefined;
+      if (!vendor) return NextResponse.json({ error: 'Selected vendor not found.' }, { status: 400 });
     } else if (primaryVendorName && String(primaryVendorName).trim()) {
       resolvedVendorName = String(primaryVendorName).trim();
       resolvedVendorId = await resolveVendorIdByCompanyName(resolvedVendorName);
@@ -249,8 +371,8 @@ export async function POST(req: Request) {
       id: itemId,
       sku: finalSku,
       barcode: finalBarcode,
-      itemName: itemName.trim(),
-      description: description || '',
+      itemName: cleanText(itemName),
+      description: (description || '').trim(),
       costPrice: cost,
       sellingPrice: selling,
       moq: parsedMoq,
@@ -260,20 +382,20 @@ export async function POST(req: Request) {
       uomId: uomObj ? uomObj.id : null,
       imageUrl: imageUrl || '',
       publishToStore: publishToStore === true,
-      storeDescription: storeDescription || '',
+      storeDescription: (storeDescription || '').trim(),
       storeImages: finalStoreImages,
       attributes: attributes && typeof attributes === 'object' ? attributes : {},
       statusHistory: [{ from: 'NEW', to: finalStatus, changedBy: user.email || 'Admin', changedAt: new Date().toISOString(), reason: 'Initial Item Master Registration' }],
-      manufacturerCode: manufacturerCode || undefined,
-      supplierItemCode: supplierItemCode || undefined,
-      supplierEmail: supplierEmail || undefined,
-      leadTimeDays: leadTimeDays !== undefined ? Number(leadTimeDays) : undefined,
-      mrq: mrq !== undefined ? Number(mrq) : undefined,
+      manufacturerCode: has(manufacturerCode) ? cleanText(manufacturerCode) : undefined,
+      supplierItemCode: has(supplierItemCode) ? cleanText(supplierItemCode) : undefined,
+      supplierEmail: has(supplierEmail) ? cleanText(supplierEmail).toLowerCase() : undefined,
+      leadTimeDays: has(leadTimeDays) ? Number(leadTimeDays) : undefined,
+      mrq: has(mrq) ? Number(mrq) : undefined,
       serialTracked: serialTracked === true,
       batchTracked: batchTracked === true,
-      warrantyPeriodMonths: warrantyPeriodMonths !== undefined ? Number(warrantyPeriodMonths) : undefined,
+      warrantyPeriodMonths: has(warrantyPeriodMonths) ? Number(warrantyPeriodMonths) : undefined,
       warrantyStartRule: warrantyStartRule || 'DELIVERY_DATE',
-      taxPercent: taxPercent !== undefined ? Number(taxPercent) : undefined,
+      taxPercent: has(taxPercent) ? Number(taxPercent) : undefined,
     });
 
     // Every vendor allocated to this item — the primary one and any additional vendors
@@ -331,7 +453,10 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
+      return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+    }
     const {
       id,
       itemName,
@@ -360,7 +485,7 @@ export async function PUT(req: Request) {
       taxPercent,
     } = body;
 
-    if (!id) {
+    if (!id || typeof id !== 'string') {
       return NextResponse.json({ error: 'Item ID required.' }, { status: 400 });
     }
 
@@ -370,9 +495,12 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
     }
 
+    const fieldError = itemBodyError(body, false, has(barcode) && cleanText(barcode) !== item.barcode);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+
     const cost = costPrice !== undefined ? parseFloat(costPrice) : item.costPrice;
     const selling = sellingPrice !== undefined ? parseFloat(sellingPrice) : item.sellingPrice;
-    const parsedMoq = moq !== undefined ? parseInt(moq, 10) : (item.moq || 1);
+    const parsedMoq = has(moq) ? parseInt(moq, 10) : (item.moq || 1);
 
     if (selling < cost) {
       return NextResponse.json(
@@ -384,7 +512,7 @@ export async function PUT(req: Request) {
     // SKU is system-generated at creation and immutable thereafter — never accepted from
     // the client on edit.
     const cleanSku = item.sku;
-    const cleanBarcode = barcode ? barcode.trim() : item.barcode;
+    const cleanBarcode = has(barcode) ? cleanText(barcode) : item.barcode;
     const existingItems = Object.values(persistentProducts);
 
     if (cleanBarcode && cleanBarcode !== item.barcode) {
@@ -401,9 +529,11 @@ export async function PUT(req: Request) {
     // UOM Lookup
     const uoms = await loadUOMs();
     const uomObj = uoms.find((u) => u.id === uomId || u.code === uomId);
+    if (has(categoryId) && !catObj) return NextResponse.json({ error: 'Selected category not found.' }, { status: 400 });
+    if (has(uomId) && !uomObj) return NextResponse.json({ error: 'Selected unit of measure not found.' }, { status: 400 });
 
     const patch: Parameters<typeof updateItemMasterRecord>[1] = {
-      itemName: itemName || item.itemName,
+      itemName: has(itemName) ? cleanText(itemName) : item.itemName,
       sku: cleanSku,
       barcode: cleanBarcode,
       costPrice: cost,
@@ -422,7 +552,7 @@ export async function PUT(req: Request) {
       patch.statusHistory = nextStatusHistory;
     }
 
-    if (description !== undefined) patch.description = description;
+    if (description !== undefined) patch.description = (description || '').trim();
     if (body.vendorId !== undefined || body.vendorEmail !== undefined) {
       const vendor = await resolveVendorById(body.vendorId, body.vendorEmail);
       if (vendor) patch.vendorId = vendor.id;
@@ -430,7 +560,7 @@ export async function PUT(req: Request) {
     if (imageUrl !== undefined) patch.imageUrl = imageUrl;
     if (attributes && typeof attributes === 'object') patch.attributes = attributes;
 
-    const nextStoreDescription = storeDescription !== undefined ? storeDescription : item.storeDescription;
+    const nextStoreDescription = storeDescription !== undefined ? (storeDescription || '').trim() : item.storeDescription;
     const nextStoreImages = storeImages !== undefined
       ? (Array.isArray(storeImages) ? storeImages.filter((s: any) => typeof s === 'string' && s) : [])
       : (item.storeImages || []);
@@ -452,9 +582,9 @@ export async function PUT(req: Request) {
     patch.publishToStore = nextPublishToStore;
     if (catObj) patch.categoryId = catObj.id;
     if (uomObj) patch.uomId = uomObj.id;
-    if (manufacturerCode !== undefined) patch.manufacturerCode = manufacturerCode;
-    if (supplierItemCode !== undefined) patch.supplierItemCode = supplierItemCode;
-    if (supplierEmail !== undefined) patch.supplierEmail = supplierEmail;
+    if (manufacturerCode !== undefined) patch.manufacturerCode = has(manufacturerCode) ? cleanText(manufacturerCode) : undefined;
+    if (supplierItemCode !== undefined) patch.supplierItemCode = has(supplierItemCode) ? cleanText(supplierItemCode) : undefined;
+    if (supplierEmail !== undefined) patch.supplierEmail = has(supplierEmail) ? cleanText(supplierEmail).toLowerCase() : undefined;
     if (leadTimeDays !== undefined) patch.leadTimeDays = Number(leadTimeDays);
     if (mrq !== undefined) patch.mrq = Number(mrq);
     if (serialTracked !== undefined) patch.serialTracked = serialTracked === true;

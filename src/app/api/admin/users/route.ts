@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/audit';
 import bcrypt from 'bcryptjs';
 import { UserRole } from '@prisma/client';
+import { cleanText, personNameError, emailError, validatePasswordPolicy } from '@/lib/validation';
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -39,13 +40,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized: Admin access required.' }, { status: 403 });
   }
 
-  const { fullName, email, password, role } = await req.json();
+  const body = await req.json().catch(() => null);
+  const { fullName: rawFullName, email, password, role } = body || {};
 
-  if (!fullName || !email || !password || !role) {
+  if (!rawFullName || !email || !password || !role) {
     return NextResponse.json({ error: 'All fields (fullName, email, password, role) are required.' }, { status: 400 });
   }
+  if (typeof rawFullName !== 'string' || typeof email !== 'string' || typeof password !== 'string' || typeof role !== 'string') {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  }
 
+  const fullName = cleanText(rawFullName);
   const emailClean = email.toLowerCase().trim();
+  const pw = validatePasswordPolicy(password);
+  const fieldError =
+    personNameError(fullName, 'Full name') ||
+    emailError(emailClean) ||
+    (password.length > 128 ? 'Password must be 128 characters or fewer.' : null) ||
+    (pw.valid ? null : pw.errors[0]) ||
+    ((Object.values(UserRole) as string[]).includes(role) ? null : 'Invalid role.');
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
   const passwordHash = await bcrypt.hash(password, 10);
 
   const existing = await prisma.user.findUnique({ where: { email: emailClean } });

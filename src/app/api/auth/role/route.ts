@@ -12,10 +12,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized: Platform Owner permission required' }, { status: 403 });
   }
 
-  const { targetUserId, newRole } = await req.json();
+  const body = await req.json().catch(() => null);
+  const targetUserId = typeof body?.targetUserId === 'string' ? body.targetUserId.trim() : '';
+  const newRole = typeof body?.newRole === 'string' ? body.newRole : '';
 
   if (!targetUserId || !newRole) {
     return NextResponse.json({ error: 'targetUserId and newRole are required' }, { status: 400 });
+  }
+  if (targetUserId.length > 100) {
+    return NextResponse.json({ error: 'Invalid targetUserId' }, { status: 400 });
   }
 
   const VALID_ROLES: string[] = ['PLATFORM_OWNER', 'VENDOR'];

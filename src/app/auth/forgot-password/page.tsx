@@ -3,7 +3,11 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Shield, KeyRound, AlertCircle, CheckCircle2, Eye, EyeOff, Send, Lock } from 'lucide-react';
-import { isValidEmail, validatePasswordPolicy } from '@/lib/validation';
+import { emailError, validatePasswordPolicy } from '@/lib/validation';
+
+type FieldErrors = Partial<Record<'email' | 'otp' | 'password' | 'confirm', string>>;
+const inputBorder = (bad?: string) => (bad ? 'border-red-500' : 'border-slate-800');
+const FieldError = ({ msg }: { msg?: string }) => (msg ? <p className="mt-1 text-[11px] font-semibold text-red-400">{msg}</p> : null);
 
 export default function ForgotPasswordPage() {
   const [step, setStep] = useState<1 | 2>(1);
@@ -16,6 +20,7 @@ export default function ForgotPasswordPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
   // Password Policy live check
   const passwordResult = validatePasswordPolicy(newPassword);
@@ -23,21 +28,19 @@ export default function ForgotPasswordPage() {
   // Step 1: Request 6-Digit OTP Reset Code
   const handleRequestOtp = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
     setSuccess('');
 
-    if (!isValidEmail(email)) {
-      setError('Please enter a valid account email address.');
-      setLoading(false);
-      return;
-    }
+    const emailErr = emailError(email.trim());
+    setFieldErrors({ email: emailErr || undefined });
+    if (emailErr) return;
+    setLoading(true);
 
     try {
       const res = await fetch('/api/auth/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'REQUEST_OTP', email }),
+        body: JSON.stringify({ action: 'REQUEST_OTP', email: email.trim() }),
       });
 
       const data = await res.json();
@@ -57,27 +60,21 @@ export default function ForgotPasswordPage() {
   // Step 2: Verify OTP & Reset Password
   const handleVerifyAndReset = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError('');
     setSuccess('');
 
-    if (otpCode.trim().length !== 6) {
-      setError('Please enter a 6-digit verification code.');
-      setLoading(false);
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setError('Passwords do not match.');
-      setLoading(false);
-      return;
-    }
-
-    if (!passwordResult.valid) {
-      setError(`Password requirements not met: ${passwordResult.errors[0]}`);
-      setLoading(false);
-      return;
-    }
+    const errs: FieldErrors = {
+      otp: /^\d{6}$/.test(otpCode) ? undefined : 'Enter the 6-digit code from your email.',
+      password: !newPassword
+        ? 'New password is required.'
+        : newPassword.length > 128
+          ? 'Password must be 128 characters or fewer.'
+          : passwordResult.valid ? undefined : passwordResult.errors[0],
+      confirm: !confirmPassword ? 'Confirm your new password.' : newPassword !== confirmPassword ? 'Passwords do not match.' : undefined,
+    };
+    setFieldErrors(errs);
+    if (errs.otp || errs.password || errs.confirm) return;
+    setLoading(true);
 
     try {
       const res = await fetch('/api/auth/reset-password', {
@@ -85,7 +82,7 @@ export default function ForgotPasswordPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           action: 'VERIFY_AND_RESET',
-          email,
+          email: email.trim(),
           otpCode,
           newPassword,
         }),
@@ -145,7 +142,7 @@ export default function ForgotPasswordPage() {
 
         {/* STEP 1: Request Reset Code */}
         {step === 1 ? (
-          <form onSubmit={handleRequestOtp} className="space-y-4">
+          <form onSubmit={handleRequestOtp} noValidate className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5 uppercase tracking-wider">
                 Account Email Address
@@ -153,11 +150,17 @@ export default function ForgotPasswordPage() {
               <input
                 type="email"
                 required
+                maxLength={254}
+                autoComplete="email"
+                inputMode="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
+                onBlur={() => email && setFieldErrors({ email: emailError(email.trim()) || undefined })}
+                aria-invalid={!!fieldErrors.email}
                 placeholder="e.g. admin@logiqon.tech"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${inputBorder(fieldErrors.email)} text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600`}
               />
+              <FieldError msg={fieldErrors.email} />
             </div>
 
             <button
@@ -171,7 +174,7 @@ export default function ForgotPasswordPage() {
           </form>
         ) : (
           /* STEP 2: Verify OTP & Enter New Password */
-          <form onSubmit={handleVerifyAndReset} className="space-y-4">
+          <form onSubmit={handleVerifyAndReset} noValidate className="space-y-4">
 
             <div>
               <label className="block text-xs font-semibold text-sky-400 mb-1.5 uppercase tracking-wider font-mono">
@@ -179,13 +182,18 @@ export default function ForgotPasswordPage() {
               </label>
               <input
                 type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="\d{6}"
                 maxLength={6}
                 required
                 value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                aria-invalid={!!fieldErrors.otp}
                 placeholder="e.g. 123456"
-                className="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm font-mono tracking-widest text-center focus:outline-none focus:border-sky-500 transition-all"
+                className={`w-full px-4 py-2.5 rounded-xl bg-slate-950 border ${inputBorder(fieldErrors.otp)} text-white text-sm font-mono tracking-widest text-center focus:outline-none focus:border-sky-500 transition-all`}
               />
+              <FieldError msg={fieldErrors.otp} />
             </div>
 
             <div>
@@ -196,10 +204,13 @@ export default function ForgotPasswordPage() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  maxLength={128}
+                  autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
+                  aria-invalid={!!fieldErrors.password}
                   placeholder="••••••••••••"
-                  className="w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                  className={`w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-950 border ${inputBorder(fieldErrors.password)} text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600`}
                 />
                 <button
                   type="button"
@@ -227,6 +238,7 @@ export default function ForgotPasswordPage() {
                   </div>
                 </div>
               )}
+              <FieldError msg={fieldErrors.password} />
             </div>
 
             <div>
@@ -237,10 +249,14 @@ export default function ForgotPasswordPage() {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
+                  maxLength={128}
+                  autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
+                  onBlur={() => confirmPassword && setFieldErrors((p) => ({ ...p, confirm: confirmPassword !== newPassword ? 'Passwords do not match.' : undefined }))}
+                  aria-invalid={!!fieldErrors.confirm}
                   placeholder="••••••••••••"
-                  className="w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-950 border border-slate-800 text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600"
+                  className={`w-full px-4 py-2.5 pr-11 rounded-xl bg-slate-950 border ${inputBorder(fieldErrors.confirm)} text-white text-sm focus:outline-none focus:border-indigo-500 transition-all placeholder:text-slate-600`}
                 />
                 <button
                   type="button"
@@ -251,6 +267,7 @@ export default function ForgotPasswordPage() {
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
+              <FieldError msg={fieldErrors.confirm} />
             </div>
 
             <button

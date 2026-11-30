@@ -123,6 +123,7 @@ export default function CustomerMasterDataPage() {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search customers by name, email or location..."
+          maxLength={100}
           className="flex-1 text-sm outline-none bg-transparent placeholder-slate-400"
           style={{ color: '#0f172a' }}
         />

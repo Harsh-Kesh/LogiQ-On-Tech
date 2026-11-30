@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { RefreshCw, MessageSquare, Send, CheckCircle2, RotateCcw, ExternalLink, PlugZap, Inbox } from 'lucide-react';
 import SentEmails from '@/components/email/SentEmails';
+import { textError } from '@/lib/validation';
 
 interface Inquiry {
   id: string;
@@ -59,6 +60,7 @@ export default function OrdersMailboxPage() {
   const [loadingThread, setLoadingThread] = useState(false);
   const [reply, setReply] = useState('');
   const [sending, setSending] = useState(false);
+  const [replyError, setReplyError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -94,12 +96,15 @@ export default function OrdersMailboxPage() {
   };
 
   const sendReply = async () => {
-    if (!selected || !reply.trim()) return;
+    if (!selected) return;
+    const err = textError(reply.trim(), 'Reply', { max: 20_000 });
+    setReplyError(err);
+    if (err) return;
     setSending(true);
     const res = await fetch('/api/inquiries', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'reply', id: selected.id, text: reply }),
+      body: JSON.stringify({ action: 'reply', id: selected.id, text: reply.trim() }),
     });
     setSending(false);
     if (res.ok) {
@@ -287,11 +292,13 @@ export default function OrdersMailboxPage() {
               <div className="border-t border-slate-200 p-4 shrink-0 bg-slate-50">
                 <textarea
                   value={reply}
-                  onChange={(e) => setReply(e.target.value)}
+                  onChange={(e) => { setReply(e.target.value); setReplyError(null); }}
                   rows={4}
+                  maxLength={20000}
                   placeholder={`Reply to ${thread.customerName}…`}
-                  className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-[#4C3AE3] focus:outline-none"
+                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:border-[#4C3AE3] focus:outline-none ${replyError ? 'border-rose-400' : 'border-slate-200'}`}
                 />
+                {replyError && <p className="text-[11px] text-rose-600 font-semibold mt-1">{replyError}</p>}
                 <div className="flex justify-end mt-2">
                   <button
                     onClick={sendReply}

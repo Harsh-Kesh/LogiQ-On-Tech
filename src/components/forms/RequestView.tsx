@@ -1,11 +1,39 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FocusEvent, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import SegmentedToggle from "@/components/SegmentedToggle";
 import { submitWebsiteForm } from "@/lib/website-form";
+import { auPhoneError, cleanText, emailError, personNameError, textError } from "@/lib/validation";
 
 type RequestType = "demo" | "quote";
+type Errors = Record<string, string>;
+
+// Option lists — keep in sync with src/app/api/contact/route.ts.
+const CATEGORIES = ["Mobile Computers", "Barcode Scanners", "Label Printing", "RFID Solutions", "Wireless Infrastructure", "Digital Display / ESL", "Not sure yet"];
+const TIMELINES = ["Within 1 month", "1–3 months", "3–6 months", "Just exploring"];
+const INDUSTRIES = ["Warehousing & 3PL", "Retail", "Manufacturing", "Food & Beverage / Cold Chain", "Healthcare", "Transport & Distribution", "Other"];
+
+function validate(form: HTMLFormElement, type: RequestType): Errors {
+  const d = new FormData(form);
+  const v = (k: string) => cleanText(d.get(k));
+  const pick = (k: string, list: string[], label: string) => (list.includes(v(k)) ? null : `Select a ${label}.`);
+  const checks: Record<string, string | null> = {
+    name: personNameError(v("name"), "Full name"),
+    company: textError(v("company"), "Company", { max: 120 }),
+    email: emailError(v("email")),
+    phone: auPhoneError(v("phone")),
+    message: textError(String(d.get("message") ?? "").trim(), "Message", { required: false, max: 5000 }),
+    ...(type === "quote"
+      ? {
+          category: pick("category", CATEGORIES, "category"),
+          quantity: textError(v("quantity"), "Quantity", { required: false, max: 100 }),
+          timeline: pick("timeline", TIMELINES, "timeline"),
+        }
+      : { industry: pick("industry", INDUSTRIES, "industry") }),
+  };
+  return Object.fromEntries(Object.entries(checks).filter(([, m]) => m)) as Errors;
+}
 
 const INTERESTS = [
   "Mobile Computing",
@@ -23,17 +51,43 @@ export default function RequestView() {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Errors>({});
   const isQuote = type === "quote";
 
   function handleChange(value: string) {
     const next = value as RequestType;
     setType(next);
     setSubmitted(false);
+    setErrors({});
     router.replace(next === "quote" ? "/request?type=quote" : "/request", { scroll: false });
   }
 
+  // Re-check a field when the user leaves it (only once they've typed something).
+  function handleBlur(e: FocusEvent<HTMLFormElement>) {
+    const target = e.target as unknown as HTMLInputElement; // blur bubbles up from the field
+    if (!target.name || !target.value) return;
+    const msg = validate(e.currentTarget, type)[target.name];
+    setErrors((prev) => {
+      const next = { ...prev };
+      if (msg) next[target.name] = msg;
+      else delete next[target.name];
+      return next;
+    });
+  }
+
+  const fieldError = (k: string) =>
+    errors[k] ? <p id={`r-${k}-err`} className="field-hint" style={{ color: "#b91c1c" }}>{errors[k]}</p> : null;
+  const invalid = (k: string) => ({
+    "aria-invalid": !!errors[k],
+    "aria-describedby": errors[k] ? `r-${k}-err` : undefined,
+    style: errors[k] ? { borderColor: "#b91c1c" } : undefined,
+  });
+
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const found = validate(e.currentTarget, type);
+    setErrors(found);
+    if (Object.keys(found).length) return;
     setSending(true);
     setError(null);
     const err = await submitWebsiteForm(type, e.currentTarget);
@@ -72,26 +126,30 @@ export default function RequestView() {
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} style={{ marginTop: 24 }}>
+          <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate style={{ marginTop: 24 }}>
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px" }} />
             <div className="field-row">
               <div className="field">
                 <label htmlFor="r-name">Full name <span className="req">*</span></label>
-                <input type="text" id="r-name" name="name" placeholder="Jordan Smith" required />
+                <input type="text" id="r-name" name="name" placeholder="Jordan Smith" required maxLength={100} autoComplete="name" {...invalid("name")} />
+                {fieldError("name")}
               </div>
               <div className="field">
                 <label htmlFor="r-company">Company <span className="req">*</span></label>
-                <input type="text" id="r-company" name="company" placeholder="Your business name" required />
+                <input type="text" id="r-company" name="company" placeholder="Your business name" required maxLength={120} autoComplete="organization" {...invalid("company")} />
+                {fieldError("company")}
               </div>
             </div>
             <div className="field-row">
               <div className="field">
                 <label htmlFor="r-email">Work email <span className="req">*</span></label>
-                <input type="email" id="r-email" name="email" placeholder="you@company.com.au" required />
+                <input type="email" id="r-email" name="email" placeholder="you@company.com.au" required maxLength={254} autoComplete="email" inputMode="email" {...invalid("email")} />
+                {fieldError("email")}
               </div>
               <div className="field">
                 <label htmlFor="r-phone">Phone</label>
-                <input type="tel" id="r-phone" name="phone" placeholder="04xx xxx xxx" />
+                <input type="tel" id="r-phone" name="phone" placeholder="04xx xxx xxx" maxLength={20} autoComplete="tel" inputMode="tel" {...invalid("phone")} />
+                {fieldError("phone")}
               </div>
             </div>
 
@@ -99,49 +157,39 @@ export default function RequestView() {
               <>
                 <div className="field">
                   <label htmlFor="r-category">Product / solution category</label>
-                  <select id="r-category" name="category" defaultValue="Mobile Computers">
-                    <option>Mobile Computers</option>
-                    <option>Barcode Scanners</option>
-                    <option>Label Printing</option>
-                    <option>RFID Solutions</option>
-                    <option>Wireless Infrastructure</option>
-                    <option>Digital Display / ESL</option>
-                    <option>Not sure yet</option>
+                  <select id="r-category" name="category" defaultValue="Mobile Computers" {...invalid("category")}>
+                    {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                   </select>
+                  {fieldError("category")}
                 </div>
                 <div className="field-row">
                   <div className="field">
                     <label htmlFor="r-qty">Approximate quantity</label>
-                    <input type="text" id="r-qty" name="quantity" placeholder="e.g. 25 handhelds" />
+                    <input type="text" id="r-qty" name="quantity" placeholder="e.g. 25 handhelds" maxLength={100} {...invalid("quantity")} />
+                    {fieldError("quantity")}
                   </div>
                   <div className="field">
                     <label htmlFor="r-timeline">Timeline</label>
-                    <select id="r-timeline" name="timeline" defaultValue="Within 1 month">
-                      <option>Within 1 month</option>
-                      <option>1–3 months</option>
-                      <option>3–6 months</option>
-                      <option>Just exploring</option>
+                    <select id="r-timeline" name="timeline" defaultValue="Within 1 month" {...invalid("timeline")}>
+                      {TIMELINES.map((t) => <option key={t}>{t}</option>)}
                     </select>
+                    {fieldError("timeline")}
                   </div>
                 </div>
                 <div className="field">
                   <label htmlFor="r-message">Anything else we should know?</label>
-                  <textarea id="r-message" name="message" placeholder="Site locations, current systems, compliance requirements…" />
+                  <textarea id="r-message" name="message" placeholder="Site locations, current systems, compliance requirements…" maxLength={5000} {...invalid("message")} />
+                  {fieldError("message")}
                 </div>
               </>
             ) : (
               <>
                 <div className="field">
                   <label htmlFor="r-industry">Industry</label>
-                  <select id="r-industry" name="industry" defaultValue="Warehousing & 3PL">
-                    <option>Warehousing &amp; 3PL</option>
-                    <option>Retail</option>
-                    <option>Manufacturing</option>
-                    <option>Food &amp; Beverage / Cold Chain</option>
-                    <option>Healthcare</option>
-                    <option>Transport &amp; Distribution</option>
-                    <option>Other</option>
+                  <select id="r-industry" name="industry" defaultValue="Warehousing & 3PL" {...invalid("industry")}>
+                    {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
                   </select>
+                  {fieldError("industry")}
                 </div>
                 <div className="field">
                   <label>Areas of interest</label>
@@ -155,7 +203,8 @@ export default function RequestView() {
                 </div>
                 <div className="field">
                   <label htmlFor="r-message">What would you like the demo to cover?</label>
-                  <textarea id="r-message" name="message" placeholder="e.g. RFID stocktake accuracy for a 3-store retail chain" />
+                  <textarea id="r-message" name="message" placeholder="e.g. RFID stocktake accuracy for a 3-store retail chain" maxLength={5000} {...invalid("message")} />
+                  {fieldError("message")}
                 </div>
               </>
             )}

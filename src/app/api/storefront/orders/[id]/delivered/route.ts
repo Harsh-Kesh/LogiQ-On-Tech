@@ -17,6 +17,16 @@ export async function POST(req: Request, { params }: { params: { id: string } })
 
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: 'Invalid delivery date.' }, { status: 400 });
+  const ymd = parsed.data.deliveredDate;
+  if (ymd) {
+    // Real calendar date, not in the future (1-day timezone slack), within the last year.
+    const d = new Date(`${ymd}T00:00:00Z`);
+    const dateErr = isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== ymd ? 'Invalid delivery date.'
+      : d.getTime() > Date.now() + 86_400_000 ? 'Delivery date cannot be in the future.'
+      : d.getTime() < Date.now() - 365 * 86_400_000 ? 'Delivery date cannot be more than a year ago.'
+      : null;
+    if (dateErr) return NextResponse.json({ error: dateErr }, { status: 400 });
+  }
 
   try {
     const result = await markDelivered(params.id, {

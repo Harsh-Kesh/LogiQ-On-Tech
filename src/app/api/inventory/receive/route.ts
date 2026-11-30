@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { loadPersistentProducts } from '@/lib/products';
 import { addStockLedgerEntry, loadPersistentWarehouses } from '@/lib/stock';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError, intError } from '@/lib/validation';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -13,12 +14,27 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized: Admin or Warehouse operator access required.' }, { status: 403 });
   }
 
-  const { itemMasterId, warehouseCode, binLocation, quantityReceived, poReference, vendorId } = await req.json();
+  const body = await req.json().catch(() => null);
+  const itemMasterId = cleanText(body?.itemMasterId);
+  const warehouseCode = cleanText(body?.warehouseCode);
+  const binLocation = cleanText(body?.binLocation);
+  const poReference = cleanText(body?.poReference);
+  const vendorId = cleanText(body?.vendorId);
+  const quantityReceived = body?.quantityReceived;
 
-  const qty = parseInt(quantityReceived, 10);
-  if (!itemMasterId || !warehouseCode || !binLocation || isNaN(qty) || qty <= 0) {
+  if (!itemMasterId || !warehouseCode || !binLocation || quantityReceived === undefined || quantityReceived === null || quantityReceived === '') {
     return NextResponse.json({ error: 'Item Master, Warehouse, Bin Location, and a positive Quantity Received are required.' }, { status: 400 });
   }
+  const fieldError =
+    textError(itemMasterId, 'Item Master', { max: 100 }) ||
+    textError(warehouseCode, 'Warehouse', { max: 50 }) ||
+    textError(binLocation, 'Bin Location', { max: 30 }) ||
+    (/^[A-Za-z0-9][A-Za-z0-9-]*$/.test(binLocation) ? null : 'Bin Location can only contain letters, numbers and dashes.') ||
+    intError(quantityReceived, 'Quantity Received', 1, 1_000_000) ||
+    textError(poReference, 'PO Reference', { required: false, max: 50 }) ||
+    textError(vendorId, 'Vendor', { required: false, max: 100 });
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+  const qty = Number(quantityReceived);
 
   // Load Item Master details
   const persistentProducts = await loadPersistentProducts();
@@ -59,7 +75,7 @@ export async function POST(req: Request) {
     binLocation: binLocation.trim().toUpperCase(),
     movementType: 'RECEIPT',
     quantityDelta: qty,
-    referenceNumber: poReference ? poReference.trim().toUpperCase() : grnRef,
+    referenceNumber: poReference ? poReference.toUpperCase() : grnRef,
     reasonCode: resolvedVendorId ? `Vendor Delivery GRN (${resolvedVendorName})` : 'Direct Platform Purchase / Internal Stock',
     createdById: user.id,
     createdByEmail: user.email,

@@ -6,8 +6,7 @@ import { sendComposedEmail } from '@/lib/email';
 import { canTransition } from '@/lib/lifecycle';
 import { guardPermission } from '@/lib/api-auth';
 import { logAuditEvent } from '@/lib/audit';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { cleanText, textError, emailError } from '@/lib/validation';
 
 // Sends this Tax Invoice's subject/message to one or more recipients — each as their
 // OWN individual email dispatch, never a single email with everyone in "To" together,
@@ -22,25 +21,34 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const current = (await loadCustomerInvoices()).find((r) => r.id === params.id);
   if (!current) return NextResponse.json({ error: 'Invoice not found.' }, { status: 404 });
 
-  const body = await req.json();
-  const rawRecipients: string[] = Array.isArray(body.recipients)
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  const rawRecipients: unknown[] = Array.isArray(body.recipients)
     ? body.recipients
     : String(body.recipients || '').split(',');
-  const recipients = Array.from(new Set(rawRecipients.map((r: string) => r.trim()).filter(Boolean)));
+  const recipients = Array.from(new Set(rawRecipients.map((r) => String(r ?? '').trim()).filter(Boolean)));
   if (recipients.length === 0) {
     return NextResponse.json({ error: 'At least one recipient email is required.' }, { status: 400 });
   }
-  const invalidEmail = recipients.find((r) => !EMAIL_RE.test(r));
+  if (recipients.length > 20) return NextResponse.json({ error: 'Send to at most 20 recipients at a time.' }, { status: 400 });
+  const invalidEmail = recipients.find((r) => emailError(r));
   if (invalidEmail) {
-    return NextResponse.json({ error: `'${invalidEmail}' isn't a valid email address.` }, { status: 400 });
+    return NextResponse.json({ error: `'${invalidEmail.slice(0, 254)}' isn't a valid email address.` }, { status: 400 });
   }
 
-  const subject = String(body.subject || '').trim();
+  const subject = cleanText(body.subject);
   const message = String(body.message || '').trim();
   if (!subject || !message) {
     return NextResponse.json({ error: 'Subject and message are required.' }, { status: 400 });
   }
-  const cc = body.cc ? String(body.cc).trim() : undefined;
+  const textErr = textError(subject, 'Subject', { max: 200 }) || textError(message, 'Message', { max: 10_000 });
+  if (textErr) return NextResponse.json({ error: textErr }, { status: 400 });
+  // CC accepts a comma-separated list; each address must be valid.
+  const ccList = String(body.cc ?? '').split(',').map((s) => s.trim()).filter(Boolean);
+  if (ccList.length > 10) return NextResponse.json({ error: 'At most 10 CC addresses.' }, { status: 400 });
+  const invalidCc = ccList.find((c) => emailError(c));
+  if (invalidCc) return NextResponse.json({ error: `CC '${invalidCc.slice(0, 254)}' isn't a valid email address.` }, { status: 400 });
+  const cc = ccList.length ? ccList.join(', ') : undefined;
 
   if (!canTransition('CUSTOMER_INVOICE', current.status, 'SENT')) {
     return NextResponse.json({ error: `Cannot send an invoice in "${current.status}" status.` }, { status: 400 });

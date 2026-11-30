@@ -6,6 +6,7 @@ import { loadPurchaseOrders } from '@/lib/purchase-orders';
 import { loadDispatchNotes } from '@/lib/dispatch-notes';
 import { guardPermission, vendorOwnsRecord, isVendorApproved, resolveVendorIdForUser } from '@/lib/api-auth';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError, moneyError } from '@/lib/validation';
 
 // A dispatch note must have actually left the warehouse before its freight can be
 // claimed — there's no real cost to record for something still sitting in picking.
@@ -38,17 +39,26 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Your vendor registration must be approved by the Platform Owner before you can submit transport cost claims.' }, { status: 403 });
   }
 
-  const body = await req.json();
-  const { trackingNumber, totalCost, relatedDnNumbers, notes } = body;
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  const trackingNumber = cleanText(body.trackingNumber);
+  const notes = String(body.notes ?? '').trim();
 
-  if (!trackingNumber || !String(trackingNumber).trim()) {
+  if (!trackingNumber) {
     return NextResponse.json({ error: 'Tracking / consignment number is required.' }, { status: 400 });
   }
-  const cost = Number(totalCost);
-  if (!cost || cost <= 0) {
-    return NextResponse.json({ error: 'A positive transport cost amount is required.' }, { status: 400 });
+  const fieldError =
+    textError(trackingNumber, 'Tracking / consignment number', { min: 3, max: 60 }) ||
+    (!/^[A-Za-z0-9][A-Za-z0-9 \/._-]*$/.test(trackingNumber) ? 'Tracking / consignment number can only contain letters, digits, spaces, /, ., _ and -.' : null) ||
+    moneyError(body.totalCost, 'Total transport cost', 0.01, 1_000_000) ||
+    textError(notes, 'Notes', { required: false, max: 500 });
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+  const cost = Number(body.totalCost);
+  const relatedDnNumbers = body.relatedDnNumbers;
+  if (Array.isArray(relatedDnNumbers) && (relatedDnNumbers.length > 100 || relatedDnNumbers.some((d: unknown) => typeof d !== 'string' || !d.trim() || d.length > 50))) {
+    return NextResponse.json({ error: 'Invalid dispatch note selection.' }, { status: 400 });
   }
-  const dnNumbers: string[] = Array.isArray(relatedDnNumbers) ? relatedDnNumbers : [];
+  const dnNumbers: string[] = Array.isArray(relatedDnNumbers) ? Array.from(new Set(relatedDnNumbers.map((d: string) => d.trim()))) : [];
   if (dnNumbers.length === 0) {
     return NextResponse.json({ error: 'Select at least one dispatch note this shipment covers.' }, { status: 400 });
   }
@@ -87,6 +97,7 @@ export async function POST(req: Request) {
     }, { status: 400 });
   }
   const warehouseCode = selectedDns[0].warehouseCode;
+  if (!warehouseCode) return NextResponse.json({ error: 'The selected dispatch notes have no warehouse recorded.' }, { status: 400 });
   const warehouseName = selectedDns[0].warehouseName;
 
   const poWeights = deriveRelatedPosAndWeights(selectedDns, myPos as any);

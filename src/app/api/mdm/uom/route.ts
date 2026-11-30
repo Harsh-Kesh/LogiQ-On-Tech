@@ -3,6 +3,15 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { loadUOMs, createUOM, updateUOM, deleteUOM } from '@/lib/uom';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError } from '@/lib/validation';
+
+function uomFieldError(name: unknown, description: unknown): string | null {
+  return (
+    textError(cleanText(name), 'UOM Name', { max: 60 }) ||
+    (description !== undefined && description !== null && typeof description !== 'string' ? 'Description must be text.' : null) ||
+    textError(cleanText(description), 'Description', { required: false, max: 200 })
+  );
+}
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -22,19 +31,25 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { code, name, description } = await req.json();
+    const body = await req.json().catch(() => null);
+    const { code, name, description } = body || {};
 
     if (!code || !name) {
       return NextResponse.json({ error: 'UOM Code and Name are required.' }, { status: 400 });
     }
 
-    const cleanCode = code.toUpperCase().trim();
+    const cleanCode = cleanText(code).toUpperCase();
+    if (!/^[A-Z0-9]{1,10}$/.test(cleanCode)) {
+      return NextResponse.json({ error: 'UOM Code must be 1-10 letters or numbers (e.g. BOX).' }, { status: 400 });
+    }
+    const fieldError = uomFieldError(name, description);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
     const uoms = await loadUOMs();
     if (uoms.some((u) => u.code === cleanCode)) {
       return NextResponse.json({ error: `UOM code "${cleanCode}" already exists.` }, { status: 400 });
     }
 
-    const newUOM = await createUOM({ code: cleanCode, name, description });
+    const newUOM = await createUOM({ code: cleanCode, name: cleanText(name), description: cleanText(description) });
 
     await logAuditEvent({
       userId: user.id,
@@ -60,15 +75,15 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const { id, name, description } = await req.json();
+    const body = await req.json().catch(() => null);
+    const { id, name, description } = body || {};
 
-    if (!id) {
+    if (!id || typeof id !== 'string') {
       return NextResponse.json({ error: 'UOM ID is required.' }, { status: 400 });
     }
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: 'UOM Name is required.' }, { status: 400 });
-    }
+    const fieldError = uomFieldError(name, description);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
     const uoms = await loadUOMs();
     const existing = uoms.find((u) => u.id === id);
@@ -76,7 +91,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'UOM not found.' }, { status: 404 });
     }
 
-    const updated = await updateUOM(id, { name, description });
+    const updated = await updateUOM(id, { name: cleanText(name), description: description === undefined ? undefined : cleanText(description) });
 
     await logAuditEvent({
       userId: user.id,

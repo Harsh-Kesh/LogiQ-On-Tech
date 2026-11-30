@@ -5,6 +5,9 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
+import { intError } from '@/lib/validation';
+
+const MAX_QTY = 9999;
 
 export default function CartPage() {
   const { lines, updateQuantity, removeItem, totalValue } = useCart();
@@ -27,11 +30,20 @@ export default function CartPage() {
     });
   }, [lines]);
 
+  const [qtyErrors, setQtyErrors] = useState<Record<string, string>>({});
+
+  // Invalid input (blank, decimal, 0, > MAX_QTY) keeps the previous quantity and shows why.
   const commitQty = (sku: string, raw: string, fallback: number) => {
-    const parsed = parseInt(raw, 10);
-    const next = Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
+    const err = intError(raw, 'Quantity', 1, MAX_QTY);
+    const next = err ? fallback : Number(raw.trim());
     updateQuantity(sku, next);
     setQtyDrafts((prev) => ({ ...prev, [sku]: String(next) }));
+    setQtyErrors((prev) => {
+      const copy = { ...prev };
+      if (err) copy[sku] = err;
+      else delete copy[sku];
+      return copy;
+    });
   };
 
   return (
@@ -62,11 +74,15 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-sm text-slate-950 truncate">{l.itemName}</div>
                     <div className="text-xs text-on-surface-variant mt-0.5">{l.currency} {l.sellingPrice.toFixed(2)} each</div>
+                    {qtyErrors[l.sku] && (
+                      <div id={`qty-err-${l.sku}`} role="alert" className="text-xs font-semibold text-rose-600 mt-1">{qtyErrors[l.sku]}</div>
+                    )}
                   </div>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => commitQty(l.sku, String(l.quantity - 1), l.quantity)}
-                      className="w-7 h-7 rounded-full border border-outline-variant text-slate-700 hover:bg-surface-container-low flex items-center justify-center"
+                      disabled={l.quantity <= 1}
+                      className="w-7 h-7 rounded-full border border-outline-variant text-slate-700 hover:bg-surface-container-low flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                       aria-label="Decrease quantity"
                     >
                       −
@@ -74,7 +90,11 @@ export default function CartPage() {
                     <input
                       type="number"
                       min={1}
+                      max={MAX_QTY}
+                      step={1}
                       inputMode="numeric"
+                      aria-invalid={!!qtyErrors[l.sku]}
+                      aria-describedby={qtyErrors[l.sku] ? `qty-err-${l.sku}` : undefined}
                       value={qtyDrafts[l.sku] ?? l.quantity}
                       onChange={(e) => setQtyDrafts((prev) => ({ ...prev, [l.sku]: e.target.value }))}
                       onBlur={(e) => commitQty(l.sku, e.target.value, l.quantity)}
@@ -82,11 +102,12 @@ export default function CartPage() {
                         if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
                       }}
                       aria-label={`Quantity for ${l.itemName}`}
-                      className="w-14 text-center text-sm font-bold tabular-nums rounded-lg border border-outline-variant py-1 focus:border-indigo-600 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                      className={`w-14 text-center text-sm font-bold tabular-nums rounded-lg border ${qtyErrors[l.sku] ? 'border-rose-500' : 'border-outline-variant'} py-1 focus:border-indigo-600 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none`}
                     />
                     <button
                       onClick={() => commitQty(l.sku, String(l.quantity + 1), l.quantity)}
-                      className="w-7 h-7 rounded-full border border-outline-variant text-slate-700 hover:bg-surface-container-low flex items-center justify-center"
+                      disabled={l.quantity >= MAX_QTY}
+                      className="w-7 h-7 rounded-full border border-outline-variant text-slate-700 hover:bg-surface-container-low flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed"
                       aria-label="Increase quantity"
                     >
                       +

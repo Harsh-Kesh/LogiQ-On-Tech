@@ -74,6 +74,7 @@ export default function AuditLogsPage() {
           <input
             type="text"
             placeholder="Search logs by keyword..."
+            maxLength={100}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="flex-1 text-sm outline-none bg-transparent placeholder-slate-400"

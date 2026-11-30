@@ -3,6 +3,9 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { loadPersistentReturns, processRmaReturn } from '@/lib/returns';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError, intError } from '@/lib/validation';
+
+const RETURN_CONDITIONS = ['RESTOCKABLE', 'DAMAGED_WRITE_OFF'] as const;
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -19,24 +22,41 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized: Admin or Warehouse operator access required.' }, { status: 403 });
   }
 
-  const { rmaNumber, orderId, orderNumber, customerName, itemMasterId, warehouseCode, binLocation, quantityReturned, condition, reasonCode, notes } = await req.json();
+  const body = await req.json().catch(() => null);
+  const text = (k: string) => cleanText(body?.[k]);
+  const [rmaNumber, orderId, orderNumber, customerName, itemMasterId, warehouseCode, binLocation, condition, reasonCode] =
+    ['rmaNumber', 'orderId', 'orderNumber', 'customerName', 'itemMasterId', 'warehouseCode', 'binLocation', 'condition', 'reasonCode'].map(text);
+  const notes = String(body?.notes ?? '').trim();
+  const quantityReturned = body?.quantityReturned;
 
-  const qty = parseInt(quantityReturned, 10);
-
-  if (!customerName || !itemMasterId || !warehouseCode || !binLocation || isNaN(qty) || qty <= 0 || !condition || !reasonCode) {
+  if (!customerName || !itemMasterId || !warehouseCode || !binLocation || !condition || !reasonCode || quantityReturned === undefined || quantityReturned === null || quantityReturned === '') {
     return NextResponse.json({ error: 'Customer, Product Item, Warehouse, Bin, Quantity (>0), Condition, and Reason Code are required.' }, { status: 400 });
   }
+  const fieldError =
+    textError(customerName, 'Customer', { min: 2, max: 200 }) ||
+    textError(itemMasterId, 'Product Item', { max: 100 }) ||
+    textError(warehouseCode, 'Warehouse', { max: 50 }) ||
+    textError(binLocation, 'Bin', { max: 30 }) ||
+    intError(quantityReturned, 'Quantity Returned', 1, 1_000_000) ||
+    ((RETURN_CONDITIONS as readonly string[]).includes(condition) ? null : 'Condition must be RESTOCKABLE or DAMAGED_WRITE_OFF.') ||
+    textError(reasonCode, 'Reason Code', { max: 200 }) ||
+    textError(notes, 'Notes', { required: false, max: 2000 }) ||
+    textError(rmaNumber, 'RMA Number', { required: false, max: 50 }) ||
+    textError(orderId, 'Order', { required: false, max: 100 }) ||
+    textError(orderNumber, 'Order Number', { required: false, max: 50 });
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+  const qty = Number(quantityReturned);
 
   const newReturn = await processRmaReturn({
-    rmaNumber,
-    orderId,
-    orderNumber,
+    rmaNumber: rmaNumber || undefined,
+    orderId: orderId || undefined,
+    orderNumber: orderNumber || undefined,
     customerName,
     itemMasterId,
     warehouseCode,
     binLocation,
     quantityReturned: qty,
-    condition,
+    condition: condition as (typeof RETURN_CONDITIONS)[number],
     reasonCode,
     notes,
     operatorEmail: user.email,

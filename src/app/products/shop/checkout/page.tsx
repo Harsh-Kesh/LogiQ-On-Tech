@@ -6,18 +6,41 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useCart } from '@/components/store/CartContext';
 import { LockKeyhole, CreditCard, Truck } from 'lucide-react';
+import { AU_STATES } from '@/lib/validation';
+import { checkoutErrors, cleanCheckoutForm, type CheckoutErrors, type CheckoutForm } from '@/lib/checkout-validation';
+
+const inputCls = (err?: string) =>
+  `w-full px-4 py-2.5 rounded-xl border focus:outline-none text-sm ${
+    err ? 'border-rose-400 focus:border-rose-600 bg-rose-50/40' : 'border-outline-variant focus:border-indigo-600'
+  }`;
+
+function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <label className="block text-xs font-bold text-on-surface-variant mb-1.5">{label}</label>
+      {children}
+      {error && <p className="mt-1 text-xs font-medium text-rose-600">{error}</p>}
+    </div>
+  );
+}
 
 export default function CheckoutPage() {
   const { lines, totalValue } = useCart();
 
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<CheckoutForm>({
     customerName: '',
     customerEmail: '',
     customerPhone: '',
-    deliveryAddress: '',
+    line1: '',
+    line2: '',
+    suburb: '',
+    state: '',
+    postcode: '',
   });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<CheckoutErrors>({});
+  const [touched, setTouched] = useState<Partial<Record<keyof CheckoutForm, boolean>>>({});
 
   // Flat freight per order (ex GST) — the Stripe session charges whatever the server says, this is display only.
   const [freight, setFreight] = useState<{ amountExGst: number; inquiryEmail: string } | null>(null);
@@ -30,14 +53,32 @@ export default function CheckoutPage() {
   const taxTotal = Math.round((totalValue + freightExGst) * 0.1 * 100) / 100;
   const grandTotal = Math.round((totalValue + freightExGst + taxTotal) * 100) / 100;
 
-  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+  // Re-check a field as the user types once they've left it (or tried to submit).
+  const validate = (next: CheckoutForm) => setFieldErrors(checkoutErrors(cleanCheckoutForm(next)));
+  const set = (key: keyof CheckoutForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const next = { ...form, [key]: e.target.value };
+    setForm(next);
+    if (touched[key]) validate(next);
+  };
+  const blur = (key: keyof CheckoutForm) => () => {
+    setTouched((t) => ({ ...t, [key]: true }));
+    validate(form);
+  };
+  const shown = (key: keyof CheckoutForm) => (touched[key] ? fieldErrors[key] : undefined);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     if (lines.length === 0) {
       setError('Your cart is empty.');
+      return;
+    }
+    const errs = checkoutErrors(cleanCheckoutForm(form));
+    setFieldErrors(errs);
+    setTouched(Object.fromEntries(Object.keys(form).map((k) => [k, true])));
+    if (Object.keys(errs).length > 0) {
+      setError('Please fix the highlighted fields.');
+      document.querySelector<HTMLElement>(`[name="${Object.keys(errs)[0]}"]`)?.focus();
       return;
     }
     setSubmitting(true);
@@ -50,8 +91,9 @@ export default function CheckoutPage() {
           lines: lines.map((l) => ({ sku: l.sku, quantity: l.quantity })),
         }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
+        if (data.fields) setFieldErrors(data.fields);
         setError(data.error || 'Something went wrong. Please try again.');
         setSubmitting(false);
         return;
@@ -90,50 +132,87 @@ export default function CheckoutPage() {
           <form onSubmit={handleSubmit} className="lg:col-span-2 bg-white border border-outline-variant rounded-2xl p-6 space-y-5">
             <h2 className="font-bold text-slate-950">Your Details</h2>
 
-            <div>
-              <label className="block text-xs font-bold text-on-surface-variant mb-1.5">Full Name *</label>
+            <Field label="Full Name *" error={shown('customerName')}>
               <input
-                required
-                value={form.customerName}
-                onChange={set('customerName')}
-                className="w-full px-4 py-2.5 rounded-xl border border-outline-variant focus:border-indigo-600 focus:outline-none text-sm"
+                name="customerName" autoComplete="name" maxLength={100}
+                value={form.customerName} onChange={set('customerName')} onBlur={blur('customerName')}
+                aria-invalid={!!shown('customerName')}
+                className={inputCls(shown('customerName'))}
                 placeholder="Jane Smith"
               />
-            </div>
+            </Field>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-bold text-on-surface-variant mb-1.5">Email *</label>
+              <Field label="Email *" error={shown('customerEmail')}>
                 <input
-                  required
-                  type="email"
-                  value={form.customerEmail}
-                  onChange={set('customerEmail')}
-                  className="w-full px-4 py-2.5 rounded-xl border border-outline-variant focus:border-indigo-600 focus:outline-none text-sm"
+                  name="customerEmail" type="email" autoComplete="email" inputMode="email" maxLength={254}
+                  value={form.customerEmail} onChange={set('customerEmail')} onBlur={blur('customerEmail')}
+                  aria-invalid={!!shown('customerEmail')}
+                  className={inputCls(shown('customerEmail'))}
                   placeholder="jane@company.com"
                 />
-              </div>
-              <div>
-                <label className="block text-xs font-bold text-on-surface-variant mb-1.5">Phone</label>
+              </Field>
+              <Field label="Phone *" error={shown('customerPhone')}>
                 <input
-                  value={form.customerPhone}
-                  onChange={set('customerPhone')}
-                  type="tel"
-                  className="w-full px-4 py-2.5 rounded-xl border border-outline-variant focus:border-indigo-600 focus:outline-none text-sm"
-                  placeholder="04xx xxx xxx"
+                  name="customerPhone" type="tel" autoComplete="tel" inputMode="tel" maxLength={20}
+                  value={form.customerPhone} onChange={set('customerPhone')} onBlur={blur('customerPhone')}
+                  aria-invalid={!!shown('customerPhone')}
+                  className={inputCls(shown('customerPhone'))}
+                  placeholder="0412 345 678"
                 />
-              </div>
+              </Field>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold text-on-surface-variant mb-1.5">Delivery Address *</label>
+            <h2 className="font-bold text-slate-950 pt-2">Delivery Address</h2>
+            <p className="-mt-3 text-xs text-on-surface-variant">We deliver within Australia only.</p>
+
+            <Field label="Street Address *" error={shown('line1')}>
               <input
-                required
-                value={form.deliveryAddress}
-                onChange={set('deliveryAddress')}
-                className="w-full px-4 py-2.5 rounded-xl border border-outline-variant focus:border-indigo-600 focus:outline-none text-sm"
-                placeholder="1 Example St, Sydney NSW 2000"
+                name="line1" autoComplete="address-line1" maxLength={120}
+                value={form.line1} onChange={set('line1')} onBlur={blur('line1')}
+                aria-invalid={!!shown('line1')}
+                className={inputCls(shown('line1'))}
+                placeholder="12 Smith St"
               />
+            </Field>
+            <Field label="Unit, level, building (optional)" error={shown('line2')}>
+              <input
+                name="line2" autoComplete="address-line2" maxLength={120}
+                value={form.line2} onChange={set('line2')} onBlur={blur('line2')}
+                className={inputCls(shown('line2'))}
+                placeholder="Unit 4, Level 2"
+              />
+            </Field>
+            <div className="grid grid-cols-1 sm:grid-cols-[2fr_1fr_1fr] gap-4">
+              <Field label="Suburb *" error={shown('suburb')}>
+                <input
+                  name="suburb" autoComplete="address-level2" maxLength={60}
+                  value={form.suburb} onChange={set('suburb')} onBlur={blur('suburb')}
+                  aria-invalid={!!shown('suburb')}
+                  className={inputCls(shown('suburb'))}
+                  placeholder="Sydney"
+                />
+              </Field>
+              <Field label="State *" error={shown('state')}>
+                <select
+                  name="state" autoComplete="address-level1"
+                  value={form.state} onChange={set('state')} onBlur={blur('state')}
+                  aria-invalid={!!shown('state')}
+                  className={`${inputCls(shown('state'))} bg-white`}
+                >
+                  <option value="">Select</option>
+                  {AU_STATES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </Field>
+              <Field label="Postcode *" error={shown('postcode')}>
+                <input
+                  name="postcode" autoComplete="postal-code" inputMode="numeric" maxLength={4}
+                  value={form.postcode} onChange={set('postcode')} onBlur={blur('postcode')}
+                  aria-invalid={!!shown('postcode')}
+                  className={inputCls(shown('postcode'))}
+                  placeholder="2000"
+                />
+              </Field>
             </div>
 
             {error && (

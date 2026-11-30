@@ -4,8 +4,13 @@ export const dynamic = 'force-dynamic';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { ShieldCheck, AlertTriangle, Clock, RefreshCw, Download, X, Calendar, XCircle, Paperclip, Trash2, Upload } from 'lucide-react';
+import { cleanText, textError } from '@/lib/validation';
 
 const NAVY = '#4C3AE3';
+const MIN_START_DATE = '2000-01-01';
+// Same window the API accepts: no later than one year from today.
+const maxStartDate = () => new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10);
+const EVIDENCE_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'csv'];
 
 interface WarrantyRecord {
   id: string;
@@ -95,6 +100,7 @@ export default function WarrantiesPage() {
   const [overrideDate, setOverrideDate] = useState('');
   const [overrideReason, setOverrideReason] = useState('');
   const [overriding, setOverriding] = useState(false);
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   // Evidence modal state
   const [evidenceRecord, setEvidenceRecord] = useState<WarrantyRecord | null>(null);
@@ -153,15 +159,19 @@ export default function WarrantiesPage() {
   const openCloseModal = (rec: WarrantyRecord) => {
     setClosingRecord(rec);
     setCloseReason('');
+    setFormErrors({});
   };
 
   const handleClose = async () => {
-    if (!closingRecord || !closeReason.trim()) return;
+    if (!closingRecord) return;
+    const reasonErr = textError(cleanText(closeReason), 'Reason', { min: 5, max: 500 });
+    setFormErrors(reasonErr ? { closeReason: reasonErr } : {});
+    if (reasonErr) return;
     setClosing(true);
     const res = await fetch(`/api/admin/warranties/${closingRecord.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'close', reason: closeReason }),
+      body: JSON.stringify({ action: 'close', reason: cleanText(closeReason) }),
     });
     setClosing(false);
     if (res.ok) {
@@ -180,15 +190,23 @@ export default function WarrantiesPage() {
     // Pre-fill with current start date
     setOverrideDate(rec.warrantyStartDate ? rec.warrantyStartDate.split('T')[0] : '');
     setOverrideReason('');
+    setFormErrors({});
   };
 
   const handleOverride = async () => {
-    if (!overrideRecord || !overrideDate || !overrideReason.trim()) return;
+    if (!overrideRecord) return;
+    const errs: Record<string, string> = {};
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(overrideDate)) errs.overrideDate = 'Select a valid start date.';
+    else if (overrideDate < MIN_START_DATE || overrideDate > maxStartDate()) errs.overrideDate = `Start date must be between ${MIN_START_DATE} and ${maxStartDate()}.`;
+    const reasonErr = textError(cleanText(overrideReason), 'Reason', { min: 5, max: 500 });
+    if (reasonErr) errs.overrideReason = reasonErr;
+    setFormErrors(errs);
+    if (Object.keys(errs).length > 0) return;
     setOverriding(true);
     const res = await fetch(`/api/admin/warranties/${overrideRecord.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'set_start_date', startDate: overrideDate, reason: overrideReason }),
+      body: JSON.stringify({ action: 'set_start_date', startDate: overrideDate, reason: cleanText(overrideReason) }),
     });
     setOverriding(false);
     if (res.ok) {
@@ -214,6 +232,12 @@ export default function WarrantiesPage() {
     if (!evidenceRecord || !e.target.files?.length) return;
     const file = e.target.files[0];
     if (file.size > 10_000_000) { alert('File must be under 10 MB'); return; }
+    if (!EVIDENCE_EXTENSIONS.includes(file.name.split('.').pop()!.toLowerCase())) {
+      alert('Only PDF, JPG, PNG, DOCX, XLSX or CSV files can be uploaded.');
+      e.target.value = '';
+      return;
+    }
+    if (file.name.length > 255) { alert('File name must be 255 characters or fewer.'); e.target.value = ''; return; }
     setUploading(true);
     const reader = new FileReader();
     reader.onload = async () => {
@@ -221,7 +245,7 @@ export default function WarrantiesPage() {
       const res = await fetch(`/api/admin/warranties/${evidenceRecord.id}/evidence`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fileName: file.name, fileType: file.type, fileData: base64 }),
+        body: JSON.stringify({ fileName: file.name, fileType: file.type || 'application/octet-stream', fileData: base64 }),
       });
       setUploading(false);
       if (res.ok) {
@@ -460,9 +484,11 @@ export default function WarrantiesPage() {
                 onChange={(e) => setCloseReason(e.target.value)}
                 placeholder="e.g. Item returned and replaced, customer requested closure, warranty claimed and resolved…"
                 rows={3}
+                maxLength={500}
                 className="w-full text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 resize-none"
-                style={{ borderColor: '#e2e8f0' }}
+                style={{ borderColor: formErrors.closeReason ? '#fb7185' : '#e2e8f0' }}
               />
+              {formErrors.closeReason && <p className="text-[11px] font-semibold mt-1" style={{ color: '#e11d48' }}>{formErrors.closeReason}</p>}
             </div>
             <div className="flex gap-2 justify-end pt-1">
               <button onClick={() => setClosingRecord(null)}
@@ -561,10 +587,14 @@ export default function WarrantiesPage() {
               <input
                 type="date"
                 value={overrideDate}
+                min={MIN_START_DATE}
+                max={maxStartDate()}
+                required
                 onChange={(e) => setOverrideDate(e.target.value)}
                 className="w-full text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2"
-                style={{ borderColor: '#e2e8f0' }}
+                style={{ borderColor: formErrors.overrideDate ? '#fb7185' : '#e2e8f0' }}
               />
+              {formErrors.overrideDate && <p className="text-[11px] font-semibold mt-1" style={{ color: '#e11d48' }}>{formErrors.overrideDate}</p>}
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1" style={{ color: '#475569' }}>Reason for override <span style={{ color: '#991b1b' }}>*</span></label>
@@ -573,9 +603,11 @@ export default function WarrantiesPage() {
                 onChange={(e) => setOverrideReason(e.target.value)}
                 placeholder="e.g. Item commissioned on site 6 weeks after delivery, warranty should start from commissioning date…"
                 rows={3}
+                maxLength={500}
                 className="w-full text-sm border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 resize-none"
-                style={{ borderColor: '#e2e8f0' }}
+                style={{ borderColor: formErrors.overrideReason ? '#fb7185' : '#e2e8f0' }}
               />
+              {formErrors.overrideReason && <p className="text-[11px] font-semibold mt-1" style={{ color: '#e11d48' }}>{formErrors.overrideReason}</p>}
             </div>
             <div className="flex gap-2 justify-end pt-1">
               <button onClick={() => setOverrideRecord(null)}

@@ -6,8 +6,30 @@ import { loadSalesOrders, updateSalesOrder } from '@/lib/sales-orders';
 import { logAuditEvent } from '@/lib/audit';
 import { guardPermission } from '@/lib/api-auth';
 import { canTransition, getAllowedTransitions } from '@/lib/lifecycle';
+import { cleanText, textError, emailError, intError, moneyError, priceError } from '@/lib/validation';
 
 const INVOICEABLE_SO_STATUSES = ['DELIVERED', 'INVOICED', 'PARTIALLY_PAID', 'PAID'];
+const CURRENCIES = ['AUD', 'USD', 'EUR', 'GBP', 'NZD'];
+const DAY = 86_400_000;
+
+/** Real calendar date (YYYY-MM-DD or ISO) within [now - pastDays, now + futureDays]. */
+function dateError(v: unknown, label: string, pastDays: number, futureDays: number): string | null {
+  const s = String(v ?? '').trim();
+  const ymd = s.slice(0, 10);
+  const day = new Date(`${ymd}T00:00:00Z`);
+  const t = new Date(s).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) || isNaN(t) || isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== ymd) return `${label} must be a valid date.`;
+  if (t < Date.now() - pastDays * DAY) return pastDays <= 1 ? `${label} cannot be in the past.` : `${label} cannot be more than ${pastDays} days ago.`;
+  if (t > Date.now() + futureDays * DAY) return futureDays <= 1 ? `${label} cannot be in the future.` : `${label} cannot be more than ${futureDays} days ahead.`;
+  return null;
+}
+
+/** Comma-separated list of emails (the send route stores recipients this way). */
+function emailListError(value: string): string | null {
+  const parts = value.split(',').map((s) => s.trim()).filter(Boolean);
+  if (parts.length > 20) return 'At most 20 email addresses.';
+  return parts.map((p) => emailError(p)).find(Boolean) || null;
+}
 
 export async function GET(req: Request) {
   const session = await getServerSession(authOptions);
@@ -42,10 +64,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
 
-  const body = await req.json();
-  if (!body.salesOrderNumber || !body.customerName || !Array.isArray(body.lines) || body.lines.length === 0) {
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object' || !cleanText(body.salesOrderNumber) || !cleanText(body.customerName) || !Array.isArray(body.lines) || body.lines.length === 0) {
     return NextResponse.json({ error: 'Sales order, customer, and lines are required.' }, { status: 400 });
   }
+  if (body.lines.length > 200) return NextResponse.json({ error: 'An invoice can have at most 200 lines.' }, { status: 400 });
+  for (const k of ['salesOrderNumber', 'dispatchNumber', 'customerName', 'customerEmail', 'billingAddress', 'issueDate', 'dueDate', 'currency']) {
+    body[k] = cleanText(body[k]);
+  }
+  body.currency = (body.currency || 'AUD').toUpperCase();
+  const fieldError =
+    textError(body.salesOrderNumber, 'Sales order number', { max: 50 }) ||
+    textError(body.dispatchNumber, 'Dispatch number', { required: false, max: 50 }) ||
+    textError(body.customerName, 'Customer name', { max: 200 }) ||
+    emailError(body.customerEmail, { required: false }) ||
+    textError(body.billingAddress, 'Billing address', { required: false, max: 300 }) ||
+    (body.issueDate ? dateError(body.issueDate, 'Issue date', 365, 1) : null) ||
+    (body.dueDate ? dateError(body.dueDate, 'Due date', 1, 365) : null) ||
+    (body.issueDate && body.dueDate && new Date(body.dueDate) < new Date(body.issueDate) ? 'Due date cannot be before the issue date.' : null) ||
+    (!CURRENCIES.includes(body.currency) ? 'Select a valid currency.' : null) ||
+    body.lines.map((l: any, i: number) => {
+      const n = `Line ${i + 1}`;
+      return (!l || typeof l !== 'object' ? `${n} is invalid.` : null) ||
+        textError(cleanText(l.itemCode), `${n} item`, { max: 60 }) ||
+        textError(cleanText(l.itemName), `${n} item name`, { required: false, max: 200 }) ||
+        intError(l.quantity, `${n} quantity`, 1, 100_000) ||
+        priceError(l.unitPrice, `${n} unit price`, 0, 1_000_000) ||
+        (l.taxPercent !== undefined ? moneyError(l.taxPercent, `${n} tax %`, 0, 100) : null);
+    }).find(Boolean);
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
   const allSOs = await loadSalesOrders();
   const linkedSo = allSOs.find((s) => s.salesOrderNumber === body.salesOrderNumber);
@@ -70,11 +117,12 @@ export async function POST(req: Request) {
   const lines = body.lines.map((l: any) => {
     const quantity = Number(l.quantity);
     const unitPrice = Number(l.unitPrice);
-    const taxPercent = Number(l.taxPercent || 10);
+    // Default to 10% only when omitted — a GST-free line (0%) must stay 0%.
+    const taxPercent = l.taxPercent !== undefined ? Number(l.taxPercent) : 10;
     const lineTotal = Math.round(quantity * unitPrice * (1 + taxPercent / 100) * 100) / 100;
     return {
-      itemCode: String(l.itemCode || '').trim(),
-      itemName: String(l.itemName || '').trim(),
+      itemCode: cleanText(l.itemCode),
+      itemName: cleanText(l.itemName),
       quantity,
       unitPrice,
       taxPercent,
@@ -125,8 +173,17 @@ export async function PUT(req: Request) {
   if (!guardPermission(user, 'CUSTOMER_INVOICING', 'UPDATE')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
   }
-  const body = await req.json();
-  if (!body.id) return NextResponse.json({ error: 'Invoice id required.' }, { status: 400 });
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body.id !== 'string' || !body.id) return NextResponse.json({ error: 'Invoice id required.' }, { status: 400 });
+  if (body.status !== undefined && (typeof body.status !== 'string' || !/^[A-Z_]{2,40}$/.test(body.status))) {
+    return NextResponse.json({ error: 'Invalid status.' }, { status: 400 });
+  }
+  if (body.customerEmail !== undefined) body.customerEmail = cleanText(body.customerEmail);
+  const fieldError =
+    Object.entries({ sentAt: 'Sent date', viewedAt: 'Viewed date', paidAt: 'Paid date' }).map(([k, label]) => (body[k] ? dateError(body[k], label, 3650, 1) : null)).find(Boolean) ||
+    (body.dueDate ? dateError(body.dueDate, 'Due date', 3650, 365) : null) ||
+    (body.customerEmail ? emailListError(body.customerEmail) : null);
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
   const patch: any = {};
   if (body.status) {
     const current = (await loadCustomerInvoices()).find((r) => r.id === body.id);

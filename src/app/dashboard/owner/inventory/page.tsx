@@ -49,6 +49,9 @@ import { StockOnHandItem, StockLedgerEntry, WarehouseLocation, ReconciliationRep
 import { OutboundOrder } from '@/lib/orders';
 import { RmaReturnRequest } from '@/lib/returns';
 import { BarcodeRenderer } from '@/components/ui/BarcodeRenderer';
+import { cleanText, textError, intError } from '@/lib/validation';
+
+const WAREHOUSE_CODE_RE = /^[A-Z0-9][A-Z0-9-]{1,19}$/;
 
 export default function OwnerInventoryPage() {
   const { data: session } = useSession();
@@ -99,6 +102,7 @@ export default function OwnerInventoryPage() {
   const [whItemSearch, setWhItemSearch] = useState('');
   const [isWhItemDropdownOpen, setIsWhItemDropdownOpen] = useState(false);
   const [whSubmitting, setWhSubmitting] = useState(false);
+  const [invErrors, setInvErrors] = useState<Record<string, string>>({});
 
   const addWhItem = (item: any) => {
     if (whItems.some((r) => r.itemMasterId === item.id)) return;
@@ -193,8 +197,17 @@ export default function OwnerInventoryPage() {
 
   const handleAdjustStock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adjItem || !adjWarehouse || !adjQty || !adjReason) {
-      setToast({ message: 'Please provide a valid item, warehouse, quantity, and reason code.', type: 'error' });
+    // Same rules as /api/inventory/adjust — the server re-checks everything.
+    const errs: Record<string, string> = {};
+    if (!adjItem || !items.some((i) => i.id === adjItem)) errs.adjItem = 'Select a product item from the list.';
+    if (!adjWarehouse || !warehouses.some((w) => w.code === adjWarehouse)) errs.adjWarehouse = 'Select a warehouse.';
+    const qtyErr = intError(adjQty, 'Quantity', 1, 1_000_000);
+    if (qtyErr) errs.adjQty = qtyErr;
+    const reasonErr = textError(cleanText(adjReason), 'Reason', { min: 3, max: 200 });
+    if (reasonErr) errs.adjReason = reasonErr;
+    setInvErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setToast({ message: Object.values(errs)[0], type: 'error' });
       return;
     }
 
@@ -207,9 +220,9 @@ export default function OwnerInventoryPage() {
           itemMasterId: adjItem,
           warehouseCode: adjWarehouse,
           movementType: adjType,
-          quantity: adjQty,
-          reasonCode: adjReason,
-          referenceNumber: adjRef,
+          quantity: Number(adjQty),
+          reasonCode: cleanText(adjReason),
+          referenceNumber: cleanText(adjRef),
         }),
       });
 
@@ -310,7 +323,9 @@ export default function OwnerInventoryPage() {
             }
             if (!error && !warehouseCode) error = 'Missing Warehouse Code';
             else if (!error && !warehouses.some((w) => w.code === warehouseCode)) error = 'Unknown Warehouse Code';
-            if (!error && (isNaN(quantity) || quantity <= 0)) error = 'Quantity must be a positive number';
+            if (!error && (!Number.isInteger(quantity) || quantity <= 0 || quantity > 1_000_000)) error = 'Quantity must be a whole number between 1 and 1000000';
+            if (!error && reasonCode.length > 200) error = 'Reason must be 200 characters or fewer';
+            if (!error && referenceNumber.length > 50) error = 'Reference Number must be 50 characters or fewer';
 
             return { sku, itemName: matchedItem?.itemName, warehouseCode, quantity, reasonCode, referenceNumber, error };
           });
@@ -445,10 +460,15 @@ export default function OwnerInventoryPage() {
 
   const handleAddWarehouse = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!whCode || !whName || !whAddress) {
-      setToast({ message: 'Code, Name, and Address are required.', type: 'error' });
-      return;
-    }
+    // Same rules as POST /api/inventory/warehouses — the server re-checks everything.
+    const errs: Record<string, string> = {};
+    if (!WAREHOUSE_CODE_RE.test(whCode.trim().toUpperCase())) errs.whCode = 'Code must be 2-20 letters, numbers or dashes, e.g. WH-ADL-05.';
+    const nameErr = textError(cleanText(whName), 'Facility Name', { min: 2, max: 100 });
+    if (nameErr) errs.whName = nameErr;
+    const addrErr = textError(cleanText(whAddress), 'Facility Address', { min: 5, max: 300 });
+    if (addrErr) errs.whAddress = addrErr;
+    setInvErrors(errs);
+    if (Object.keys(errs).length > 0) return;
 
     setWhSubmitting(true);
     try {
@@ -456,9 +476,9 @@ export default function OwnerInventoryPage() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          code: whCode,
-          name: whName,
-          address: whAddress,
+          code: whCode.trim().toUpperCase(),
+          name: cleanText(whName),
+          address: cleanText(whAddress),
           items: whItems.map((r) => ({
             itemMasterId: r.itemMasterId,
             sku: r.sku,
@@ -793,6 +813,7 @@ export default function OwnerInventoryPage() {
         <input
           type="text"
           placeholder="Search product name, SKU, or barcode (e.g. Industrial Scanner, LQ-SCN)..."
+          maxLength={100}
           value={adjItemSearch || (items.find((i) => i.id === adjItem)?.itemName ? `${items.find((i) => i.id === adjItem)?.itemName} (${items.find((i) => i.id === adjItem)?.sku})` : '')}
           onFocus={() => setIsAdjItemDropdownOpen(true)}
           onChange={(e) => {
@@ -882,6 +903,7 @@ export default function OwnerInventoryPage() {
           </div>
         )}
       </div>
+      {invErrors.adjItem && <p className="text-[11px] text-rose-600 font-semibold">{invErrors.adjItem}</p>}
     </div>
   );
 
@@ -1044,6 +1066,7 @@ export default function OwnerInventoryPage() {
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <Input
               placeholder="Search by SKU, item name, barcode..."
+              maxLength={100}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9 text-xs"
@@ -1138,6 +1161,7 @@ export default function OwnerInventoryPage() {
                     }}
                     options={warehouses.map((w) => ({ value: w.code, label: `${w.name} (${w.code})` }))}
                     className="text-xs"
+                    error={invErrors.adjWarehouse}
                   />
                 </div>
 
@@ -1147,6 +1171,9 @@ export default function OwnerInventoryPage() {
                     <Input
                       type="number"
                       min="1"
+                      max="1000000"
+                      step="1"
+                      error={invErrors.adjQty}
                       value={adjQty}
                       onChange={(e) => setAdjQty(e.target.value)}
                       placeholder="25"
@@ -1161,6 +1188,8 @@ export default function OwnerInventoryPage() {
                       value={adjReason}
                       onChange={(e) => setAdjReason(e.target.value)}
                       placeholder="e.g. Monthly manufacturing batch restock"
+                      maxLength={200}
+                      error={invErrors.adjReason}
                       className="text-xs"
                       required
                     />
@@ -1307,6 +1336,7 @@ export default function OwnerInventoryPage() {
                   }}
                   options={warehouses.map((w) => ({ value: w.code, label: `${w.name} (${w.code})` }))}
                   className="text-xs"
+                  error={invErrors.adjWarehouse}
                 />
               </div>
 
@@ -1316,6 +1346,9 @@ export default function OwnerInventoryPage() {
                   <Input
                     type="number"
                     min="1"
+                    max="1000000"
+                    step="1"
+                    error={invErrors.adjQty}
                     value={adjQty}
                     onChange={(e) => setAdjQty(e.target.value)}
                     placeholder="25"
@@ -1330,6 +1363,8 @@ export default function OwnerInventoryPage() {
                     value={adjReason}
                     onChange={(e) => setAdjReason(e.target.value)}
                     placeholder="e.g. 2 units damaged during handling"
+                    maxLength={200}
+                    error={invErrors.adjReason}
                     className="text-xs"
                     required
                   />
@@ -1397,6 +1432,8 @@ export default function OwnerInventoryPage() {
                 value={whCode}
                 onChange={(e) => setWhCode(e.target.value)}
                 placeholder="e.g. WH-ADL-05"
+                maxLength={20}
+                error={invErrors.whCode}
                 className="text-xs font-mono font-bold"
                 required
               />
@@ -1407,6 +1444,8 @@ export default function OwnerInventoryPage() {
                 value={whName}
                 onChange={(e) => setWhName(e.target.value)}
                 placeholder="e.g. Adelaide Distribution Centre"
+                maxLength={100}
+                error={invErrors.whName}
                 className="text-xs"
                 required
               />
@@ -1419,6 +1458,8 @@ export default function OwnerInventoryPage() {
               value={whAddress}
               onChange={(e) => setWhAddress(e.target.value)}
               placeholder="e.g. 50 Airport Road, Adelaide SA 5000"
+              maxLength={300}
+              error={invErrors.whAddress}
               className="text-xs"
               required
             />

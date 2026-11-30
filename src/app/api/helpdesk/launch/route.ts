@@ -32,11 +32,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'MyHitch Helpdesk access is not enabled for your role.' }, { status: 403 });
   }
 
-  let body: any = {};
-  try {
-    body = await req.json();
-  } catch {}
-  const source = typeof body?.source === 'string' ? body.source.slice(0, 200) : 'unknown';
+  const body = await req.json().catch(() => null);
+  // `source` is the launching page's pathname; anything else is replaced with 'unknown'.
+  const source =
+    typeof body?.source === 'string' && /^\/[\w\-/.]{0,199}$/.test(body.source) ? body.source : 'unknown';
 
   const configured = process.env.MYHITCH_HELPDESK_URL;
   if (!configured) {

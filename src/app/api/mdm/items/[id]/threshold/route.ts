@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { updateItemThreshold } from '@/lib/products';
 import { logAuditEvent } from '@/lib/audit';
+import { intError } from '@/lib/validation';
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -13,14 +14,18 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   }
 
   const productId = params.id;
-  const { lowStockThreshold, reorderQuantity } = await req.json();
+  const body = await req.json().catch(() => null);
+  const { lowStockThreshold, reorderQuantity } = body || {};
 
-  const threshold = parseInt(lowStockThreshold, 10);
-  const reorderQty = parseInt(reorderQuantity, 10) || 50;
+  const fieldError =
+    intError(lowStockThreshold, 'Low stock threshold', 0, 1_000_000) ||
+    (reorderQuantity === undefined || reorderQuantity === null || reorderQuantity === ''
+      ? null
+      : intError(reorderQuantity, 'Reorder quantity', 1, 1_000_000));
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
-  if (isNaN(threshold) || threshold < 0) {
-    return NextResponse.json({ error: 'Valid non-negative low stock threshold number is required.' }, { status: 400 });
-  }
+  const threshold = Number(lowStockThreshold);
+  const reorderQty = reorderQuantity === undefined || reorderQuantity === null || reorderQuantity === '' ? 50 : Number(reorderQuantity);
 
   const updatedProduct = await updateItemThreshold(productId, threshold, reorderQty);
 

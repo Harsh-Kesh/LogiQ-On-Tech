@@ -4,7 +4,16 @@ import { authOptions, updateRuntimeVendorProfile } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/audit';
 import { checkAbnAcnCompliance } from '@/lib/vendor-metrics';
-import { isValidAbnAcn } from '@/lib/validation';
+import { cleanText, isValidAbnAcn, textError } from '@/lib/validation';
+
+// Same rules as the vendor dashboard registration form (src/app/dashboard/vendor/page.tsx).
+function vendorProfileError(p: { companyName: string; businessRegisteredAddress: string; businessLocation: string }) {
+  return (
+    textError(p.companyName, 'Company name', { min: 3, max: 150 }) ||
+    textError(p.businessRegisteredAddress, 'Business registered address', { min: 5, max: 250 }) ||
+    textError(p.businessLocation, 'Business location', { required: false, max: 250 })
+  );
+}
 
 // Registration documents are for the Platform Owner's review only — once a vendor
 // uploads one, they lose the ability to view or download it again (see the compliance
@@ -75,11 +84,20 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Unauthorized: Vendor access required.' }, { status: 403 });
   }
 
-  const { companyName, abnAcn, businessRegisteredAddress, businessLocation } = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
+    return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
+  }
+  const companyName = cleanText(body.companyName);
+  const abnAcn = cleanText(body.abnAcn);
+  const businessRegisteredAddress = cleanText(body.businessRegisteredAddress);
+  const businessLocation = cleanText(body.businessLocation);
 
   if (!companyName || !abnAcn || !businessRegisteredAddress) {
     return NextResponse.json({ error: 'Company Name, ABN/ACN, and Business Registered Address are required.' }, { status: 400 });
   }
+  const fieldError = vendorProfileError({ companyName, businessRegisteredAddress, businessLocation });
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
   // 1. Validate Australian ABN (11 digits) or ACN (9 digits) with ATO/ASIC checksum
   const cleanAbn = abnAcn.replace(/\s+/g, '');
@@ -94,7 +112,7 @@ export async function POST(req: Request) {
   const existingVendor = await prisma.vendor.findUnique({ where: { userId: user.id } });
 
   if (existingVendor?.status === 'APPROVED' && existingVendor.abnAcn && existingVendor.companyName) {
-    if (existingVendor.abnAcn !== cleanAbn || existingVendor.companyName !== companyName.trim()) {
+    if (existingVendor.abnAcn !== cleanAbn || cleanText(existingVendor.companyName) !== companyName) {
       return NextResponse.json(
         {
           error: `Statutory Lock Active: Your vendor entity (${existingVendor.companyName} - ABN: ${existingVendor.abnAcn}) has already been approved. To request a change of registered company details, please contact Platform Support.`,

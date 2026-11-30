@@ -31,6 +31,9 @@ export async function GET(req: Request) {
   if (!inquiriesConfigured()) return notConfigured();
 
   const id = new URL(req.url).searchParams.get('id');
+  if (id !== null && (!id.trim() || id.length > 1000)) {
+    return NextResponse.json({ error: 'Invalid inquiry id' }, { status: 400 });
+  }
   try {
     return NextResponse.json(id ? await getInquiryThread(id) : { configured: true, inquiries: await listInquiries() });
   } catch (err: any) {
@@ -40,8 +43,8 @@ export async function GET(req: Request) {
 }
 
 const PostBody = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('reply'), id: z.string().min(1), text: z.string().trim().min(1).max(20000) }),
-  z.object({ action: z.literal('handled'), id: z.string().min(1), handled: z.boolean() }),
+  z.object({ action: z.literal('reply'), id: z.string().trim().min(1).max(1000), text: z.string().trim().min(1).max(20000) }),
+  z.object({ action: z.literal('handled'), id: z.string().trim().min(1).max(1000), handled: z.boolean() }),
 ]);
 
 export async function POST(req: Request) {

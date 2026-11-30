@@ -7,6 +7,9 @@ import {
   VendorMasterRecord,
 } from '@/lib/vendor-master';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError, intError, moneyError, priceError } from '@/lib/validation';
+
+const CODE_RE = /^[A-Za-z0-9][A-Za-z0-9 ._\/-]*$/;
 
 // FR-MD-004 Vendor Master pricing data
 
@@ -27,7 +30,8 @@ export async function POST(req: Request) {
   if (!authorised(user)) return NextResponse.json({ error: 'Unauthorized: Owner or MDM role required.' }, { status: 403 });
 
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
     const required: Array<keyof VendorMasterRecord> = ['vendorName', 'itemCode', 'itemDescription', 'costOfGoods', 'currency', 'moq', 'leadTimeDays', 'paymentTerms', 'incoterms'];
     for (const k of required) {
       if (body[k] === undefined || body[k] === null || body[k] === '') {
@@ -35,23 +39,30 @@ export async function POST(req: Request) {
       }
     }
 
-    const costOfGoods = Number(body.costOfGoods);
-    const moq = Number(body.moq);
-    const leadTimeDays = Number(body.leadTimeDays);
-    if (Number.isNaN(costOfGoods) || costOfGoods < 0) return NextResponse.json({ error: 'costOfGoods must be a non-negative number.' }, { status: 400 });
-    if (Number.isNaN(moq) || moq < 0) return NextResponse.json({ error: 'moq must be a non-negative number.' }, { status: 400 });
-    if (Number.isNaN(leadTimeDays) || leadTimeDays < 0) return NextResponse.json({ error: 'leadTimeDays must be a non-negative number.' }, { status: 400 });
+    const itemCode = cleanText(body.itemCode);
+    const fieldError =
+      textError(cleanText(body.vendorName), 'Vendor Name', { min: 2, max: 200 }) ||
+      textError(itemCode, 'Item Code', { max: 50 }) ||
+      (CODE_RE.test(itemCode) ? null : 'Item Code can only contain letters, numbers, spaces, dot, dash, slash or underscore.') ||
+      textError(cleanText(body.itemDescription), 'Item Description', { max: 500 }) ||
+      priceError(body.costOfGoods, 'Cost of Goods') ||
+      (/^[A-Z]{3}$/i.test(cleanText(body.currency)) ? null : 'Currency must be a 3-letter code, e.g. AUD.') ||
+      intError(body.moq, 'MOQ', 0, 1_000_000) ||
+      intError(body.leadTimeDays, 'Lead Time (days)', 0, 365) ||
+      textError(cleanText(body.paymentTerms), 'Payment Terms', { max: 50 }) ||
+      textError(cleanText(body.incoterms), 'Incoterms', { max: 50 });
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
     const rec = await createVendorMasterRecord({
-      vendorName: String(body.vendorName).trim(),
-      itemCode: String(body.itemCode).trim(),
-      itemDescription: String(body.itemDescription).trim(),
-      costOfGoods,
-      currency: String(body.currency).trim().toUpperCase(),
-      moq,
-      leadTimeDays,
-      paymentTerms: String(body.paymentTerms).trim(),
-      incoterms: String(body.incoterms).trim(),
+      vendorName: cleanText(body.vendorName),
+      itemCode,
+      itemDescription: cleanText(body.itemDescription),
+      costOfGoods: Number(body.costOfGoods),
+      currency: cleanText(body.currency).toUpperCase(),
+      moq: Number(body.moq),
+      leadTimeDays: Number(body.leadTimeDays),
+      paymentTerms: cleanText(body.paymentTerms),
+      incoterms: cleanText(body.incoterms),
     });
 
     await logAuditEvent({

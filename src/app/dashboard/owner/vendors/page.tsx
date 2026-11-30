@@ -7,6 +7,7 @@ import { Toast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { cleanText, textError, emailError } from '@/lib/validation';
 import { Building, Search, RefreshCw, FileText, CheckCircle2, AlertTriangle, XCircle, ShieldAlert, Eye, FileCheck, Ban, Download, TrendingUp, Clock, Star, Layers, Landmark, Save } from 'lucide-react';
 
 interface ComplianceDoc {
@@ -75,6 +76,8 @@ export default function AdminVendorsPage() {
   const [payBankAccountName, setPayBankAccountName] = useState('');
   const [payMyobContactId, setPayMyobContactId] = useState('');
   const [savingPayment, setSavingPayment] = useState(false);
+  const [payErrors, setPayErrors] = useState<Record<string, string>>({});
+  const [rejectError, setRejectError] = useState('');
 
   useEffect(() => {
     fetchVendors();
@@ -107,11 +110,34 @@ export default function AdminVendorsPage() {
     setPayBankAccountNumber(v.bankAccountNumber || '');
     setPayBankAccountName(v.bankAccountName || '');
     setPayMyobContactId(v.myobContactId || '');
+    setPayErrors({});
     setIsPaymentEditOpen(true);
+  }
+
+  // Same rules as PUT /api/admin/vendors — the server re-checks everything.
+  function validatePaymentDetails(): Record<string, string> {
+    const errs: Record<string, string> = {};
+    const set = (k: string, msg: string | null) => { if (msg) errs[k] = msg; };
+    set('poEmail', emailError(payPoEmail.trim(), { required: false }));
+    set('apEmail', emailError(payApEmail.trim(), { required: false }));
+    set('paymentTerms', textError(cleanText(payPaymentTerms), 'Payment terms', { required: false, max: 50 }));
+    if (payBankBsb.trim() && !/^\d{3}-?\d{3}$/.test(payBankBsb.trim())) set('bankBsb', 'BSB must be 6 digits, e.g. 063-000.');
+    if (payBankAccountNumber.trim() && !/^\d{6,10}$/.test(payBankAccountNumber.trim().replace(/[\s-]/g, ''))) set('bankAccountNumber', 'Account number must be 6-10 digits.');
+    set('bankAccountName', textError(cleanText(payBankAccountName), 'Account name', { required: false, max: 100 }));
+    const bank = { bankBsb: payBankBsb, bankAccountNumber: payBankAccountNumber, bankAccountName: payBankAccountName };
+    const filled = Object.values(bank).filter((v) => v.trim()).length;
+    if (filled > 0 && filled < 3) {
+      Object.entries(bank).forEach(([k, v]) => { if (!v.trim()) set(k, 'Enter the BSB, account number and account name together, or leave all three blank.'); });
+    }
+    set('myobContactId', textError(cleanText(payMyobContactId), 'MYOB contact ID', { required: false, max: 100 }));
+    return errs;
   }
 
   async function handleSavePaymentDetails() {
     if (!selectedVendor) return;
+    const errs = validatePaymentDetails();
+    setPayErrors(errs);
+    if (Object.keys(errs).length > 0) return;
     setSavingPayment(true);
     try {
       const res = await fetch('/api/admin/vendors', {
@@ -119,14 +145,14 @@ export default function AdminVendorsPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           vendorId: selectedVendor.id,
-          poEmail: payPoEmail,
-          apEmail: payApEmail,
-          paymentTerms: payPaymentTerms,
+          poEmail: payPoEmail.trim(),
+          apEmail: payApEmail.trim(),
+          paymentTerms: cleanText(payPaymentTerms),
           currency: payCurrency,
-          bankBsb: payBankBsb,
-          bankAccountNumber: payBankAccountNumber,
-          bankAccountName: payBankAccountName,
-          myobContactId: payMyobContactId,
+          bankBsb: payBankBsb.trim(),
+          bankAccountNumber: payBankAccountNumber.trim(),
+          bankAccountName: cleanText(payBankAccountName),
+          myobContactId: cleanText(payMyobContactId),
         }),
       });
       const data = await res.json();
@@ -422,6 +448,7 @@ export default function AdminVendorsPage() {
           <input
             type="text"
             placeholder="Search by company name, ABN/ACN, or email..."
+            maxLength={100}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && fetchVendors()}
@@ -784,6 +811,8 @@ export default function AdminVendorsPage() {
                 <Input
                   label="PO Delivery Email"
                   type="email"
+                  maxLength={254}
+                  error={payErrors.poEmail}
                   value={payPoEmail}
                   onChange={(e) => setPayPoEmail(e.target.value)}
                   placeholder="orders@supplier.com"
@@ -792,6 +821,8 @@ export default function AdminVendorsPage() {
                 <Input
                   label="AP / Remittance Email"
                   type="email"
+                  maxLength={254}
+                  error={payErrors.apEmail}
                   value={payApEmail}
                   onChange={(e) => setPayApEmail(e.target.value)}
                   placeholder="accounts@supplier.com"
@@ -805,6 +836,8 @@ export default function AdminVendorsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Payment Terms"
+                  maxLength={50}
+                  error={payErrors.paymentTerms}
                   value={payPaymentTerms}
                   onChange={(e) => setPayPaymentTerms(e.target.value)}
                   placeholder="e.g. Net 30"
@@ -835,12 +868,18 @@ export default function AdminVendorsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Bank BSB"
+                  inputMode="numeric"
+                  maxLength={7}
+                  error={payErrors.bankBsb}
                   value={payBankBsb}
                   onChange={(e) => setPayBankBsb(e.target.value)}
                   placeholder="e.g. 063-000"
                 />
                 <Input
                   label="Bank Account Number"
+                  inputMode="numeric"
+                  maxLength={12}
+                  error={payErrors.bankAccountNumber}
                   value={payBankAccountNumber}
                   onChange={(e) => setPayBankAccountNumber(e.target.value)}
                   placeholder="e.g. 12345678"
@@ -848,6 +887,8 @@ export default function AdminVendorsPage() {
               </div>
               <Input
                 label="Bank Account Name"
+                maxLength={100}
+                error={payErrors.bankAccountName}
                 value={payBankAccountName}
                 onChange={(e) => setPayBankAccountName(e.target.value)}
                 placeholder="e.g. Acme Supplies Pty Ltd"
@@ -857,6 +898,8 @@ export default function AdminVendorsPage() {
             <div className="p-4 rounded-2xl bg-slate-50 border" style={{ borderColor: '#e2e8f0' }}>
               <Input
                 label="MYOB Contact ID"
+                maxLength={100}
+                error={payErrors.myobContactId}
                 value={payMyobContactId}
                 onChange={(e) => setPayMyobContactId(e.target.value)}
                 placeholder="MYOB supplier contact GUID"
@@ -896,8 +939,10 @@ export default function AdminVendorsPage() {
             <Input
               label="Rejection Audit Note"
               required
+              maxLength={500}
+              error={rejectError}
               value={rejectionReason}
-              onChange={(e) => setRejectionReason(e.target.value)}
+              onChange={(e) => { setRejectionReason(e.target.value); setRejectError(''); }}
               placeholder="e.g. ABN verification failed on ATO register / Expiry date missing on insurance certificate"
             />
 
@@ -909,7 +954,11 @@ export default function AdminVendorsPage() {
                 type="button"
                 variant="danger"
                 isLoading={submitting}
-                onClick={() => handleStatusTransition('REJECTED', rejectionReason)}
+                onClick={() => {
+                  const err = textError(cleanText(rejectionReason), 'Rejection reason', { min: 5, max: 500 });
+                  setRejectError(err || '');
+                  if (!err) handleStatusTransition('REJECTED', cleanText(rejectionReason));
+                }}
               >
                 Confirm Rejection (REJECTED)
               </Button>

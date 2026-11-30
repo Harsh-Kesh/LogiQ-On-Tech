@@ -12,10 +12,19 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { token, secret } = await req.json();
+    const body = await req.json().catch(() => null);
+    const token = typeof body?.token === 'string' ? body.token.trim() : '';
+    const secret = typeof body?.secret === 'string' ? body.secret.trim() : '';
 
     if (!token || !secret) {
       return NextResponse.json({ error: 'Token and secret are required' }, { status: 400 });
+    }
+    if (!/^\d{6}$/.test(token)) {
+      return NextResponse.json({ error: 'Enter the 6-digit code from your authenticator app.' }, { status: 400 });
+    }
+    // Secrets come from /api/auth/mfa/setup: 20 base32 characters. Reject anything else.
+    if (!/^[A-Z2-7]{16,64}$/.test(secret)) {
+      return NextResponse.json({ error: 'Invalid MFA secret. Restart enrolment.' }, { status: 400 });
     }
 
     const isValid = verifyMfaToken(token, secret);

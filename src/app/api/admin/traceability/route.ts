@@ -10,8 +10,8 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const q = searchParams.get('q')?.trim();
-  const id = searchParams.get('id')?.trim();
+  const q = searchParams.get('q')?.trim().slice(0, 100);
+  const id = searchParams.get('id')?.trim().slice(0, 100);
 
   // ── Investigation chain mode ──────────────────────────────────────────────
   if (id) {

@@ -10,6 +10,11 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Toast } from '@/components/ui/Toast';
 import WarehouseOpsTabs from '@/components/warehouse/WarehouseOpsTabs';
+import { cleanText, textError, personNameError, intError } from '@/lib/validation';
+
+// Local YYYY-MM-DD, n days from today (date inputs and server checks are day-based).
+const dayOffset = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString('en-CA'); };
+const MAX_QTY = 100000;
 
 interface DispatchNote {
   id: string;
@@ -108,6 +113,16 @@ export default function WarehouseDispatchNoteListPage() {
     lines: [],
   });
   const [rejectReason, setRejectReason] = useState('');
+  // Field errors for whichever modal is open, keyed e.g. 'carrier' or 'pick.0'.
+  const [fe, setFe] = useState<Record<string, string>>({});
+  // Records errors; returns true when the form is valid.
+  const check = (errs: Record<string, string | null>) => {
+    const clean = Object.fromEntries(Object.entries(errs).filter(([, v]) => v)) as Record<string, string>;
+    setFe(clean);
+    const first = Object.values(clean)[0];
+    if (first) setToast({ msg: first, type: 'error' });
+    return !first;
+  };
 
   const load = async () => {
     setLoading(true);
@@ -140,6 +155,7 @@ export default function WarehouseDispatchNoteListPage() {
   };
 
   const openDeliveryModal = (r: DispatchNote) => {
+    setFe({});
     setDeliveryModalDn(r);
     const defaultLines = (r.lines || []).map((l: any) => ({
       ...l,
@@ -193,6 +209,22 @@ export default function WarehouseDispatchNoteListPage() {
       setToast({ msg: 'Attach the signed Proof of Delivery (POD) file before confirming delivery.', type: 'error' });
       return;
     }
+    const handover = new Date(deliveryForm.deliveryDateTime);
+    const errs: Record<string, string | null> = {
+      receiverName: personNameError(cleanText(deliveryForm.receiverName), 'Receiver name'),
+      deliveryDateTime: isNaN(handover.getTime()) ? 'Enter the date and time of handover.'
+        : handover.getTime() > Date.now() + 5 * 60000 ? "Handover time can't be in the future."
+        : handover < new Date(`${dayOffset(-365)}T00:00`) ? "Handover date can't be more than a year ago." : null,
+      podReference: textError(cleanText(deliveryForm.podReference), 'POD reference', { max: 100 }),
+      comments: textError(cleanText(deliveryForm.comments), 'Remarks', { required: false, max: 1000 }),
+      attachment: (deliveryForm.attachment.fileName || '').length > 255 ? 'Attachment file name is too long (max 255 characters).'
+        : (deliveryForm.attachment.fileData || '').length > 7_000_000 ? 'Attachment is too large (max 5MB).' : null,
+    };
+    (deliveryForm.lines || []).forEach((l: any, i: number) => {
+      errs[`delivered.${i}`] = intError(l.deliveredQty ?? 0, `${l.itemCode} delivered qty`, 0, l.dispatchQty || l.orderedQty || MAX_QTY);
+      errs[`damaged.${i}`] = intError(l.damagedQty ?? 0, `${l.itemCode} damaged qty`, 0, Number(l.deliveredQty) || 0);
+    });
+    if (!check(errs)) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${deliveryModalDn.id}`, {
         method: 'PUT',
@@ -200,10 +232,10 @@ export default function WarehouseDispatchNoteListPage() {
         body: JSON.stringify({
           status: 'DELIVERED',
           actualDeliveryDate: new Date(deliveryForm.deliveryDateTime).toISOString(),
-          receiverName: deliveryForm.receiverName,
-          podReference: deliveryForm.podReference || deliveryForm.attachment?.fileName || 'POD-SIGNED-CONFIRMED',
+          receiverName: cleanText(deliveryForm.receiverName),
+          podReference: cleanText(deliveryForm.podReference) || deliveryForm.attachment?.fileName || 'POD-SIGNED-CONFIRMED',
           attachment: deliveryForm.attachment,
-          comments: deliveryForm.comments,
+          comments: cleanText(deliveryForm.comments),
           lines: deliveryForm.lines,
         }),
       });
@@ -234,6 +266,7 @@ export default function WarehouseDispatchNoteListPage() {
   };
 
   const openPickModal = (r: DispatchNote) => {
+    setFe({});
     setPickModalDn(r);
     const defaultLines = (r.lines || []).map((l: any) => {
       const matchedStock = stockOnHand.find((s) => s.sku === l.itemCode && s.warehouseCode === r.warehouseCode);
@@ -249,6 +282,9 @@ export default function WarehouseDispatchNoteListPage() {
   const submitPicking = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!pickModalDn) return;
+    if (!check(Object.fromEntries((pickForm.lines || []).map((l: any, i: number) => [
+      `pick.${i}`, intError(l.pickedQty, `${l.itemCode} picked qty`, 1, l.orderedQty || MAX_QTY),
+    ])))) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${pickModalDn.id}`, {
         method: 'PUT',
@@ -269,6 +305,7 @@ export default function WarehouseDispatchNoteListPage() {
   };
 
   const openDispatchModal = (r: DispatchNote) => {
+    setFe({});
     setDispatchModalDn(r);
     const defaultLines = (r.lines || []).map((l: any) => ({
       ...l,
@@ -285,15 +322,27 @@ export default function WarehouseDispatchNoteListPage() {
   const submitDispatch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!dispatchModalDn) return;
+    const dd = dispatchForm.dispatchDate || '';
+    const errs: Record<string, string | null> = {
+      carrier: textError(cleanText(dispatchForm.carrier), 'Carrier', { max: 60 }),
+      dispatchDate: !/^\d{4}-\d{2}-\d{2}$/.test(dd) || isNaN(new Date(dd).getTime()) ? 'Enter the dispatch date.'
+        : dd > dayOffset(0) ? "Dispatch date can't be in the future."
+        : dd < dayOffset(-365) ? "Dispatch date can't be more than a year ago." : null,
+      comments: textError(cleanText(dispatchForm.comments), 'Notes', { required: false, max: 1000 }),
+    };
+    (dispatchForm.lines || []).forEach((l: any, i: number) => {
+      errs[`dispatch.${i}`] = intError(l.dispatchQty, `${l.itemCode} dispatch qty`, 1, l.pickedQty || l.orderedQty || MAX_QTY);
+    });
+    if (!check(errs)) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${dispatchModalDn.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: 'DISPATCHED',
-          carrier: dispatchForm.carrier,
+          carrier: cleanText(dispatchForm.carrier),
           dispatchDate: new Date(dispatchForm.dispatchDate).toISOString(),
-          comments: dispatchForm.comments,
+          comments: cleanText(dispatchForm.comments),
           dispatchQty: dispatchForm.lines?.[0]?.dispatchQty,
           lines: dispatchForm.lines,
         }),
@@ -309,6 +358,7 @@ export default function WarehouseDispatchNoteListPage() {
   };
 
   const openRejectModal = (r: DispatchNote) => {
+    setFe({});
     setRejectModalDn(r);
     setRejectReason('');
   };
@@ -320,13 +370,14 @@ export default function WarehouseDispatchNoteListPage() {
       setToast({ msg: 'A reason is required to report a delivery exception.', type: 'error' });
       return;
     }
+    if (!check({ rejectReason: textError(rejectReason.trim(), 'Reason', { min: 5, max: 500 }) })) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${rejectModalDn.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: 'DELIVERY_EXCEPTION',
-          rejectionReason: rejectReason,
+          rejectionReason: rejectReason.trim(),
         }),
       });
       const data = await res.json();
@@ -340,6 +391,7 @@ export default function WarehouseDispatchNoteListPage() {
   };
 
   const openEdit = async (r: DispatchNote) => {
+    setFe({});
     setEditing(r);
     setForm({
       status: r.status,
@@ -355,11 +407,27 @@ export default function WarehouseDispatchNoteListPage() {
 
     e.preventDefault();
     if (!editing) return;
+    const statusChanged = form.status !== editing.status;
+    const hasQty = form.dispatchQty !== undefined && form.dispatchQty !== null && String(form.dispatchQty) !== '';
+    if (!check({
+      status: statusChanged && ['DELIVERED', 'PARTIALLY_DELIVERED'].includes(form.status) ? 'Use Confirm Delivery to record a delivery with its receiver and POD.'
+        : statusChanged && form.status === 'DELIVERY_EXCEPTION' ? 'Use Report Exception to record a delivery exception with its reason.' : null,
+      dispatchQty: hasQty ? intError(form.dispatchQty, 'Dispatch qty', 0, editing.lines?.[0]?.orderedQty || MAX_QTY) : null,
+      carrier: textError(cleanText(form.carrier), 'Carrier', { required: form.status === 'DISPATCHED', max: 60 }),
+      comments: textError(cleanText(form.comments), 'Comments', { required: false, max: 1000 }),
+    })) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${editing.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        // Only send status when it actually changes: re-sending the current status
+        // re-runs its side effects (e.g. resets the delivery date on a DELIVERED note).
+        body: JSON.stringify({
+          status: statusChanged ? form.status : undefined,
+          dispatchQty: hasQty ? Number(form.dispatchQty) : undefined,
+          carrier: cleanText(form.carrier),
+          comments: cleanText(form.comments),
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -417,6 +485,14 @@ export default function WarehouseDispatchNoteListPage() {
       setToast({ msg: 'Select a sales order first.', type: 'error' });
       return;
     }
+    const line0 = createForm.lines[0];
+    if (!check({
+      salesOrderNumber: !createForm.salesOrderNumber ? 'Select a sales order.'
+        : textError(cleanText(createForm.customerAddress), 'Sales order delivery address', { min: 3, max: 300 }),
+      warehouseCode: !createForm.warehouseCode ? 'Select a warehouse.' : null,
+      dispatchQty: intError(line0?.dispatchQty, 'Dispatch qty', 1, line0?.orderedQty || MAX_QTY),
+      comments: textError(cleanText(createForm.comments), 'Comments', { required: false, max: 1000 }),
+    })) return;
     try {
       const wh = warehouses.find((w) => w.code === createForm.warehouseCode);
       const res = await fetch('/api/dispatch-notes', {
@@ -429,7 +505,7 @@ export default function WarehouseDispatchNoteListPage() {
           warehouseCode: createForm.warehouseCode,
           warehouseName: wh?.name || '',
           lines: createForm.lines,
-          comments: createForm.comments,
+          comments: cleanText(createForm.comments),
           status: 'ALLOCATED',
         }),
       });
@@ -479,7 +555,7 @@ export default function WarehouseDispatchNoteListPage() {
             Operational control view for sales-order picking, packing, dispatch, transit and delivery tracking.
           </p>
         </div>
-        <Button onClick={() => setIsCreateOpen(true)} variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69]" leftIcon={<Plus className="w-4 h-4" />}>Create Dispatch Note</Button>
+        <Button onClick={() => { setFe({}); setIsCreateOpen(true); }} variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69]" leftIcon={<Plus className="w-4 h-4" />}>Create Dispatch Note</Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -686,6 +762,7 @@ export default function WarehouseDispatchNoteListPage() {
               <Select
                 value={createForm.salesOrderNumber}
                 onChange={(e) => onSelectSO(e.target.value)}
+                error={fe.salesOrderNumber}
                 options={[
                   { value: '', label: '— Select sales order —' },
                   ...allocatableSOs.map((s) => ({ value: s.salesOrderNumber, label: `${s.salesOrderNumber} — ${s.customerName} (${s.status.replace(/_/g, ' ')})` })),
@@ -697,6 +774,7 @@ export default function WarehouseDispatchNoteListPage() {
               <Select
                 value={createForm.warehouseCode}
                 onChange={(e) => setCreateForm({ ...createForm, warehouseCode: e.target.value })}
+                error={fe.warehouseCode}
                 options={[
                   { value: '', label: '— Select warehouse —' },
                   ...warehouses.map((w) => ({ value: w.code, label: `${w.code} — ${w.name}` })),
@@ -729,7 +807,7 @@ export default function WarehouseDispatchNoteListPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="font-bold block mb-1">Dispatch Qty *</label>
-              <Input type="number" min="1" max={createForm.lines?.[0]?.orderedQty || 99999} value={(createForm.lines?.[0]?.dispatchQty || 0)} onChange={(e) => {
+              <Input type="number" min="1" step="1" max={createForm.lines?.[0]?.orderedQty || MAX_QTY} error={fe.dispatchQty} value={(createForm.lines?.[0]?.dispatchQty || 0)} onChange={(e) => {
                 const updated = [...(createForm.lines || [])];
                 if (updated[0]) updated[0] = { ...updated[0], dispatchQty: Number(e.target.value) };
                 setCreateForm({ ...createForm, lines: updated });
@@ -737,7 +815,7 @@ export default function WarehouseDispatchNoteListPage() {
             </div>
             <div>
               <label className="font-bold block mb-1">Comments</label>
-              <Input value={createForm.comments} onChange={(e) => setCreateForm({ ...createForm, comments: e.target.value })} placeholder="Optional notes" />
+              <Input value={createForm.comments} maxLength={1000} error={fe.comments} onChange={(e) => setCreateForm({ ...createForm, comments: e.target.value })} placeholder="Optional notes" />
             </div>
           </div>
 
@@ -781,7 +859,9 @@ export default function WarehouseDispatchNoteListPage() {
                 <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Receiver Name / Authorized Contact *</label>
                 <Input
                   required
-                  placeholder="e.g. Mark Stevens (Receiving Supervisor)"
+                  maxLength={100}
+                  error={fe.receiverName}
+                  placeholder="e.g. Mark Stevens"
                   value={deliveryForm.receiverName}
                   onChange={(e) => setDeliveryForm({ ...deliveryForm, receiverName: e.target.value })}
                 />
@@ -791,6 +871,9 @@ export default function WarehouseDispatchNoteListPage() {
                 <Input
                   type="datetime-local"
                   required
+                  min={`${dayOffset(-365)}T00:00`}
+                  max={`${dayOffset(0)}T23:59`}
+                  error={fe.deliveryDateTime}
                   value={deliveryForm.deliveryDateTime}
                   onChange={(e) => setDeliveryForm({ ...deliveryForm, deliveryDateTime: e.target.value })}
                 />
@@ -828,7 +911,9 @@ export default function WarehouseDispatchNoteListPage() {
                           <Input
                             type="number"
                             min="0"
-                            max={line.dispatchQty || line.orderedQty || 99999}
+                            step="1"
+                            max={line.dispatchQty || line.orderedQty || MAX_QTY}
+                            error={fe[`delivered.${idx}`]}
                             value={line.deliveredQty || ''}
                             onChange={(e) => {
                               const updated = [...deliveryForm.lines];
@@ -859,7 +944,9 @@ export default function WarehouseDispatchNoteListPage() {
                           <Input
                             type="number"
                             min="0"
-                            max={line.deliveredQty || line.dispatchQty || line.orderedQty || 99999}
+                            step="1"
+                            max={line.deliveredQty || 0}
+                            error={fe[`damaged.${idx}`]}
                             value={line.damagedQty || 0}
                             onChange={(e) => {
                               const updated = [...deliveryForm.lines];
@@ -897,6 +984,8 @@ export default function WarehouseDispatchNoteListPage() {
                 </label>
               </div>
 
+              {fe.attachment && <p className="text-[11px] text-rose-600 font-semibold">{fe.attachment}</p>}
+
               {/* Uploaded File Pill / Preview Card */}
               {deliveryForm.attachment && (
                 <div className="p-3 rounded-xl border flex items-center justify-between" style={{ background: '#EEF0FE', borderColor: '#D9D4FB' }}>
@@ -926,6 +1015,8 @@ export default function WarehouseDispatchNoteListPage() {
                   <label className="text-[11px] font-bold block mb-1" style={{ color: '#64748b' }}>POD Reference Code / Slip ID *</label>
                   <Input
                     required
+                    maxLength={100}
+                    error={fe.podReference}
                     placeholder="e.g. POD-ST998822-SIGNED.pdf"
                     value={deliveryForm.podReference}
                     onChange={(e) => setDeliveryForm({ ...deliveryForm, podReference: e.target.value })}
@@ -934,6 +1025,8 @@ export default function WarehouseDispatchNoteListPage() {
                 <div>
                   <label className="text-[11px] font-bold block mb-1" style={{ color: '#64748b' }}>Receiving Dock Remarks (Optional)</label>
                   <Input
+                    maxLength={1000}
+                    error={fe.comments}
                     placeholder="e.g. Received at Bay 2, pallet seal intact"
                     value={deliveryForm.comments}
                     onChange={(e) => setDeliveryForm({ ...deliveryForm, comments: e.target.value })}
@@ -1143,7 +1236,9 @@ export default function WarehouseDispatchNoteListPage() {
                           <Input
                             type="number"
                             min="1"
-                            max={line.orderedQty || 99999}
+                            step="1"
+                            max={line.orderedQty || MAX_QTY}
+                            error={fe[`pick.${idx}`]}
                             value={line.pickedQty || ''}
                             onChange={(e) => {
                               const updated = [...pickForm.lines];
@@ -1228,7 +1323,9 @@ export default function WarehouseDispatchNoteListPage() {
                           <Input
                             type="number"
                             min="1"
-                            max={line.pickedQty || line.orderedQty || 99999}
+                            step="1"
+                            max={line.pickedQty || line.orderedQty || MAX_QTY}
+                            error={fe[`dispatch.${idx}`]}
                             value={line.dispatchQty || ''}
                             onChange={(e) => {
                               const updated = [...dispatchForm.lines];
@@ -1255,6 +1352,8 @@ export default function WarehouseDispatchNoteListPage() {
                 <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Carrier / Transporter *</label>
                 <Input
                   required
+                  maxLength={60}
+                  error={fe.carrier}
                   placeholder="e.g. StarTrack Express, Toll Priority"
                   value={dispatchForm.carrier}
                   onChange={(e) => setDispatchForm({ ...dispatchForm, carrier: e.target.value })}
@@ -1265,6 +1364,9 @@ export default function WarehouseDispatchNoteListPage() {
                 <Input
                   type="date"
                   required
+                  min={dayOffset(-365)}
+                  max={dayOffset(0)}
+                  error={fe.dispatchDate}
                   value={dispatchForm.dispatchDate}
                   onChange={(e) => setDispatchForm({ ...dispatchForm, dispatchDate: e.target.value })}
                 />
@@ -1272,6 +1374,8 @@ export default function WarehouseDispatchNoteListPage() {
               <div>
                 <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Driver / Manifest Notes (Optional)</label>
                 <Input
+                  maxLength={1000}
+                  error={fe.comments}
                   placeholder="e.g. Pallet wrapped, Bay 4 loading"
                   value={dispatchForm.comments}
                   onChange={(e) => setDispatchForm({ ...dispatchForm, comments: e.target.value })}
@@ -1308,11 +1412,14 @@ export default function WarehouseDispatchNoteListPage() {
               <textarea
                 required
                 rows={4}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"
+                minLength={5}
+                maxLength={500}
+                className={`w-full rounded-lg border px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400 ${fe.rejectReason ? 'border-rose-400' : 'border-slate-300'}`}
                 placeholder="e.g. Customer refused delivery — wrong item shipped. Returning to WH-SYD-01."
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
               />
+              {fe.rejectReason && <p className="text-[11px] text-rose-600 font-semibold mt-1">{fe.rejectReason}</p>}
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <Button type="button" variant="secondary" onClick={() => setRejectModalDn(null)}>
@@ -1342,6 +1449,7 @@ export default function WarehouseDispatchNoteListPage() {
                 <Select
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
+                  error={fe.status}
                   options={[
                     { value: editing.status, label: `${editing.status.replace(/_/g, ' ')} (current)` },
                     ...editAllowed.map((s) => ({ value: s, label: s.replace(/_/g, ' ') })),
@@ -1350,17 +1458,17 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div>
                 <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Dispatch Qty</label>
-                <Input type="number" min="0" value={form.dispatchQty} onChange={(e) => setForm({ ...form, dispatchQty: e.target.value })} />
+                <Input type="number" min="0" step="1" max={editing.lines?.[0]?.orderedQty || MAX_QTY} error={fe.dispatchQty} value={form.dispatchQty ?? ''} onChange={(e) => setForm({ ...form, dispatchQty: e.target.value })} />
               </div>
               <div>
                 <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Carrier / Transporter</label>
-                <Input value={form.carrier} onChange={(e) => setForm({ ...form, carrier: e.target.value })} placeholder="e.g. StarTrack Express" />
+                <Input value={form.carrier} maxLength={60} error={fe.carrier} onChange={(e) => setForm({ ...form, carrier: e.target.value })} placeholder="e.g. StarTrack Express" />
               </div>
             </div>
 
             <div>
               <label className="text-xs font-bold block mb-1" style={{ color: '#0f172a' }}>Comments</label>
-              <Input value={form.comments} onChange={(e) => setForm({ ...form, comments: e.target.value })} />
+              <Input value={form.comments} maxLength={1000} error={fe.comments} onChange={(e) => setForm({ ...form, comments: e.target.value })} />
             </div>
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">

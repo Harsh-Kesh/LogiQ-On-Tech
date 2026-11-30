@@ -13,7 +13,8 @@ export async function GET(req: Request) {
   }
 
   const { searchParams } = new URL(req.url);
-  const limit = Math.min(parseInt(searchParams.get('limit') || '100', 10), 200);
+  const parsedLimit = parseInt(searchParams.get('limit') || '100', 10);
+  const limit = Number.isFinite(parsedLimit) ? Math.min(Math.max(parsedLimit, 1), 200) : 100;
   const direction = searchParams.get('direction');
   const where =
     direction === 'received' ? { mode: 'received' } :

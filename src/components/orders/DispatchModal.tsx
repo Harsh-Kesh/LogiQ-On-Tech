@@ -11,9 +11,31 @@ interface DispatchModalProps {
   onDispatched: () => void;
 }
 
-function todayIso() {
-  return new Date().toISOString().split('T')[0];
+// Local YYYY-MM-DD, n days from today (the owner's calendar day, not UTC's).
+function todayIso(offsetDays = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  return d.toLocaleDateString('en-CA');
 }
+
+// Same window the API enforces: a real calendar date, not in the future, at most a year back.
+function pastDateError(v: string, label: string): string | null {
+  const d = new Date(`${v}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v) || isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return `Enter a valid ${label.toLowerCase()}.`;
+  if (v > todayIso()) return `${label} can't be in the future.`;
+  if (v < todayIso(-365)) return `${label} can't be more than a year ago.`;
+  return null;
+}
+
+const TRACKING_RE = /^[A-Za-z0-9][A-Za-z0-9 \/-]*$/;
+function trackingError(v: string): string | null {
+  if (!v) return 'Tracking number is required.';
+  if (v.length < 3 || v.length > 60) return 'Tracking number must be 3 to 60 characters.';
+  if (!TRACKING_RE.test(v)) return 'Tracking number can only contain letters, digits, spaces, - and /.';
+  return null;
+}
+
+const errCls = 'mt-1 text-[11px] font-semibold text-rose-600';
 
 // For a DISPATCHED order whose courier isn't tracked automatically: the owner confirms delivery.
 export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
@@ -23,7 +45,12 @@ export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
+  const dateErr = pastDateError(deliveredDate, 'Delivery date');
+  const [touched, setTouched] = useState(false);
+
   const confirm = async () => {
+    setTouched(true);
+    if (dateErr) return;
     setBusy(true);
     setError('');
     const res = await fetch(`/api/storefront/orders/${orderId}/delivered`, {
@@ -54,8 +81,9 @@ export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
           </p>
           <div>
             <label htmlFor="dl-date" className="block text-xs font-bold uppercase tracking-wider mb-1.5" style={{ color: '#374151' }}>Delivery Date</label>
-            <input id="dl-date" type="date" value={deliveredDate} max={todayIso()} onChange={(e) => setDeliveredDate(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={{ borderColor: '#e2e8f0', color: '#0f172a' }} />
+            <input id="dl-date" type="date" required value={deliveredDate} min={todayIso(-365)} max={todayIso()} onChange={(e) => setDeliveredDate(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={{ borderColor: touched && dateErr ? '#fb7185' : '#e2e8f0', color: '#0f172a' }} />
+            {touched && dateErr && <p className={errCls}>{dateErr}</p>}
           </div>
           {error && <p className="text-sm font-semibold text-rose-600">{error}</p>}
           <div className="flex gap-3">
@@ -81,14 +109,18 @@ export default function DispatchModal({ orderId, orderNumber, onClose, onDispatc
   const [stage, setStage] = useState<'review' | 'processing' | 'success' | 'error'>('review');
   const [error, setError] = useState('');
   const [result, setResult] = useState<{ trackingUrl?: string | null; emailSent?: boolean } | null>(null);
+  const [fe, setFe] = useState<{ trackingNumber?: string | null; dispatchDate?: string | null }>({});
 
   const confirm = async () => {
+    const errs = { trackingNumber: trackingError(trackingNumber.trim()), dispatchDate: pastDateError(dispatchDate, 'Dispatch date') };
+    setFe(errs);
+    if (errs.trackingNumber || errs.dispatchDate) return;
     setStage('processing');
     try {
       const res = await fetch(`/api/storefront/orders/${orderId}/dispatch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trackingNumber, carrier: carrier || undefined, dispatchDate }),
+        body: JSON.stringify({ trackingNumber: trackingNumber.trim(), carrier: carrier || undefined, dispatchDate }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -132,7 +164,7 @@ export default function DispatchModal({ orderId, orderNumber, onClose, onDispatc
 
         <div className="p-6">
           {stage === 'review' && (
-            <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); confirm(); }}>
+            <form className="space-y-4" noValidate onSubmit={(e) => { e.preventDefault(); confirm(); }}>
               <p className="text-xs leading-relaxed" style={{ color: '#64748b' }}>
                 The supplier invoice had no tracking number we could read. Enter it from the
                 invoice or the supplier — the customer is emailed a tracking link and their tax invoice.
@@ -140,20 +172,24 @@ export default function DispatchModal({ orderId, orderNumber, onClose, onDispatc
               <div>
                 <label htmlFor="d-tracking" className={labelCls} style={{ color: '#374151' }}>Tracking Number</label>
                 <input id="d-tracking" required minLength={3} maxLength={60} value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border text-sm font-mono focus:outline-none" style={inputStyle} />
+                  autoComplete="off" spellCheck={false}
+                  className="w-full px-4 py-2.5 rounded-xl border text-sm font-mono focus:outline-none" style={fe.trackingNumber ? { ...inputStyle, borderColor: '#fb7185' } : inputStyle} />
+                {fe.trackingNumber && <p className={errCls}>{fe.trackingNumber}</p>}
               </div>
               <div>
                 <label htmlFor="d-carrier" className={labelCls} style={{ color: '#374151' }}>Carrier</label>
-                <input id="d-carrier" list="d-carriers" value={carrier} onChange={(e) => setCarrier(e.target.value)} placeholder="e.g. Australia Post"
-                  className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={inputStyle} />
-                <datalist id="d-carriers">
-                  {Object.values(CARRIERS).map((c) => <option key={c.label} value={c.label} />)}
-                </datalist>
+                {/* Only carriers we can build a tracking link for — the API rejects anything else. */}
+                <select id="d-carrier" value={carrier} onChange={(e) => setCarrier(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none bg-white" style={inputStyle}>
+                  <option value="">Not sure</option>
+                  {Object.entries(CARRIERS).map(([key, c]) => <option key={key} value={key}>{c.label}</option>)}
+                </select>
               </div>
               <div>
                 <label htmlFor="d-date" className={labelCls} style={{ color: '#374151' }}>Dispatch Date</label>
-                <input id="d-date" type="date" value={dispatchDate} max={todayIso()} onChange={(e) => setDispatchDate(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={inputStyle} />
+                <input id="d-date" type="date" required value={dispatchDate} min={todayIso(-365)} max={todayIso()} onChange={(e) => setDispatchDate(e.target.value)}
+                  className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={fe.dispatchDate ? { ...inputStyle, borderColor: '#fb7185' } : inputStyle} />
+                {fe.dispatchDate && <p className={errCls}>{fe.dispatchDate}</p>}
               </div>
               <div className="flex gap-3 pt-1">
                 <button type="button" onClick={handleClose} className="flex-1 py-2.5 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">

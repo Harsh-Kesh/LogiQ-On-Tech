@@ -70,7 +70,10 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
 
   let resolvedLines: { sku: string; itemName: string; qty: number; unitPrice: number; taxPercent: number }[] = [];
   try {
-    resolvedLines = JSON.parse(meta.linesJson || '[]');
+    // linesJson may be split across linesJson, linesJson_1, … (Stripe 500-char metadata limit).
+    let linesJson = meta.linesJson || '[]';
+    for (let i = 1; meta[`linesJson_${i}`]; i++) linesJson += meta[`linesJson_${i}`];
+    resolvedLines = JSON.parse(linesJson);
   } catch {
     console.error('Stripe webhook: failed to parse linesJson metadata for session', sessionId);
     return NextResponse.json({ error: 'Invalid line metadata.' }, { status: 400 });

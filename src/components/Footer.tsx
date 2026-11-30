@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Brand from "./Brand";
 import SocialLinks from "./SocialLinks";
+import { emailError } from "@/lib/validation";
 
 const FOOTER_COLUMNS = [
   {
@@ -50,10 +51,13 @@ const FOOTER_COLUMNS = [
 export default function Footer() {
   const pathname = usePathname();
   const [subscribed, setSubscribed] = useState(false);
+  const [emailErr, setEmailErr] = useState<string | null>(null);
 
   function handleSubscribe(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setSubscribed(true);
+    const invalid = emailError(String(new FormData(e.currentTarget).get("email") ?? "").trim());
+    setEmailErr(invalid);
+    if (!invalid) setSubscribed(true);
   }
 
   if (
@@ -82,9 +86,11 @@ export default function Footer() {
                 Thanks &mdash; you&apos;re on the list.
               </p>
             ) : (
+              <>
               <form
                 onSubmit={handleSubscribe}
-                className="mt-4 flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-full p-1 pl-4 max-w-[280px] focus-within:border-slate-950 transition-colors"
+                noValidate
+                className={`mt-4 flex items-center gap-1.5 bg-slate-50 border ${emailErr ? "border-red-600" : "border-slate-200"} rounded-full p-1 pl-4 max-w-[280px] focus-within:border-slate-950 transition-colors`}
               >
                 <label htmlFor="footer-email" className="sr-only">
                   Your email
@@ -94,6 +100,12 @@ export default function Footer() {
                   name="email"
                   type="email"
                   required
+                  maxLength={254}
+                  autoComplete="email"
+                  inputMode="email"
+                  aria-invalid={!!emailErr}
+                  aria-describedby={emailErr ? "footer-email-err" : undefined}
+                  onBlur={(e) => e.target.value && setEmailErr(emailError(e.target.value.trim()))}
                   placeholder="Your email"
                   className="flex-1 min-w-0 bg-transparent text-xs text-slate-950 placeholder:text-slate-400 focus:outline-none"
                 />
@@ -104,6 +116,8 @@ export default function Footer() {
                   Subscribe
                 </button>
               </form>
+              {emailErr && <p id="footer-email-err" className="mt-1.5 pl-4 text-[11px] font-semibold text-red-700">{emailErr}</p>}
+              </>
             )}
 
             <div className="mt-4 grid gap-0.5 text-[13px] text-slate-600">

@@ -12,6 +12,7 @@ import { Select } from '@/components/ui/Select';
 import { ItemPicker } from '@/components/ui/ItemPicker';
 import { QuickAddCustomerModal } from '@/components/customer-master/QuickAddCustomerModal';
 import { Toast } from '@/components/ui/Toast';
+import { cleanText, textError, emailError, personNameError, intError, moneyError, priceError } from '@/lib/validation';
 import {
   ShoppingCart, ClipboardList, Truck, FileText, Send,
   Building, Receipt, DollarSign, Landmark, Plus,
@@ -21,6 +22,43 @@ import {
 } from 'lucide-react';
 
 type Tab = 'so' | 'dispatch' | 'invoice' | 'po' | 'vinv' | 'vpay' | 'transport' | 'outstanding';
+
+const DAY_MS = 86_400_000;
+const ATTACHMENT_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+
+/** Local YYYY-MM-DD, `offsetDays` from today — for date input min/max. */
+function ymd(offsetDays = 0): string {
+  const d = new Date(Date.now() + offsetDays * DAY_MS);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+/** A real calendar date (YYYY-MM-DD or datetime-local) between today-pastDays and today+futureDays. */
+function localDateError(v: string, label: string, pastDays: number, futureDays: number): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(v || '');
+  if (!m) return `${label} must be a valid date.`;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const date = new Date(y, mo - 1, d);
+  if (date.getFullYear() !== y || date.getMonth() !== mo - 1 || date.getDate() !== d) return `${label} must be a valid date.`;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diff = Math.round((date.getTime() - today.getTime()) / DAY_MS);
+  if (diff < -pastDays) return pastDays === 0 ? `${label} cannot be in the past.` : `${label} cannot be more than ${pastDays} days ago.`;
+  if (diff > futureDays) return futureDays === 0 ? `${label} cannot be in the future.` : `${label} cannot be more than ${futureDays} days ahead.`;
+  return null;
+}
+
+/** Comma-separated email addresses, each valid, at most `max`. */
+function emailListError(v: string, max: number, required: boolean): string | null {
+  const parts = v.split(',').map((s) => s.trim()).filter(Boolean);
+  if (parts.length === 0) return required ? 'At least one email address is required.' : null;
+  if (parts.length > max) return `At most ${max} email addresses.`;
+  const bad = parts.find((p) => emailError(p));
+  return bad ? `'${bad}' isn't a valid email address.` : null;
+}
+
+/** Red border for the raw <input>/<textarea> elements that don't take an `error` prop. */
+const errCls = (msg?: string) => (msg ? ' !border-rose-400' : '');
+const FieldErr = ({ msg }: { msg?: string }) => (msg ? <p className="text-[11px] text-rose-600 font-semibold mt-1">{msg}</p> : null);
 
 function StatusPill({ status }: { status: string }) {
   const s = status.toUpperCase();
@@ -91,6 +129,16 @@ export default function B2BOwnerOrdersPage() {
   const [isQuickAddCustomerOpen, setIsQuickAddCustomerOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
+  // Field errors for whichever form was last submitted, keyed "<form>.<field>".
+  const [fe, setFe] = useState<Record<string, string>>({});
+  /** Store the non-empty messages; toast the first one. Returns true when the form is valid. */
+  const checkFields = (errs: Record<string, string | null | undefined | false>): boolean => {
+    const clean = Object.fromEntries(Object.entries(errs).filter(([, v]) => v)) as Record<string, string>;
+    setFe(clean);
+    const first = Object.values(clean)[0];
+    if (first) setToast({ msg: first, type: 'error' });
+    return !first;
+  };
 
   const [isSoModalOpen, setIsSoModalOpen] = useState(false);
   const [isPoModalOpen, setIsPoModalOpen] = useState(false);
@@ -234,7 +282,12 @@ export default function B2BOwnerOrdersPage() {
 
   const handleDispatchSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!createDnModalSo || !createDnForm.warehouseCode) return;
+    if (!createDnModalSo) return;
+    if (!checkFields({
+      'dn.warehouseCode': !createDnForm.warehouseCode && 'Select a warehouse.',
+      'dn.expectedDeliveryDate': createDnForm.expectedDeliveryDate && localDateError(createDnForm.expectedDeliveryDate, 'Expected delivery date', 0, 365),
+      'dn.comments': textError(createDnForm.comments.trim(), 'Comments', { required: false, max: 1000 }),
+    })) return;
     try {
       // Find the lines allocated to the selected warehouse
       const allocatedLines = createDnModalSo.lines.map((l: any) => {
@@ -265,7 +318,7 @@ export default function B2BOwnerOrdersPage() {
           customerAddress: createDnModalSo.deliveryLocation,
           warehouseCode: createDnForm.warehouseCode,
           expectedDeliveryDate: createDnForm.expectedDeliveryDate,
-          comments: createDnForm.comments,
+          comments: createDnForm.comments.trim(),
           lines: allocatedLines
         }),
       });
@@ -316,6 +369,14 @@ export default function B2BOwnerOrdersPage() {
   const submitSendInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!sendInvoiceModalCi) return;
+    const subject = cleanText(sendEmailForm.subject);
+    const message = sendEmailForm.message.trim();
+    if (!checkFields({
+      'send.to': emailListError(sendEmailForm.to, 20, true),
+      'send.cc': emailListError(sendEmailForm.cc, 10, false),
+      'send.subject': textError(subject, 'Subject', { max: 200 }),
+      'send.message': textError(message, 'Message', { max: 10_000 }),
+    })) return;
     try {
       const res = await fetch(`/api/customer-invoices/${sendInvoiceModalCi.id}/send`, {
         method: 'POST',
@@ -323,8 +384,8 @@ export default function B2BOwnerOrdersPage() {
         body: JSON.stringify({
           recipients: sendEmailForm.to,
           cc: sendEmailForm.cc,
-          subject: sendEmailForm.subject,
-          message: sendEmailForm.message,
+          subject,
+          message,
         }),
       });
       const data = await res.json();
@@ -396,17 +457,29 @@ export default function B2BOwnerOrdersPage() {
       setToast({ msg: 'Attach the customer-emailed Proof of Delivery (POD) file before confirming delivery.', type: 'error' });
       return;
     }
+    const lineErrs: Record<string, string | null> = {};
+    (deliveryForm.lines || []).forEach((l: any, i: number) => {
+      lineErrs[`pod.line${i}`] = intError(l.deliveredQty, `${l.itemCode || `Line ${i + 1}`} delivered qty`, 0, Number(l.dispatchQty || l.orderedQty) || 99_999);
+    });
+    const deliveryAt = new Date(deliveryForm.deliveryDateTime);
+    if (!checkFields({
+      'pod.receiverName': personNameError(cleanText(deliveryForm.receiverName), 'Receiver name'),
+      'pod.deliveryDateTime': localDateError(deliveryForm.deliveryDateTime, 'Delivery date', 365, 0) || (isNaN(deliveryAt.getTime()) ? 'Delivery date must be a valid date.' : deliveryAt.getTime() > Date.now() + 5 * 60_000 ? 'Delivery time cannot be in the future.' : null),
+      'pod.podReference': textError(cleanText(deliveryForm.podReference), 'POD reference', { required: false, max: 100 }),
+      'pod.comments': textError(deliveryForm.comments.trim(), 'Delivery notes', { required: false, max: 1000 }),
+      ...lineErrs,
+    })) return;
     try {
       const res = await fetch(`/api/dispatch-notes/${deliveryModalDn.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           status: 'DELIVERED',
-          actualDeliveryDate: new Date(deliveryForm.deliveryDateTime).toISOString(),
-          receiverName: deliveryForm.receiverName,
-          podReference: deliveryForm.podReference || deliveryForm.attachment?.fileName || 'POD-SIGNED-CONFIRMED',
+          actualDeliveryDate: deliveryAt.toISOString(),
+          receiverName: cleanText(deliveryForm.receiverName),
+          podReference: cleanText(deliveryForm.podReference) || deliveryForm.attachment?.fileName?.slice(0, 100) || 'POD-SIGNED-CONFIRMED',
           attachment: deliveryForm.attachment,
-          comments: deliveryForm.comments,
+          comments: deliveryForm.comments.trim(),
           lines: deliveryForm.lines,
         }),
       });
@@ -423,6 +496,15 @@ export default function B2BOwnerOrdersPage() {
   const handleAllocationSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!allocModalSo || !allocWhCode) return;
+    const allocErrs: Record<string, string | null> = {};
+    for (const l of allocModalSo.lines) {
+      const q = allocLines[l.itemCode];
+      if (!q) continue;
+      const prevAlloc = l.allocatedWarehouses?.reduce((sum: number, aw: any) => sum + aw.qty, 0) || 0;
+      const atp = allocWhStock.find((s) => s.sku === l.itemCode)?.quantityAvailable || 0;
+      allocErrs[`alloc.${l.itemCode}`] = intError(q, `${l.itemCode} allocation`, 0, Math.max(0, Math.min(l.quantity - prevAlloc, atp)));
+    }
+    if (!checkFields(allocErrs)) return;
     try {
       const res = await fetch(`/api/sales-orders/${allocModalSo.id}/allocate`, {
         method: 'POST',
@@ -443,6 +525,8 @@ export default function B2BOwnerOrdersPage() {
   };
 
   useEffect(() => { loadAll(); }, []);
+  // Opening or closing any form modal starts it with a clean slate of field errors.
+  useEffect(() => { setFe({}); }, [isSoModalOpen, isPoModalOpen, isCiModalOpen, isViModalOpen, isVpModalOpen, isCpModalOpen, createDnModalSo, deliveryModalDn, sendInvoiceModalCi, editPoModal, rejectTcModal, allocModalSo]);
 
   const fetchAllowed = async (entity: string, from: string): Promise<string[]> => {
     try {
@@ -480,10 +564,28 @@ export default function B2BOwnerOrdersPage() {
 
   const submitSo = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: Record<string, string | null> = {
+      'so.customerName': textError(cleanText(soForm.customerName), 'Customer', { max: 200 }) && 'Select a customer.',
+      'so.customerPoReference': textError(cleanText(soForm.customerPoReference), 'Customer PO / reference', { required: false, max: 60 }),
+      'so.deliveryLocation': textError(cleanText(soForm.deliveryLocation), 'Delivery location', { min: 5, max: 300 }),
+      'so.requestedDeliveryDate': soForm.requestedDeliveryDate ? localDateError(soForm.requestedDeliveryDate, 'Requested delivery date', 0, 730) : null,
+    };
+    soForm.lines.forEach((l: any, i: number) => {
+      errs[`so.line${i}.item`] = !cleanText(l.itemCode) ? `Line ${i + 1}: select an item.` : null;
+      errs[`so.line${i}.quantity`] = intError(l.quantity, `Line ${i + 1} quantity`, l.moq || 1, 100_000);
+      errs[`so.line${i}.price`] = priceError(l.sellingPrice, `Line ${i + 1} selling price`, 0, 1_000_000);
+    });
+    if (!checkFields(errs)) return;
     try {
       const res = await fetch('/api/sales-orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...soForm, status: 'CONFIRMED' }),
+        body: JSON.stringify({
+          ...soForm,
+          customerName: cleanText(soForm.customerName),
+          customerPoReference: cleanText(soForm.customerPoReference),
+          deliveryLocation: cleanText(soForm.deliveryLocation),
+          status: 'CONFIRMED',
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -507,6 +609,17 @@ export default function B2BOwnerOrdersPage() {
 
   const submitPo = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: Record<string, string | null> = {
+      'po.vendorName': !cleanText(poForm.vendorName) ? 'Select a vendor.' : null,
+      'po.requestedDeliveryDate': poForm.requestedDeliveryDate ? localDateError(poForm.requestedDeliveryDate, 'Requested delivery date', 0, 730) : null,
+      'po.leadTimeDays': poForm.leadTimeDays === '' || poForm.leadTimeDays === null ? null : intError(poForm.leadTimeDays, 'Lead time (days)', 0, 365),
+    };
+    poForm.lines.forEach((l: any, i: number) => {
+      errs[`po.line${i}.item`] = !cleanText(l.itemCode) ? `Line ${i + 1}: select an item.` : null;
+      errs[`po.line${i}.quantity`] = intError(l.quantity, `Line ${i + 1} quantity`, l.moq || 1, 100_000);
+      errs[`po.line${i}.price`] = priceError(l.unitCost, `Line ${i + 1} unit cost`, 0, 1_000_000);
+    });
+    if (!checkFields(errs)) return;
     try {
       const res = await fetch('/api/purchase-orders', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -527,10 +640,30 @@ export default function B2BOwnerOrdersPage() {
 
   const submitCi = async (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: Record<string, string | null> = {
+      'ci.salesOrderNumber': !ciForm.salesOrderNumber ? 'Select a sales order.' : null,
+      'ci.dispatchNumber': textError(cleanText(ciForm.dispatchNumber), 'Dispatch number', { required: false, max: 50 }),
+      'ci.dueDate': !ciForm.dueDate ? 'Due date is required.' : localDateError(ciForm.dueDate, 'Due date', 0, 365),
+      'ci.customerName': !cleanText(ciForm.customerName) ? 'Select a customer.' : null,
+      'ci.customerEmail': emailError(cleanText(ciForm.customerEmail), { required: false }),
+      'ci.billingAddress': textError(cleanText(ciForm.billingAddress), 'Billing address', { required: false, max: 300 }),
+    };
+    ciForm.lines.forEach((l: any, i: number) => {
+      errs[`ci.line${i}.item`] = !cleanText(l.itemCode) ? `Line ${i + 1}: select an item.` : null;
+      errs[`ci.line${i}.quantity`] = intError(l.quantity, `Line ${i + 1} quantity`, 1, 100_000);
+      errs[`ci.line${i}.price`] = priceError(l.unitPrice, `Line ${i + 1} unit price`, 0, 1_000_000);
+    });
+    if (!checkFields(errs)) return;
     try {
       const res = await fetch('/api/customer-invoices', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...ciForm, status: 'APPROVED' }),
+        body: JSON.stringify({
+          ...ciForm,
+          dispatchNumber: cleanText(ciForm.dispatchNumber),
+          customerEmail: cleanText(ciForm.customerEmail),
+          billingAddress: cleanText(ciForm.billingAddress),
+          status: 'APPROVED',
+        }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -560,6 +693,11 @@ export default function B2BOwnerOrdersPage() {
       setToast({ msg: 'Attachment file size exceeds 5MB limit.', type: 'error' });
       return;
     }
+    if (!ATTACHMENT_TYPES.includes(file.type)) {
+      setToast({ msg: 'Attachment must be a PDF, PNG, JPG, DOC or DOCX file.', type: 'error' });
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setViForm((prev: any) => ({
@@ -573,8 +711,17 @@ export default function B2BOwnerOrdersPage() {
 
   const submitVi = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkFields({
+      'vi.vendorInvoiceNumber': textError(cleanText(viForm.vendorInvoiceNumber), 'Vendor invoice number', { max: 50 }),
+      'vi.linkedPoNumber': !viForm.linkedPoNumber ? 'Select the linked purchase order.' : null,
+      'vi.vendorName': !cleanText(viForm.vendorName) ? 'Select a vendor.' : null,
+      'vi.invoiceDate': viForm.invoiceDate ? localDateError(viForm.invoiceDate, 'Invoice date', 730, 0) : null,
+      'vi.dueDate': !viForm.dueDate ? 'Due date is required.'
+        : localDateError(viForm.dueDate, 'Due date', 365, 365) || (viForm.invoiceDate && viForm.dueDate < viForm.invoiceDate ? 'Due date cannot be before the invoice date.' : null),
+      'vi.invoiceAmount': moneyError(viForm.invoiceAmount, 'Invoice amount', 0.01, 100_000_000),
+    })) return;
     try {
-      const body: any = { ...viForm, status: 'SUBMITTED' };
+      const body: any = { ...viForm, vendorInvoiceNumber: cleanText(viForm.vendorInvoiceNumber), status: 'SUBMITTED' };
       const res = await fetch('/api/vendor-invoices', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
@@ -594,6 +741,11 @@ export default function B2BOwnerOrdersPage() {
       setToast({ msg: 'Receipt file size exceeds 5MB limit.', type: 'error' });
       return;
     }
+    if (!ATTACHMENT_TYPES.includes(file.type)) {
+      setToast({ msg: 'Receipt must be a PDF, PNG, JPG, DOC or DOCX file.', type: 'error' });
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       setVpForm((prev: any) => ({ ...prev, receiptAttachment: { fileName: file.name, fileUrl: reader.result as string } }));
@@ -605,6 +757,13 @@ export default function B2BOwnerOrdersPage() {
   const submitVpay = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!payTarget) return;
+    const vpOutstanding = Math.round((payTarget.invoiceAmount - (payTarget.amountPaid || 0)) * 100) / 100;
+    if (!checkFields({
+      'vp.paymentDate': localDateError(vpForm.paymentDate, 'Payment date', 3650, 0),
+      'vp.amountPaid': moneyError(vpForm.amountPaid, 'Amount paid', 0.01, Math.max(0.01, vpOutstanding)),
+      'vp.bankReferenceNumber': textError(cleanText(vpForm.bankReferenceNumber), 'Bank reference', { required: false, max: 100 }),
+      'vp.comments': textError(vpForm.comments.trim(), 'Comments', { required: false, max: 1000 }),
+    })) return;
     if (!vpForm.receiptAttachment) {
       setToast({ msg: 'Attach the payment receipt before confirming.', type: 'error' });
       return;
@@ -617,8 +776,8 @@ export default function B2BOwnerOrdersPage() {
           paymentDate: new Date(vpForm.paymentDate).toISOString(),
           amountPaid: Number(vpForm.amountPaid),
           paymentMethod: vpForm.paymentMethod,
-          bankReferenceNumber: vpForm.bankReferenceNumber,
-          comments: vpForm.comments,
+          bankReferenceNumber: cleanText(vpForm.bankReferenceNumber),
+          comments: vpForm.comments.trim(),
           receiptAttachment: vpForm.receiptAttachment,
         }),
       });
@@ -660,6 +819,13 @@ export default function B2BOwnerOrdersPage() {
   const submitCpay = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cpTarget) return;
+    const cpOutstanding = Math.round((cpTarget.totalValue - (cpTarget.amountPaid || 0)) * 100) / 100;
+    if (!checkFields({
+      'cp.paymentDate': localDateError(cpForm.paymentDate, 'Payment date', 3650, 0),
+      'cp.amount': moneyError(cpForm.amount, 'Amount', 0.01, Math.max(0.01, cpOutstanding)),
+      'cp.bankReference': textError(cleanText(cpForm.bankReference), 'Bank reference', { required: false, max: 100 }),
+      'cp.notes': textError(cpForm.notes.trim(), 'Notes', { required: false, max: 1000 }),
+    })) return;
     try {
       const res = await fetch('/api/customer-payments', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -668,8 +834,8 @@ export default function B2BOwnerOrdersPage() {
           paymentDate: new Date(cpForm.paymentDate).toISOString(),
           amount: Number(cpForm.amount),
           paymentMethod: cpForm.paymentMethod,
-          bankReference: cpForm.bankReference,
-          notes: cpForm.notes,
+          bankReference: cleanText(cpForm.bankReference),
+          notes: cpForm.notes.trim(),
           receiptFileName: cpForm.receiptFileName || undefined,
           receiptAttachment: cpForm.receiptAttachment || undefined,
         }),
@@ -710,6 +876,8 @@ export default function B2BOwnerOrdersPage() {
           : 'Not every dispatch note for this order has shipped yet. Enter a reason to move it forward anyway:'
       );
       if (!reason || !reason.trim()) return;
+      const reasonErr = textError(reason.trim(), 'Reason', { max: 500 });
+      if (reasonErr) { setToast({ msg: reasonErr, type: 'error' }); return; }
       overrideReason = reason.trim();
     }
     try {
@@ -767,10 +935,11 @@ export default function B2BOwnerOrdersPage() {
   const submitRejectTransportCost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!rejectTcModal) return;
+    if (!checkFields({ 'tc.reason': textError(rejectTcReason.trim(), 'Reason', { required: false, max: 500 }) })) return;
     try {
       const res = await fetch(`/api/transport-costs/${rejectTcModal.id}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'REJECT', reason: rejectTcReason }),
+        body: JSON.stringify({ action: 'REJECT', reason: rejectTcReason.trim() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -788,6 +957,13 @@ export default function B2BOwnerOrdersPage() {
   const submitPoEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editPoModal) return;
+    const dateChanged = poEditForm.requestedDeliveryDate && poEditForm.requestedDeliveryDate !== String(editPoModal.requestedDeliveryDate || '').substring(0, 10);
+    if (!checkFields({
+      // An unchanged (already past) date can be re-saved; a newly picked one must be upcoming.
+      'poEdit.requestedDeliveryDate': dateChanged ? localDateError(poEditForm.requestedDeliveryDate, 'Requested delivery date', 0, 730) : null,
+      'poEdit.paymentTerms': textError(cleanText(poEditForm.paymentTerms), 'Payment terms', { max: 50 }),
+      'poEdit.notes': textError(poEditForm.notes.trim(), 'Notes', { required: false, max: 2000 }),
+    })) return;
     setPoEditSubmitting(true);
     try {
       const res = await fetch(`/api/purchase-orders/${editPoModal.id}`, {
@@ -795,8 +971,8 @@ export default function B2BOwnerOrdersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           requestedDeliveryDate: poEditForm.requestedDeliveryDate ? new Date(poEditForm.requestedDeliveryDate).toISOString() : undefined,
-          paymentTerms: poEditForm.paymentTerms,
-          notes: poEditForm.notes,
+          paymentTerms: cleanText(poEditForm.paymentTerms),
+          notes: poEditForm.notes.trim(),
         }),
       });
       const data = await res.json();
@@ -839,8 +1015,10 @@ export default function B2BOwnerOrdersPage() {
   };
 
   const reversePayment = async (payment: any) => {
-    const reason = window.prompt(`Reason for reversing payment ${payment.paymentNumber}:`);
+    const reason = window.prompt(`Reason for reversing payment ${payment.paymentNumber}:`)?.trim();
     if (!reason) return;
+    const reasonErr = textError(reason, 'Reason', { max: 500 });
+    if (reasonErr) { setToast({ msg: reasonErr, type: 'error' }); return; }
     try {
       const res = await fetch('/api/customer-payments', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1970,6 +2148,7 @@ export default function B2BOwnerOrdersPage() {
                     ...uniqueCustomers.map((c) => ({ value: c, label: c }))
                   ]}
                   required
+                  error={fe['so.customerName']}
                 />
             </div>
             <div>
@@ -1978,6 +2157,8 @@ export default function B2BOwnerOrdersPage() {
                 value={soForm.customerPoReference}
                 onChange={(e) => setSoForm({ ...soForm, customerPoReference: e.target.value })}
                 placeholder="e.g. PO-45872 / CUST-REF-99"
+                maxLength={60}
+                error={fe['so.customerPoReference']}
               />
             </div>
           </div>
@@ -1988,6 +2169,9 @@ export default function B2BOwnerOrdersPage() {
               onChange={(e) => setSoForm({ ...soForm, deliveryLocation: e.target.value })}
               placeholder="e.g. 12 Collins St, Melbourne VIC 3000"
               required
+              minLength={5}
+              maxLength={300}
+              error={fe['so.deliveryLocation']}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
@@ -1997,6 +2181,9 @@ export default function B2BOwnerOrdersPage() {
                 type="date"
                 value={soForm.requestedDeliveryDate}
                 onChange={(e) => setSoForm({ ...soForm, requestedDeliveryDate: e.target.value })}
+                min={ymd()}
+                max={ymd(730)}
+                error={fe['so.requestedDeliveryDate']}
               />
             </div>
             <div>
@@ -2048,13 +2235,14 @@ export default function B2BOwnerOrdersPage() {
                     setSoForm({ ...soForm, lines: n });
                   }}
                 />
-                <input type="number" min={l.moq || 1} className="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400" placeholder="0" value={l.quantity} onChange={(e) => { const n = [...soForm.lines]; n[i].quantity = Number(e.target.value); setSoForm({ ...soForm, lines: n }); }} />
-                  <input type="number" step="0.01" readOnly className="col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed" placeholder="0.00" value={l.sellingPrice} />
+                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`so.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...soForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setSoForm({ ...soForm, lines: n }); }} />
+                  <input type="number" step="0.01" readOnly className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed${errCls(fe[`so.line${i}.price`])}`} placeholder="0.00" value={l.sellingPrice} />
                 <div className="col-span-1 flex justify-center">
                   {soForm.lines.length > 1 && (
                     <button type="button" onClick={() => { const n = soForm.lines.filter((_: any, idx: number) => idx !== i); setSoForm({ ...soForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
                   )}
                 </div>
+                <div className="col-span-12 -mt-1"><FieldErr msg={fe[`so.line${i}.item`] || fe[`so.line${i}.quantity`] || fe[`so.line${i}.price`]} /></div>
               </div>
             ))}
           </div>
@@ -2285,15 +2473,15 @@ export default function B2BOwnerOrdersPage() {
             </p>
             <div>
               <label className="font-bold block mb-1">Requested Delivery Date</label>
-              <Input type="date" value={poEditForm.requestedDeliveryDate} onChange={(e) => setPoEditForm({ ...poEditForm, requestedDeliveryDate: e.target.value })} />
+              <Input type="date" max={ymd(730)} value={poEditForm.requestedDeliveryDate} onChange={(e) => setPoEditForm({ ...poEditForm, requestedDeliveryDate: e.target.value })} error={fe['poEdit.requestedDeliveryDate']} />
             </div>
             <div>
               <label className="font-bold block mb-1">Payment Terms</label>
-              <Input value={poEditForm.paymentTerms} onChange={(e) => setPoEditForm({ ...poEditForm, paymentTerms: e.target.value })} placeholder="e.g. Net 30" />
+              <Input value={poEditForm.paymentTerms} onChange={(e) => setPoEditForm({ ...poEditForm, paymentTerms: e.target.value })} placeholder="e.g. Net 30" required maxLength={50} error={fe['poEdit.paymentTerms']} />
             </div>
             <div>
               <label className="font-bold block mb-1">Notes</label>
-              <Input value={poEditForm.notes} onChange={(e) => setPoEditForm({ ...poEditForm, notes: e.target.value })} placeholder="Delivery instructions, special conditions..." />
+              <Input value={poEditForm.notes} onChange={(e) => setPoEditForm({ ...poEditForm, notes: e.target.value })} placeholder="Delivery instructions, special conditions..." maxLength={2000} error={fe['poEdit.notes']} />
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <Button type="button" variant="outline" onClick={() => setEditPoModal(null)}>Cancel</Button>
@@ -2416,11 +2604,13 @@ export default function B2BOwnerOrdersPage() {
               <label className="font-bold block mb-1">Reason (optional)</label>
               <textarea
                 rows={3}
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400"
+                className={`w-full rounded-lg border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-rose-400${errCls(fe['tc.reason'])}`}
                 placeholder="e.g. Tracking number doesn't match any of these dispatches."
+                maxLength={500}
                 value={rejectTcReason}
                 onChange={(e) => setRejectTcReason(e.target.value)}
               />
+              <FieldErr msg={fe['tc.reason']} />
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <Button type="button" variant="outline" onClick={() => setRejectTcModal(null)}>Cancel</Button>
@@ -2454,12 +2644,14 @@ export default function B2BOwnerOrdersPage() {
                 }));
               }}
               options={[{ value: '', label: '-- Select contracted vendor --' }, ...uniqueVendors.map((v) => ({ value: v, label: v }))]}
+              required
+              error={fe['po.vendorName']}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label className="font-bold block mb-1">Requested Delivery</label><Input type="date" value={poForm.requestedDeliveryDate} onChange={(e) => setPoForm({ ...poForm, requestedDeliveryDate: e.target.value })} /></div>
+            <div><label className="font-bold block mb-1">Requested Delivery</label><Input type="date" min={ymd()} max={ymd(730)} value={poForm.requestedDeliveryDate} onChange={(e) => setPoForm({ ...poForm, requestedDeliveryDate: e.target.value })} error={fe['po.requestedDeliveryDate']} /></div>
             <div><label className="font-bold block mb-1">Payment Terms *</label><Select value={poForm.paymentTerms} onChange={(e) => setPoForm({ ...poForm, paymentTerms: e.target.value })} options={['Net 7', 'Net 14', 'Net 30', 'Net 45', 'Net 60', 'Prepaid', 'COD'].map((v) => ({ value: v, label: v }))} /></div>
-            <div><label className="font-bold block mb-1">Lead Time (days)</label><Input type="number" min="0" value={poForm.leadTimeDays} onChange={(e) => setPoForm({ ...poForm, leadTimeDays: e.target.value })} /></div>
+            <div><label className="font-bold block mb-1">Lead Time (days)</label><Input type="number" min="0" max="365" step="1" inputMode="numeric" value={poForm.leadTimeDays} onChange={(e) => setPoForm({ ...poForm, leadTimeDays: e.target.value })} error={fe['po.leadTimeDays']} /></div>
           </div>
           <p className="text-[10px] text-slate-400">Minimum order quantity (MOQ) per item is enforced from the vendor's contracted minimum.</p>
           <div className="space-y-2">
@@ -2482,13 +2674,14 @@ export default function B2BOwnerOrdersPage() {
                   placeholder="Search item..."
                   onChange={(v) => { const n = [...poForm.lines]; n[i] = { ...n[i], itemCode: v.itemCode, itemName: v.itemName, unitCost: v.unitCost || n[i].unitCost, moq: (v as any).moq || 1, quantity: Math.max(n[i].quantity, (v as any).moq || 1) }; setPoForm({ ...poForm, lines: n }); }}
                 />
-                <input type="number" min={l.moq || 1} className="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400" placeholder="0" value={l.quantity} onChange={(e) => { const n = [...poForm.lines]; n[i].quantity = Number(e.target.value); setPoForm({ ...poForm, lines: n }); }} />
-                  <input type="number" step="0.01" readOnly className="col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed" placeholder="0.00" value={l.unitCost} />
+                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`po.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...poForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setPoForm({ ...poForm, lines: n }); }} />
+                  <input type="number" step="0.01" readOnly className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed${errCls(fe[`po.line${i}.price`])}`} placeholder="0.00" value={l.unitCost} />
                 <div className="col-span-1 flex justify-center">
                   {poForm.lines.length > 1 && (
                     <button type="button" onClick={() => { const n = poForm.lines.filter((_: any, idx: number) => idx !== i); setPoForm({ ...poForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
                   )}
                 </div>
+                <div className="col-span-12 -mt-1"><FieldErr msg={fe[`po.line${i}.item`] || fe[`po.line${i}.quantity`] || fe[`po.line${i}.price`]} /></div>
               </div>
             ))}
           </div>
@@ -2509,10 +2702,12 @@ export default function B2BOwnerOrdersPage() {
                 value={ciForm.salesOrderNumber}
                 onChange={(e) => { setCiForm({ ...ciForm, salesOrderNumber: e.target.value }); populateCiFromSo(e.target.value); }}
                 options={[{ value: '', label: '— Select SO (Delivered) —' }, ...salesOrders.filter((s) => ['DELIVERED', 'INVOICED', 'PARTIALLY_PAID', 'PAID'].includes(s.status)).map((s) => ({ value: s.salesOrderNumber, label: `${s.salesOrderNumber} — ${s.customerName} (${s.status.replace(/_/g, ' ')})` }))]}
+                required
+                error={fe['ci.salesOrderNumber']}
               />
             </div>
-            <div><label className="font-bold block mb-1">Dispatch No.</label><Input value={ciForm.dispatchNumber} onChange={(e) => setCiForm({ ...ciForm, dispatchNumber: e.target.value })} placeholder="DSP-2026-00087" /></div>
-            <div><label className="font-bold block mb-1">Due Date *</label><Input type="date" value={ciForm.dueDate} onChange={(e) => setCiForm({ ...ciForm, dueDate: e.target.value })} required /></div>
+            <div><label className="font-bold block mb-1">Dispatch No.</label><Input value={ciForm.dispatchNumber} onChange={(e) => setCiForm({ ...ciForm, dispatchNumber: e.target.value })} placeholder="DSP-2026-00087" maxLength={50} error={fe['ci.dispatchNumber']} /></div>
+            <div><label className="font-bold block mb-1">Due Date *</label><Input type="date" min={ymd()} max={ymd(365)} value={ciForm.dueDate} onChange={(e) => setCiForm({ ...ciForm, dueDate: e.target.value })} required error={fe['ci.dueDate']} /></div>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -2521,11 +2716,13 @@ export default function B2BOwnerOrdersPage() {
                 value={ciForm.customerName}
                 onChange={(e) => setCiForm({ ...ciForm, customerName: e.target.value })}
                 options={[{ value: '', label: '— Select customer —' }, ...uniqueCustomers.map((c) => ({ value: c, label: c }))]}
+                required
+                error={fe['ci.customerName']}
               />
             </div>
-            <div><label className="font-bold block mb-1">Customer Email</label><Input type="email" value={ciForm.customerEmail} onChange={(e) => setCiForm({ ...ciForm, customerEmail: e.target.value })} /></div>
+            <div><label className="font-bold block mb-1">Customer Email</label><Input type="email" maxLength={254} value={ciForm.customerEmail} onChange={(e) => setCiForm({ ...ciForm, customerEmail: e.target.value })} error={fe['ci.customerEmail']} /></div>
           </div>
-          <div><label className="font-bold block mb-1">Billing Address</label><Input value={ciForm.billingAddress} onChange={(e) => setCiForm({ ...ciForm, billingAddress: e.target.value })} /></div>
+          <div><label className="font-bold block mb-1">Billing Address</label><Input maxLength={300} value={ciForm.billingAddress} onChange={(e) => setCiForm({ ...ciForm, billingAddress: e.target.value })} error={fe['ci.billingAddress']} /></div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold">Items {ciForm.salesOrderNumber && <span className="text-[#4C3AE3] font-normal ml-2">(auto-populated from SO)</span>}</label>
@@ -2546,13 +2743,14 @@ export default function B2BOwnerOrdersPage() {
                   placeholder="Search item..."
                   onChange={(v) => { const n = [...ciForm.lines]; n[i] = { ...n[i], itemCode: v.itemCode, itemName: v.itemName, unitPrice: v.sellingPrice || n[i].unitPrice }; setCiForm({ ...ciForm, lines: n }); }}
                 />
-                <input type="number" min="1" className="col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400" placeholder="0" value={l.quantity} onChange={(e) => { const n = [...ciForm.lines]; n[i].quantity = Number(e.target.value); setCiForm({ ...ciForm, lines: n }); }} />
-                <input type="number" step="0.01" className="col-span-3 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400" placeholder="0.00" value={l.unitPrice} onChange={(e) => { const n = [...ciForm.lines]; n[i].unitPrice = Number(e.target.value); setCiForm({ ...ciForm, lines: n }); }} />
+                <input type="number" min="1" max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...ciForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setCiForm({ ...ciForm, lines: n }); }} />
+                <input type="number" step="0.01" min="0" max={1000000} inputMode="decimal" required className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.price`])}`} placeholder="0.00" value={l.unitPrice} onChange={(e) => { const n = [...ciForm.lines]; n[i].unitPrice = e.target.value; setCiForm({ ...ciForm, lines: n }); }} />
                 <div className="col-span-1 flex justify-center">
                   {ciForm.lines.length > 1 && (
                     <button type="button" onClick={() => { const n = ciForm.lines.filter((_: any, idx: number) => idx !== i); setCiForm({ ...ciForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
                   )}
                 </div>
+                <div className="col-span-12 -mt-1"><FieldErr msg={fe[`ci.line${i}.item`] || fe[`ci.line${i}.quantity`] || fe[`ci.line${i}.price`]} /></div>
               </div>
             ))}
           </div>
@@ -2567,7 +2765,7 @@ export default function B2BOwnerOrdersPage() {
       <Modal isOpen={isViModalOpen} onClose={() => setIsViModalOpen(false)} title="Register Vendor Invoice" maxWidth="lg">
         <form onSubmit={submitVi} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label className="font-bold block mb-1">Vendor Invoice No. *</label><Input value={viForm.vendorInvoiceNumber} onChange={(e) => setViForm({ ...viForm, vendorInvoiceNumber: e.target.value })} required /></div>
+            <div><label className="font-bold block mb-1">Vendor Invoice No. *</label><Input value={viForm.vendorInvoiceNumber} onChange={(e) => setViForm({ ...viForm, vendorInvoiceNumber: e.target.value })} required maxLength={50} error={fe['vi.vendorInvoiceNumber']} /></div>
             <div>
               <label className="font-bold block mb-1">Linked PO Number *</label>
               <Select
@@ -2577,6 +2775,8 @@ export default function B2BOwnerOrdersPage() {
                   setViForm({ ...viForm, linkedPoNumber: e.target.value, vendorName: po?.vendorName || viForm.vendorName });
                 }}
                 options={[{ value: '', label: '— Select PO —' }, ...purchaseOrders.map((p) => ({ value: p.poNumber, label: `${p.poNumber} — ${p.vendorName}` }))]}
+                required
+                error={fe['vi.linkedPoNumber']}
               />
             </div>
           </div>
@@ -2586,12 +2786,14 @@ export default function B2BOwnerOrdersPage() {
               value={viForm.vendorName}
               onChange={(e) => setViForm({ ...viForm, vendorName: e.target.value })}
               options={[{ value: '', label: '— Select vendor —' }, ...uniqueVendors.map((v) => ({ value: v, label: v }))]}
+              required
+              error={fe['vi.vendorName']}
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label className="font-bold block mb-1">Invoice Date</label><Input type="date" value={viForm.invoiceDate} onChange={(e) => setViForm({ ...viForm, invoiceDate: e.target.value })} /></div>
-            <div><label className="font-bold block mb-1">Due Date *</label><Input type="date" value={viForm.dueDate} onChange={(e) => setViForm({ ...viForm, dueDate: e.target.value })} required /></div>
-            <div><label className="font-bold block mb-1">Invoice Amount *</label><Input type="number" step="0.01" value={viForm.invoiceAmount} onChange={(e) => setViForm({ ...viForm, invoiceAmount: e.target.value })} required /></div>
+            <div><label className="font-bold block mb-1">Invoice Date</label><Input type="date" min={ymd(-730)} max={ymd()} value={viForm.invoiceDate} onChange={(e) => setViForm({ ...viForm, invoiceDate: e.target.value })} error={fe['vi.invoiceDate']} /></div>
+            <div><label className="font-bold block mb-1">Due Date *</label><Input type="date" min={ymd(-365)} max={ymd(365)} value={viForm.dueDate} onChange={(e) => setViForm({ ...viForm, dueDate: e.target.value })} required error={fe['vi.dueDate']} /></div>
+            <div><label className="font-bold block mb-1">Invoice Amount *</label><Input type="number" step="0.01" min="0.01" max="100000000" inputMode="decimal" value={viForm.invoiceAmount} onChange={(e) => setViForm({ ...viForm, invoiceAmount: e.target.value })} required error={fe['vi.invoiceAmount']} /></div>
           </div>
           <div>
             <label className="font-bold block mb-1">Invoice Attachment</label>
@@ -2624,12 +2826,12 @@ export default function B2BOwnerOrdersPage() {
               <div className="text-[11px] text-slate-500">Outstanding: {payTarget.currency} {(payTarget.invoiceAmount - payTarget.amountPaid).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div><label className="font-bold block mb-1">Payment Date *</label><Input type="date" value={vpForm.paymentDate} onChange={(e) => setVpForm({ ...vpForm, paymentDate: e.target.value })} required /></div>
-              <div><label className="font-bold block mb-1">Amount Paid *</label><Input type="number" step="0.01" min="0" value={vpForm.amountPaid} onChange={(e) => setVpForm({ ...vpForm, amountPaid: e.target.value })} required /></div>
+              <div><label className="font-bold block mb-1">Payment Date *</label><Input type="date" max={ymd()} value={vpForm.paymentDate} onChange={(e) => setVpForm({ ...vpForm, paymentDate: e.target.value })} required error={fe['vp.paymentDate']} /></div>
+              <div><label className="font-bold block mb-1">Amount Paid *</label><Input type="number" step="0.01" min="0.01" max={Math.max(0.01, payTarget.invoiceAmount - (payTarget.amountPaid || 0)).toFixed(2)} inputMode="decimal" value={vpForm.amountPaid} onChange={(e) => setVpForm({ ...vpForm, amountPaid: e.target.value })} required error={fe['vp.amountPaid']} /></div>
               <div><label className="font-bold block mb-1">Payment Method *</label><Select value={vpForm.paymentMethod} onChange={(e) => setVpForm({ ...vpForm, paymentMethod: e.target.value })} options={['EFT', 'Cheque', 'BPAY', 'Wire Transfer', 'Credit Card'].map((v) => ({ value: v, label: v }))} /></div>
-              <div><label className="font-bold block mb-1">Bank Reference No.</label><Input value={vpForm.bankReferenceNumber} onChange={(e) => setVpForm({ ...vpForm, bankReferenceNumber: e.target.value })} /></div>
+              <div><label className="font-bold block mb-1">Bank Reference No.</label><Input maxLength={100} value={vpForm.bankReferenceNumber} onChange={(e) => setVpForm({ ...vpForm, bankReferenceNumber: e.target.value })} error={fe['vp.bankReferenceNumber']} /></div>
             </div>
-            <div><label className="font-bold block mb-1">Comments</label><Input value={vpForm.comments} onChange={(e) => setVpForm({ ...vpForm, comments: e.target.value })} /></div>
+            <div><label className="font-bold block mb-1">Comments</label><Input maxLength={1000} value={vpForm.comments} onChange={(e) => setVpForm({ ...vpForm, comments: e.target.value })} error={fe['vp.comments']} /></div>
             <div>
               <label className="font-bold block mb-1">Payment Receipt *</label>
               <input
@@ -2694,7 +2896,7 @@ export default function B2BOwnerOrdersPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">Payment Date *</label>
-                  <Input type="date" value={cpForm.paymentDate} onChange={(e) => setCpForm({ ...cpForm, paymentDate: e.target.value })} required />
+                  <Input type="date" max={ymd()} value={cpForm.paymentDate} onChange={(e) => setCpForm({ ...cpForm, paymentDate: e.target.value })} required error={fe['cp.paymentDate']} />
                 </div>
                 <div>
                   <label className="text-xs font-bold text-slate-700 block mb-1">Amount *</label>
@@ -2703,9 +2905,11 @@ export default function B2BOwnerOrdersPage() {
                     step="0.01"
                     min="0.01"
                     max={outstanding}
+                    inputMode="decimal"
                     value={cpForm.amount}
                     onChange={(e) => setCpForm({ ...cpForm, amount: e.target.value })}
                     required
+                    error={fe['cp.amount']}
                     className="font-mono font-bold"
                   />
                 </div>
@@ -2721,6 +2925,8 @@ export default function B2BOwnerOrdersPage() {
                   <label className="text-xs font-bold text-slate-700 block mb-1">Bank Reference No.</label>
                   <Input
                     placeholder="e.g. EFT-NAB-889921"
+                    maxLength={100}
+                    error={fe['cp.bankReference']}
                     value={cpForm.bankReference}
                     onChange={(e) => setCpForm({ ...cpForm, bankReference: e.target.value })}
                   />
@@ -2731,6 +2937,8 @@ export default function B2BOwnerOrdersPage() {
                 <label className="text-xs font-bold text-slate-700 block mb-1">Remittance Notes / Memo</label>
                 <Input
                   placeholder="e.g. Cleared into NAB Main Account"
+                  maxLength={1000}
+                  error={fe['cp.notes']}
                   value={cpForm.notes}
                   onChange={(e) => setCpForm({ ...cpForm, notes: e.target.value })}
                 />
@@ -2958,6 +3166,7 @@ export default function B2BOwnerOrdersPage() {
                     .map((whCode: any) => ({ value: whCode as string, label: (warehouses.find(w => w.code === whCode)?.name || whCode) as string }))
                 ]}
                 required
+                error={fe['dn.warehouseCode']}
               />
               {getUncoveredWarehouses(createDnModalSo).length === 0 && (
                 <p className="text-[11px] text-emerald-700 mt-1.5">Every allocated warehouse already has a dispatch note for this order.</p>
@@ -2996,8 +3205,8 @@ export default function B2BOwnerOrdersPage() {
               Carrier, tracking number, and dispatch date are entered by the vendor/warehouse at the actual Dispatch step — not known yet at this stage.
             </p>
             <div className="grid grid-cols-2 gap-4">
-              <div><label className="font-bold block mb-1">Expected Delivery Date</label><Input type="date" value={createDnForm.expectedDeliveryDate} onChange={(e) => setCreateDnForm({ ...createDnForm, expectedDeliveryDate: e.target.value })} /></div>
-              <div><label className="font-bold block mb-1">Comments / Notes</label><Input value={createDnForm.comments} onChange={(e) => setCreateDnForm({ ...createDnForm, comments: e.target.value })} placeholder="Delivery instructions..." /></div>
+              <div><label className="font-bold block mb-1">Expected Delivery Date</label><Input type="date" min={ymd()} max={ymd(365)} value={createDnForm.expectedDeliveryDate} onChange={(e) => setCreateDnForm({ ...createDnForm, expectedDeliveryDate: e.target.value })} error={fe['dn.expectedDeliveryDate']} /></div>
+              <div><label className="font-bold block mb-1">Comments / Notes</label><Input maxLength={1000} value={createDnForm.comments} onChange={(e) => setCreateDnForm({ ...createDnForm, comments: e.target.value })} placeholder="Delivery instructions..." error={fe['dn.comments']} /></div>
             </div>
 
             <div className="flex justify-end gap-2 pt-4 border-t border-slate-100">
@@ -3040,9 +3249,11 @@ export default function B2BOwnerOrdersPage() {
                 <label className="text-xs font-bold text-slate-700 block mb-1">Receiver Name / Authorized Contact *</label>
                 <Input
                   required
-                  placeholder="e.g. Mark Stevens (Receiving Supervisor)"
+                  maxLength={100}
+                  placeholder="e.g. Mark Stevens"
                   value={deliveryForm.receiverName}
                   onChange={(e) => setDeliveryForm({ ...deliveryForm, receiverName: e.target.value })}
+                  error={fe['pod.receiverName']}
                 />
               </div>
               <div>
@@ -3050,6 +3261,9 @@ export default function B2BOwnerOrdersPage() {
                 <Input
                   type="datetime-local"
                   required
+                  min={`${ymd(-365)}T00:00`}
+                  max={`${ymd()}T23:59`}
+                  error={fe['pod.deliveryDateTime']}
                   value={deliveryForm.deliveryDateTime}
                   onChange={(e) => setDeliveryForm({ ...deliveryForm, deliveryDateTime: e.target.value })}
                 />
@@ -3087,14 +3301,17 @@ export default function B2BOwnerOrdersPage() {
                             type="number"
                             min="0"
                             max={line.dispatchQty || line.orderedQty || 99999}
-                            value={line.deliveredQty || ''}
+                            step={1}
+                            inputMode="numeric"
+                            value={line.deliveredQty ?? ''}
                             onChange={(e) => {
                               const updated = [...deliveryForm.lines];
-                              updated[idx] = { ...updated[idx], deliveredQty: Number(e.target.value) };
+                              updated[idx] = { ...updated[idx], deliveredQty: e.target.value === '' ? '' : Number(e.target.value) };
                               setDeliveryForm({ ...deliveryForm, lines: updated });
                             }}
                             className="w-20 text-right font-bold ml-auto"
                             required
+                            error={fe[`pod.line${idx}`]}
                           />
                         </td>
                         <td className="py-2.5 px-3">
@@ -3168,14 +3385,18 @@ export default function B2BOwnerOrdersPage() {
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">POD Reference Code / Email Ref *</label>
                   <Input
                     required
+                    maxLength={100}
                     placeholder="e.g. POD-EMAIL-TC901.pdf"
                     value={deliveryForm.podReference}
                     onChange={(e) => setDeliveryForm({ ...deliveryForm, podReference: e.target.value })}
+                    error={fe['pod.podReference']}
                   />
                 </div>
                 <div>
                   <label className="text-[11px] font-bold text-slate-600 block mb-1">Delivery Notes (Optional)</label>
                   <Input
+                    maxLength={1000}
+                    error={fe['pod.comments']}
                     placeholder="e.g. Emailed by accounts@techcorp.com"
                     value={deliveryForm.comments}
                     onChange={(e) => setDeliveryForm({ ...deliveryForm, comments: e.target.value })}
@@ -3220,8 +3441,10 @@ export default function B2BOwnerOrdersPage() {
                   type="text"
                   required
                   placeholder="accounts@customer.com, manager@customer.com"
+                  maxLength={2000}
                   value={sendEmailForm.to}
                   onChange={(e) => setSendEmailForm({ ...sendEmailForm, to: e.target.value })}
+                  error={fe['send.to']}
                 />
                 <p className="text-[11px] text-slate-500 mt-1">Each address gets its own separate email — no recipient sees who else it was sent to.</p>
               </div>
@@ -3231,8 +3454,10 @@ export default function B2BOwnerOrdersPage() {
                 <Input
                   type="text"
                   placeholder="accounts@logiqon.com, manager@customer.com"
+                  maxLength={1000}
                   value={sendEmailForm.cc}
                   onChange={(e) => setSendEmailForm({ ...sendEmailForm, cc: e.target.value })}
+                  error={fe['send.cc']}
                 />
               </div>
 
@@ -3240,8 +3465,10 @@ export default function B2BOwnerOrdersPage() {
                 <label className="text-xs font-bold text-slate-700 block mb-1">Subject Line *</label>
                 <Input
                   required
+                  maxLength={200}
                   value={sendEmailForm.subject}
                   onChange={(e) => setSendEmailForm({ ...sendEmailForm, subject: e.target.value })}
+                  error={fe['send.subject']}
                 />
               </div>
 
@@ -3250,10 +3477,12 @@ export default function B2BOwnerOrdersPage() {
                 <textarea
                   required
                   rows={5}
+                  maxLength={10000}
                   value={sendEmailForm.message}
                   onChange={(e) => setSendEmailForm({ ...sendEmailForm, message: e.target.value })}
-                  className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-sans focus:outline-none focus:ring-2 focus:ring-sky-500 leading-relaxed"
+                  className={`w-full p-2.5 rounded-xl border border-slate-200 text-xs font-sans focus:outline-none focus:ring-2 focus:ring-sky-500 leading-relaxed${errCls(fe['send.message'])}`}
                 />
+                <FieldErr msg={fe['send.message']} />
               </div>
 
               {/* Each sent email includes a link to view/print this invoice — not a
@@ -3562,10 +3791,13 @@ export default function B2BOwnerOrdersPage() {
                               type="number" 
                               min="0" 
                               max={Math.min(remaining, atp)}
+                              step={1}
+                              inputMode="numeric"
                               disabled={!allocWhCode || atp === 0}
                               value={allocLines[l.itemCode] || ''}
                               onChange={(e) => setAllocLines({...allocLines, [l.itemCode]: parseInt(e.target.value) || 0})}
                               placeholder="Qty"
+                              error={fe[`alloc.${l.itemCode}`]}
                             />
                           ) : (
                             <span className="text-[10px] text-[#166534] font-bold bg-[#f0fdf4] px-2 py-1 rounded">Fully Allocated</span>

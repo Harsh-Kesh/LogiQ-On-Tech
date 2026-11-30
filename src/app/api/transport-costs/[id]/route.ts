@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth';
 import { loadTransportCosts, approveTransportCost, rejectTransportCost } from '@/lib/transport-costs';
 import { loadDispatchNotes } from '@/lib/dispatch-notes';
 import { logAuditEvent } from '@/lib/audit';
+import { textError } from '@/lib/validation';
 
 // Only the Platform Owner can approve or reject a transport cost claim — approval is
 // the gate that lets the claimed amount actually land on the PO totals, so it can't be
@@ -15,7 +16,13 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     return NextResponse.json({ error: 'Only the Platform Owner can approve or reject transport cost claims.' }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || !['APPROVE', 'REJECT'].includes(body.action)) {
+    return NextResponse.json({ error: "Body must include action: 'APPROVE' or 'REJECT'." }, { status: 400 });
+  }
+  body.reason = String(body.reason ?? '').trim() || undefined;
+  const reasonError = textError(body.reason || '', 'Reason', { required: false, max: 500 });
+  if (reasonError) return NextResponse.json({ error: reasonError }, { status: 400 });
   const current = (await loadTransportCosts()).find((r) => r.id === params.id);
   if (!current) return NextResponse.json({ error: 'Transport cost claim not found.' }, { status: 404 });
   if (current.status !== 'PENDING_APPROVAL') {

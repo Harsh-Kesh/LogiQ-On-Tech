@@ -13,9 +13,11 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const vendorId = params.id;
-  const { docId, status } = await req.json();
+  const body = await req.json().catch(() => null);
+  const docId = body?.docId;
+  const status = body?.status;
 
-  if (!docId || !['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
+  if (!docId || typeof docId !== 'string' || docId.length > 100 || !['APPROVED', 'REJECTED', 'PENDING'].includes(status)) {
     return NextResponse.json({ error: 'Invalid document ID or status provided.' }, { status: 400 });
   }
 

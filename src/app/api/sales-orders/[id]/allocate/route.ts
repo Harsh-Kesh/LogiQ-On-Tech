@@ -7,6 +7,7 @@ import { generatePOsFromAllocation } from '@/lib/purchase-orders';
 import { logAuditEvent } from '@/lib/audit';
 import { guardPermission } from '@/lib/api-auth';
 import { findTransitionPath } from '@/lib/lifecycle';
+import { intError } from '@/lib/validation';
 
 export async function POST(req: Request, { params }: { params: { id: string } }) {
   try {
@@ -17,11 +18,25 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     }
 
     const soId = params.id;
-    const body = await req.json();
-    const { warehouseCode, allocations } = body; 
+    const body = await req.json().catch(() => null);
+    const warehouseCode = typeof body?.warehouseCode === 'string' ? body.warehouseCode.trim() : '';
+    const rawAllocations = body?.allocations;
 
-    if (!warehouseCode || !allocations || Object.keys(allocations).length === 0) {
+    if (!warehouseCode || !rawAllocations || typeof rawAllocations !== 'object' || Array.isArray(rawAllocations) || Object.keys(rawAllocations).length === 0) {
       return NextResponse.json({ error: 'Missing warehouseCode or allocations payload.' }, { status: 400 });
+    }
+    if (warehouseCode.length > 30) return NextResponse.json({ error: 'Invalid warehouse code.' }, { status: 400 });
+    if (Object.keys(rawAllocations).length > 200) return NextResponse.json({ error: 'Too many allocation lines.' }, { status: 400 });
+    // Each allocation is a whole number of units; blank/0 means "nothing from this warehouse".
+    const allocations: Record<string, number> = {};
+    for (const [itemCode, qty] of Object.entries(rawAllocations)) {
+      const q = qty === '' || qty === null || qty === undefined ? 0 : qty;
+      const err = intError(q, `Allocation for ${itemCode.slice(0, 60)}`, 0, 100_000);
+      if (err) return NextResponse.json({ error: err }, { status: 400 });
+      allocations[itemCode] = Number(q);
+    }
+    if (!Object.values(allocations).some((q) => q > 0)) {
+      return NextResponse.json({ error: 'Enter a quantity to allocate for at least one item.' }, { status: 400 });
     }
 
     const currentOrders = await loadSalesOrders();

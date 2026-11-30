@@ -13,6 +13,8 @@ import { BarcodeRenderer } from '@/components/ui/BarcodeRenderer';
 import { CategoryTree } from '@/components/ui/CategoryTree';
 import { CategoryItem } from '@/lib/categories';
 import { UnitOfMeasureItem } from '@/lib/uom';
+import { cleanText, textError, emailError, intError, moneyError, priceError } from '@/lib/validation';
+import * as XLSX from 'xlsx';
 import {
   Package,
   Plus,
@@ -38,6 +40,10 @@ import {
   Shield,
   X,
 } from 'lucide-react';
+
+const SKU_RE = /^[A-Z0-9][A-Z0-9._\/-]{1,49}$/i;
+const BARCODE_RE = /^\d{8,14}$/; // EAN-8 / UPC-A / EAN-13 / GTIN-14
+const CODE_RE = /^[A-Za-z0-9][A-Za-z0-9 ._\/-]*$/;
 
 interface StatusHistoryItem {
   from: string;
@@ -142,6 +148,8 @@ export default function MasterDataItemsPage() {
     { key: 'IP Rating', value: 'IP65' },
   ]);
   const [governanceError, setGovernanceError] = useState('');
+  const [itemErrors, setItemErrors] = useState<Record<string, string>>({});
+  const [mdmErrors, setMdmErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
 
   // Supply chain & warranty form state
@@ -180,6 +188,8 @@ export default function MasterDataItemsPage() {
   useEffect(() => {
     fetchInitialData();
   }, []);
+
+  useEffect(() => setMdmErrors({}), [isCatModalOpen, isEditCatModalOpen, isUomModalOpen, isEditUomModalOpen]);
 
   const fetchInitialData = async () => {
     setLoading(true);
@@ -234,6 +244,7 @@ export default function MasterDataItemsPage() {
     setMarkupInput('');
     setAttrPairs([{ key: 'IP Rating', value: 'IP65' }]);
     setGovernanceError('');
+    setItemErrors({});
     setManufacturerCode('');
     setSupplierItemCode('');
     setSupplierEmail('');
@@ -275,6 +286,7 @@ export default function MasterDataItemsPage() {
     }
 
     setGovernanceError('');
+    setItemErrors({});
     setManufacturerCode(item.manufacturerCode || '');
     setSupplierItemCode(item.supplierItemCode || '');
     setSupplierEmail(item.supplierEmail || '');
@@ -310,24 +322,52 @@ export default function MasterDataItemsPage() {
     reader.readAsDataURL(file);
   };
 
+  // Same rules as /api/mdm/items — the server re-checks everything.
+  const validateItemForm = (): Record<string, string> => {
+    const errs: Record<string, string> = {};
+    const set = (k: string, msg: string | null) => { if (msg && !errs[k]) errs[k] = msg; };
+    const name = cleanText(itemName);
+    set('itemName', textError(name, 'Item Name', { min: 2, max: 200 }));
+    if (!formId && sku.trim() && !SKU_RE.test(sku.trim())) set('sku', 'SKU must be 2-50 characters: letters, numbers, dot, dash, slash or underscore.');
+    const original = formId ? items.find((i) => i.id === formId) : null;
+    if (barcode.trim() && barcode.trim() !== original?.barcode && !BARCODE_RE.test(barcode.trim())) set('barcode', 'Barcode must be 8-14 digits (e.g. a 13-digit EAN).');
+    if (!primaryVendorId) set('primaryVendorId', 'Every item must be allocated to a Primary Vendor.');
+    set('costPrice', priceError(costPrice, 'Cost Price'));
+    set('sellingPrice', priceError(sellingPrice, 'Selling Price'));
+    if (!errs.costPrice && !errs.sellingPrice && Number(sellingPrice) < Number(costPrice)) set('sellingPrice', 'Selling price cannot be lower than cost price.');
+    set('moq', intError(moq || '1', 'MOQ', 1, 1_000_000));
+    additionalVendors.forEach((v, idx) => {
+      if (!v.vendorName && !v.costPrice.trim()) return; // untouched row — ignored on save
+      if (!v.vendorName) set(`addVendor${idx}`, 'Select a vendor.');
+      else set(`addVendor${idx}`, priceError(v.costPrice, 'Cost Price'));
+    });
+    attrPairs.forEach((p) => {
+      if (!p.key.trim() && !p.value.trim()) return;
+      if (!p.key.trim() || !p.value.trim()) set('attributes', 'Each spec needs both a name and a value.');
+      else set('attributes', textError(cleanText(p.key), 'Spec name', { max: 60 }) || textError(cleanText(p.value), 'Spec value', { max: 200 }));
+    });
+    for (const [k, v, label] of [['manufacturerCode', manufacturerCode, 'Manufacturer Item Code'], ['supplierItemCode', supplierItemCode, 'Supplier Item Code']] as const) {
+      const c = cleanText(v);
+      if (c) set(k, textError(c, label, { required: false, max: 64 }) || (CODE_RE.test(c) ? null : `${label} can only contain letters, numbers, spaces, dot, dash, slash or underscore.`));
+    }
+    set('supplierEmail', emailError(supplierEmail.trim(), { required: false }));
+    if (taxPercent.trim()) set('taxPercent', moneyError(taxPercent, 'Tax %', 0, 100));
+    if (warrantyPeriodMonths.trim()) set('warrantyPeriodMonths', intError(warrantyPeriodMonths, 'Warranty Period', 0, 120));
+    set('description', textError(description.trim(), 'Description', { required: false, max: 2000 }));
+    set('storeDescription', textError(storeDescription.trim(), 'Store Description', { required: publishToStore, max: 5000 }));
+    if (publishToStore && storeImages.length === 0) set('storeImages', 'At least one product image is required to list this item on the public store.');
+    return errs;
+  };
+
   const handleSaveItem = async (e: React.FormEvent) => {
     e.preventDefault();
     setGovernanceError('');
 
-    if (!primaryVendorId) {
-      setGovernanceError('Data Governance Lock: Every item must be allocated to a Primary Vendor.');
+    const errs = validateItemForm();
+    setItemErrors(errs);
+    if (Object.keys(errs).length > 0) {
+      setGovernanceError('Please fix the highlighted fields.');
       return;
-    }
-
-    if (publishToStore) {
-      if (!storeDescription.trim()) {
-        setGovernanceError('A public store description is required to list this item on the public store.');
-        return;
-      }
-      if (storeImages.length === 0) {
-        setGovernanceError('At least one product image is required to list this item on the public store.');
-        return;
-      }
     }
 
     setSubmitting(true);
@@ -341,16 +381,16 @@ export default function MasterDataItemsPage() {
 
     const payload = {
       id: formId,
-      itemName,
-      sku,
-      barcode,
-      costPrice,
-      sellingPrice,
+      itemName: cleanText(itemName),
+      sku: sku.trim(),
+      barcode: barcode.trim(),
+      costPrice: costPrice.trim(),
+      sellingPrice: sellingPrice.trim(),
       moq: moq || '1',
       status,
-      description,
+      description: description.trim(),
       publishToStore,
-      storeDescription,
+      storeDescription: storeDescription.trim(),
       storeImages,
       categoryId,
       uomId,
@@ -408,41 +448,51 @@ export default function MasterDataItemsPage() {
     }
   };
 
+  // Field errors for the small Category / UOM modals. Returns true when all valid.
+  const checkMdmFields = (checks: Record<string, string | null>) => {
+    const errs: Record<string, string> = {};
+    Object.entries(checks).forEach(([k, v]) => { if (v) errs[k] = v; });
+    setMdmErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
   const handleCreateCategory = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkMdmFields({ catName: textError(cleanText(catName), 'Category Name', { min: 2, max: 80 }) })) return;
     try {
       const res = await fetch('/api/mdm/categories', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: catName, parentId: catParentId || null }),
+        body: JSON.stringify({ name: cleanText(catName), parentId: catParentId || null }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setToast({ message: 'New Category created successfully.', type: 'success' });
       setIsCatModalOpen(false);
       setCatName('');
       setCatParentId('');
       fetchInitialData();
-    } catch (e) {
-      setToast({ message: 'Failed to create Category.', type: 'error' });
+    } catch (e: any) {
+      setToast({ message: e?.message || 'Failed to create Category.', type: 'error' });
     }
   };
 
   const handleEditCategory = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkMdmFields({ editCatName: textError(cleanText(editCatName), 'Category Name', { min: 2, max: 80 }) })) return;
     try {
       const res = await fetch('/api/mdm/categories', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editCatId, name: editCatName }),
+        body: JSON.stringify({ id: editCatId, name: cleanText(editCatName) }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setToast({ message: 'Category updated successfully.', type: 'success' });
       setIsEditCatModalOpen(false);
       setEditCatId('');
       setEditCatName('');
       fetchInitialData();
-    } catch (e) {
-      setToast({ message: 'Failed to update Category.', type: 'error' });
+    } catch (e: any) {
+      setToast({ message: e?.message || 'Failed to update Category.', type: 'error' });
     }
   };
 
@@ -460,41 +510,51 @@ export default function MasterDataItemsPage() {
 
   const handleCreateUOM = async (e: React.FormEvent) => {
     e.preventDefault();
+    const code = uomCode.trim().toUpperCase();
+    if (!checkMdmFields({
+      uomCode: !code ? 'UOM Code is required.' : /^[A-Z0-9]{1,10}$/.test(code) ? null : 'UOM Code must be 1-10 letters or numbers (e.g. BOX).',
+      uomName: textError(cleanText(uomName), 'UOM Name', { max: 60 }),
+      uomDesc: textError(cleanText(uomDesc), 'Description', { required: false, max: 200 }),
+    })) return;
     try {
       const res = await fetch('/api/mdm/uom', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code: uomCode, name: uomName, description: uomDesc }),
+        body: JSON.stringify({ code, name: cleanText(uomName), description: cleanText(uomDesc) }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setToast({ message: 'Unit of Measure registered successfully.', type: 'success' });
       setIsUomModalOpen(false);
       setUomCode('');
       setUomName('');
       setUomDesc('');
       fetchInitialData();
-    } catch (e) {
-      setToast({ message: 'Failed to register UOM.', type: 'error' });
+    } catch (e: any) {
+      setToast({ message: e?.message || 'Failed to register UOM.', type: 'error' });
     }
   };
 
   const handleEditUOM = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!checkMdmFields({
+      editUomName: textError(cleanText(editUomName), 'UOM Name', { max: 60 }),
+      editUomDesc: textError(cleanText(editUomDesc), 'Description', { required: false, max: 200 }),
+    })) return;
     try {
       const res = await fetch('/api/mdm/uom', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: editUomId, name: editUomName, description: editUomDesc }),
+        body: JSON.stringify({ id: editUomId, name: cleanText(editUomName), description: cleanText(editUomDesc) }),
       });
-      if (!res.ok) throw new Error();
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error);
       setToast({ message: 'UOM updated successfully.', type: 'success' });
       setIsEditUomModalOpen(false);
       setEditUomId('');
       setEditUomName('');
       setEditUomDesc('');
       fetchInitialData();
-    } catch (e) {
-      setToast({ message: 'Failed to update UOM.', type: 'error' });
+    } catch (e: any) {
+      setToast({ message: e?.message || 'Failed to update UOM.', type: 'error' });
     }
   };
 
@@ -512,13 +572,34 @@ export default function MasterDataItemsPage() {
 
   const handleCsvSelect = async (file: File | null) => {
     if (!file) return;
-    const formData = new FormData();
-    formData.append('file', file);
     try {
-      const res = await fetch('/api/mdm/items/bulk-import', { method: 'POST', body: formData });
+      // Parse the CSV in the browser and send rows as JSON — the import API validates
+      // every row again and rejects the whole file on the first bad row.
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows: Record<string, string>[] = sheet ? XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false }) : [];
+      if (rows.length === 0) throw new Error('The file has no data rows.');
+      if (rows.length > 1000) throw new Error('A single import is capped at 1000 rows. Split the file and import in batches.');
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const name = cleanText(r.itemName || r.name || r.item_name);
+        if (!name && Object.values(r).every((v) => !String(v).trim())) continue;
+        const err =
+          textError(name, 'itemName', { min: 2, max: 200 }) ||
+          (r.sku && !SKU_RE.test(String(r.sku).trim()) ? 'sku must be 2-50 letters, numbers, dot, dash, slash or underscore.' : null) ||
+          (r.barcode && !BARCODE_RE.test(String(r.barcode).trim()) ? 'barcode must be 8-14 digits.' : null) ||
+          (String(r.costPrice ?? '').trim() ? priceError(r.costPrice, 'costPrice') : null) ||
+          (String(r.sellingPrice ?? '').trim() ? priceError(r.sellingPrice, 'sellingPrice') : null);
+        if (err) throw new Error(`Row ${i + 1}: ${err}`);
+      }
+      const res = await fetch('/api/mdm/items/bulk-import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: rows }),
+      });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
-      setToast({ message: `Bulk CSV Import complete! Processed ${data.count} items.`, type: 'success' });
+      setToast({ message: `Bulk CSV Import complete! Processed ${data.importedCount} items.`, type: 'success' });
       setIsCsvModalOpen(false);
       fetchInitialData();
     } catch (e: any) {
@@ -780,6 +861,7 @@ export default function MasterDataItemsPage() {
                 <input
                   type="text"
                   placeholder="Search Name, SKU, Barcode..."
+                  maxLength={100}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900"
@@ -827,6 +909,8 @@ export default function MasterDataItemsPage() {
                   <input
                     type="number"
                     placeholder="Min $"
+                    min="0"
+                    step="0.01"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
                     className="w-20 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-[#4C3AE3]"
@@ -835,6 +919,8 @@ export default function MasterDataItemsPage() {
                   <input
                     type="number"
                     placeholder="Max $"
+                    min="0"
+                    step="0.01"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
                     className="w-20 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-[#4C3AE3]"
@@ -863,6 +949,7 @@ export default function MasterDataItemsPage() {
                   <input
                     type="text"
                     placeholder="Spec Value (e.g. IP65)"
+                    maxLength={100}
                     value={attrFilterVal}
                     onChange={(e) => setAttrFilterVal(e.target.value)}
                     className="w-36 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:border-[#4C3AE3]"
@@ -1040,6 +1127,8 @@ export default function MasterDataItemsPage() {
               <Input
                 label="Item Master Name"
                 required
+                maxLength={200}
+                error={itemErrors.itemName}
                 value={itemName}
                 onChange={(e) => setItemName(e.target.value)}
                 placeholder="e.g. Industrial Barcode Scanner 2D"
@@ -1061,6 +1150,8 @@ export default function MasterDataItemsPage() {
                     value={sku}
                     onChange={(e) => setSku(e.target.value)}
                     placeholder="e.g. LQ-SCN-900"
+                    maxLength={50}
+                    error={itemErrors.sku}
                     helperText="Optional — enter your own code, or leave blank and one will be assigned on save"
                   />
                 )}
@@ -1069,6 +1160,9 @@ export default function MasterDataItemsPage() {
                   value={barcode}
                   onChange={(e) => setBarcode(e.target.value)}
                   placeholder="e.g. 9312345678901"
+                  inputMode="numeric"
+                  maxLength={14}
+                  error={itemErrors.barcode}
                   helperText="GS1 compliant 13-digit barcode"
                 />
               </div>
@@ -1128,12 +1222,16 @@ export default function MasterDataItemsPage() {
                     ...registeredVendors.map((v) => ({ value: v.id, label: v.companyName })),
                   ]}
                   required
+                  error={itemErrors.primaryVendorId}
                 />
                 <Input
                   label="Cost Price ($ AUD)"
                   type="number"
                   step="0.01"
+                  min="0"
+                  max="1000000"
                   required
+                  error={itemErrors.costPrice}
                   value={costPrice}
                   onChange={(e) => setCostPrice(e.target.value)}
                   placeholder="120.00"
@@ -1176,6 +1274,7 @@ export default function MasterDataItemsPage() {
                         step="0.01"
                         min="0"
                         placeholder="0.00"
+                        error={itemErrors[`addVendor${idx}`]}
                         value={row.costPrice}
                         onChange={(e) => {
                           const updated = [...additionalVendors];
@@ -1219,7 +1318,10 @@ export default function MasterDataItemsPage() {
                   <Input
                     type="number"
                     step="0.01"
+                    min="0"
+                    max="1000000"
                     required
+                    error={itemErrors.sellingPrice}
                     value={sellingPrice}
                     onChange={(e) => setSellingPrice(e.target.value)}
                     placeholder="249.99"
@@ -1233,6 +1335,7 @@ export default function MasterDataItemsPage() {
                       step="0.1"
                       min="0"
                       max="99.9"
+                      error={itemErrors.sellingPrice}
                       value={marginInput}
                       onChange={(e) => {
                         const m = parseFloat(e.target.value);
@@ -1255,6 +1358,7 @@ export default function MasterDataItemsPage() {
                       type="number"
                       step="0.1"
                       min="0"
+                      error={itemErrors.sellingPrice}
                       value={markupInput}
                       onChange={(e) => {
                         const mu = parseFloat(e.target.value);
@@ -1277,6 +1381,9 @@ export default function MasterDataItemsPage() {
                   label="Minimum Order Qty (MOQ)"
                   type="number"
                   min="1"
+                  max="1000000"
+                  step="1"
+                  error={itemErrors.moq}
                   value={moq}
                   onChange={(e) => setMoq(e.target.value)}
                   placeholder="1"
@@ -1332,6 +1439,7 @@ export default function MasterDataItemsPage() {
                   <input
                     type="text"
                     placeholder="Spec Name (e.g. IP Rating)"
+                    maxLength={60}
                     value={pair.key}
                     onChange={(e) => {
                       const updated = [...attrPairs];
@@ -1343,6 +1451,7 @@ export default function MasterDataItemsPage() {
                   <input
                     type="text"
                     placeholder="Spec Value (e.g. IP65)"
+                    maxLength={200}
                     value={pair.value}
                     onChange={(e) => {
                       const updated = [...attrPairs];
@@ -1362,6 +1471,7 @@ export default function MasterDataItemsPage() {
                   )}
                 </div>
               ))}
+              {itemErrors.attributes && <p className="text-[11px] text-rose-600 font-semibold">{itemErrors.attributes}</p>}
             </div>
 
             {/* SECTION 5: SUPPLY CHAIN & WARRANTY */}
@@ -1371,15 +1481,15 @@ export default function MasterDataItemsPage() {
                 <span>5. Supply Chain Codes & Warranty</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Input label="Manufacturer Item Code" value={manufacturerCode} onChange={(e) => setManufacturerCode(e.target.value)} placeholder="e.g. MFG-00123" />
-                <Input label="Supplier Item Code" value={supplierItemCode} onChange={(e) => setSupplierItemCode(e.target.value)} placeholder="e.g. SUP-ABC-7" />
-                <Input label="Supplier Email (PO delivery)" type="email" value={supplierEmail} onChange={(e) => setSupplierEmail(e.target.value)} placeholder="orders@supplier.com" helperText="Auto-filled from vendor record — editable if different" />
+                <Input label="Manufacturer Item Code" value={manufacturerCode} onChange={(e) => setManufacturerCode(e.target.value)} placeholder="e.g. MFG-00123" maxLength={64} error={itemErrors.manufacturerCode} />
+                <Input label="Supplier Item Code" value={supplierItemCode} onChange={(e) => setSupplierItemCode(e.target.value)} placeholder="e.g. SUP-ABC-7" maxLength={64} error={itemErrors.supplierItemCode} />
+                <Input label="Supplier Email (PO delivery)" type="email" value={supplierEmail} onChange={(e) => setSupplierEmail(e.target.value)} placeholder="orders@supplier.com" maxLength={254} error={itemErrors.supplierEmail} helperText="Auto-filled from vendor record — editable if different" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Input label="Tax %" type="number" min="0" max="100" step="0.01" value={taxPercent} onChange={(e) => setTaxPercent(e.target.value)} placeholder="10" helperText="e.g. 10 for 10% GST" />
+                <Input label="Tax %" type="number" min="0" max="100" step="0.01" value={taxPercent} onChange={(e) => setTaxPercent(e.target.value)} placeholder="10" error={itemErrors.taxPercent} helperText="e.g. 10 for 10% GST" />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <Input label="Warranty Period (months)" type="number" min="0" value={warrantyPeriodMonths} onChange={(e) => setWarrantyPeriodMonths(e.target.value)} placeholder="12" />
+                <Input label="Warranty Period (months)" type="number" min="0" max="120" step="1" error={itemErrors.warrantyPeriodMonths} value={warrantyPeriodMonths} onChange={(e) => setWarrantyPeriodMonths(e.target.value)} placeholder="12" />
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">Warranty Start Rule</label>
                   <select value={warrantyStartRule} onChange={(e) => setWarrantyStartRule(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-[#4C3AE3]">
@@ -1410,9 +1520,11 @@ export default function MasterDataItemsPage() {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="w-full p-3 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900"
+                maxLength={2000}
+                className={`w-full p-3 text-xs bg-white border rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900 ${itemErrors.description ? 'border-rose-400' : 'border-slate-200'}`}
                 placeholder="Enter technical details, dimensions, weight, operating conditions..."
               />
+              {itemErrors.description && <p className="text-[11px] text-rose-600 font-semibold">{itemErrors.description}</p>}
             </div>
 
             {/* SECTION 6: PUBLIC STOREFRONT LISTING */}
@@ -1447,9 +1559,11 @@ export default function MasterDataItemsPage() {
                       value={storeDescription}
                       onChange={(e) => setStoreDescription(e.target.value)}
                       rows={3}
-                      className="w-full p-3 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900"
+                      maxLength={5000}
+                      className={`w-full p-3 text-xs bg-white border rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900 ${itemErrors.storeDescription ? 'border-rose-400' : 'border-slate-200'}`}
                       placeholder="Customer-facing description shown on the storefront — features, use cases, what's in the box..."
                     />
+                    {itemErrors.storeDescription && <p className="text-[11px] text-rose-600 font-semibold">{itemErrors.storeDescription}</p>}
                   </div>
 
                   <div className="space-y-2">
@@ -1479,8 +1593,8 @@ export default function MasterDataItemsPage() {
                         helperText="PNG, JPG, or WEBP — used on the public storefront product grid"
                       />
                     )}
-                    {storeImageError && (
-                      <p className="text-[11px] text-rose-600 font-medium">{storeImageError}</p>
+                    {(storeImageError || itemErrors.storeImages) && (
+                      <p className="text-[11px] text-rose-600 font-medium">{storeImageError || itemErrors.storeImages}</p>
                     )}
                   </div>
                 </div>
@@ -1681,6 +1795,8 @@ export default function MasterDataItemsPage() {
             required
             value={catName}
             onChange={(e) => setCatName(e.target.value)}
+            maxLength={80}
+            error={mdmErrors.catName}
             placeholder="e.g. Wireless Scanners"
           />
           <Select
@@ -1709,6 +1825,8 @@ export default function MasterDataItemsPage() {
             required
             value={editCatName}
             onChange={(e) => setEditCatName(e.target.value)}
+            maxLength={80}
+            error={mdmErrors.editCatName}
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setIsEditCatModalOpen(false)}>
@@ -1726,7 +1844,9 @@ export default function MasterDataItemsPage() {
             label="UOM Code (e.g. PCS, BOX, PLT)"
             required
             value={uomCode}
-            onChange={(e) => setUomCode(e.target.value)}
+            onChange={(e) => setUomCode(e.target.value.toUpperCase())}
+            maxLength={10}
+            error={mdmErrors.uomCode}
             placeholder="e.g. BAG"
           />
           <Input
@@ -1734,12 +1854,16 @@ export default function MasterDataItemsPage() {
             required
             value={uomName}
             onChange={(e) => setUomName(e.target.value)}
+            maxLength={60}
+            error={mdmErrors.uomName}
             placeholder="e.g. Bag of 20"
           />
           <Input
             label="Description (Optional)"
             value={uomDesc}
             onChange={(e) => setUomDesc(e.target.value)}
+            maxLength={200}
+            error={mdmErrors.uomDesc}
             placeholder="e.g. Sealed poly bag"
           />
           <div className="flex justify-end gap-3 pt-2">
@@ -1759,11 +1883,15 @@ export default function MasterDataItemsPage() {
             required
             value={editUomName}
             onChange={(e) => setEditUomName(e.target.value)}
+            maxLength={60}
+            error={mdmErrors.editUomName}
           />
           <Input
             label="Description (Optional)"
             value={editUomDesc}
             onChange={(e) => setEditUomDesc(e.target.value)}
+            maxLength={200}
+            error={mdmErrors.editUomDesc}
           />
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setIsEditUomModalOpen(false)}>

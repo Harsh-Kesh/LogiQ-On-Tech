@@ -6,46 +6,51 @@ import { createSalesOrder } from '@/lib/sales-orders';
 import { sendOrderConfirmationEmail } from '@/lib/email';
 import { logAuditEvent } from '@/lib/audit';
 import { loadCustomerMasterData, createCustomerMasterRecord } from '@/lib/customer-master';
+import { auPhoneError, cleanText, emailError, intError, textError } from '@/lib/validation';
 
 const PAYMENT_TERMS = ['Net 7', 'Net 14', 'Net 30', 'Net 45', 'Net 60', 'Prepaid', 'CIA (Cash in Advance)', 'COD'];
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_LINES = 100;
+const MAX_QTY = 9999; // matches the cart page
 
 // Public, unauthenticated storefront checkout (FR-STORE). A guest visitor places an
 // order directly — no account, no login. Prices are always re-resolved server-side
 // from the published catalogue; a client-submitted price is never trusted.
 export async function POST(req: Request) {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') {
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const customerName = String(body.customerName || '').trim();
-  const customerEmail = String(body.customerEmail || '').trim();
-  const customerPhone = body.customerPhone ? String(body.customerPhone).trim() : undefined;
-  const deliveryLocation = String(body.deliveryLocation || '').trim();
-  const paymentTerms = String(body.paymentTerms || '').trim();
+  const customerName = cleanText(body.customerName);
+  const customerEmail = cleanText(body.customerEmail);
+  const customerPhone = cleanText(body.customerPhone) || undefined;
+  const deliveryLocation = cleanText(body.deliveryLocation);
+  const paymentTerms = cleanText(body.paymentTerms);
 
   if (!customerName) return NextResponse.json({ error: 'Your name is required.' }, { status: 400 });
-  if (!customerEmail || !EMAIL_RE.test(customerEmail)) {
-    return NextResponse.json({ error: 'A valid email address is required.' }, { status: 400 });
-  }
-  if (!deliveryLocation) return NextResponse.json({ error: 'A delivery address is required.' }, { status: 400 });
+  const fieldError =
+    textError(customerName, 'Name', { min: 2, max: 100 }) ||
+    emailError(customerEmail) ||
+    auPhoneError(customerPhone || '') ||
+    (deliveryLocation ? textError(deliveryLocation, 'Delivery address', { min: 5, max: 300 }) : 'A delivery address is required.');
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
   if (!PAYMENT_TERMS.includes(paymentTerms)) {
     return NextResponse.json({ error: 'Please select a valid payment terms option.' }, { status: 400 });
   }
   if (!Array.isArray(body.lines) || body.lines.length === 0) {
     return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 });
   }
+  if (body.lines.length > MAX_LINES) {
+    return NextResponse.json({ error: `An order can have at most ${MAX_LINES} lines.` }, { status: 400 });
+  }
 
   const lines = [];
   for (let i = 0; i < body.lines.length; i++) {
     const raw = body.lines[i];
-    const sku = String(raw?.sku || '').trim();
+    const sku = cleanText(raw?.sku);
     const quantity = Number(raw?.quantity);
-    if (!sku || !Number.isFinite(quantity) || quantity < 1 || !Number.isInteger(quantity)) {
-      return NextResponse.json({ error: 'Each cart line needs a valid item and a quantity of at least 1.' }, { status: 400 });
+    if (!sku || sku.length > 100 || intError(raw?.quantity, 'Quantity', 1, MAX_QTY)) {
+      return NextResponse.json({ error: `Each cart line needs a valid item and a quantity between 1 and ${MAX_QTY}.` }, { status: 400 });
     }
     // Always re-resolve from the live published catalogue — this is the only place
     // price, name, and availability are trusted from.

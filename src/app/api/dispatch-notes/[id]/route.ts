@@ -9,8 +9,35 @@ import { loadPersistentProducts } from '@/lib/products';
 import { logAuditEvent } from '@/lib/audit';
 import { guardPermission, isVendorApproved } from '@/lib/api-auth';
 import { canTransition, getAllowedTransitions, findTransitionPath } from '@/lib/lifecycle';
+import { cleanText, textError, personNameError, intError } from '@/lib/validation';
 
 const DELIVERED_STATUSES = ['DELIVERED', 'PARTIALLY_DELIVERED'];
+const DISPATCH_STATUSES = [
+  'PENDING', 'ALLOCATED', 'PICKING', 'PICKED', 'PACKING', 'PACKED', 'READY_FOR_DISPATCH', 'DISPATCHED',
+  'IN_TRANSIT', 'PARTIALLY_DELIVERED', 'DELIVERED', 'DELIVERY_EXCEPTION', 'ON_HOLD', 'RETURNED', 'CANCELLED',
+];
+const DAY = 86_400_000;
+
+/** Real calendar date (YYYY-MM-DD or ISO) within [now - pastDays, now + futureDays]. */
+function dateError(v: unknown, label: string, pastDays: number, futureDays: number): string | null {
+  const s = String(v ?? '').trim();
+  const ymd = s.slice(0, 10);
+  const day = new Date(`${ymd}T00:00:00Z`);
+  const t = new Date(s).getTime();
+  if (!/^\d{4}-\d{2}-\d{2}(T[\d:.]+(Z|[+-]\d{2}:?\d{2})?)?$/.test(s) || isNaN(t) || isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== ymd) return `${label} must be a valid date.`;
+  if (t < Date.now() - pastDays * DAY) return pastDays <= 1 ? `${label} cannot be in the past.` : `${label} cannot be more than ${pastDays} days ago.`;
+  if (t > Date.now() + futureDays * DAY) return futureDays <= 1 ? `${label} cannot be in the future.` : `${label} cannot be more than ${futureDays} days ahead.`;
+  return null;
+}
+
+/** POD file object ({ fileName, fileData (base64 data URL), fileType }) of a ≤5MB file; null clears it. */
+function attachmentError(a: any): string | null {
+  if (a === undefined || a === null) return null;
+  if (typeof a !== 'object') return 'Attachment is invalid.';
+  return textError(cleanText(a.fileName), 'Attachment file name', { max: 255 }) ||
+    (a.fileData !== undefined && a.fileData !== null && (typeof a.fileData !== 'string' || a.fileData.length > 7_000_000) ? 'Attachment must be 5MB or smaller.' : null) ||
+    (a.fileType !== undefined && a.fileType !== null && (typeof a.fileType !== 'string' || a.fileType.length > 100) ? 'Attachment file type is invalid.' : null);
+}
 const DISPATCHED_STATUSES = ['DISPATCHED', 'IN_TRANSIT', ...DELIVERED_STATUSES];
 
 // Picking, packing, and the physical dispatch handover are warehouse-floor actions the
@@ -80,13 +107,71 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     return NextResponse.json({ error: 'Your vendor registration must be approved by the Platform Owner before you can act on dispatches.' }, { status: 403 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object') return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   const patch: any = {};
   let currentDn: any = null;
 
-  if (body.status) {
+  // ---- Field validation (everything is checked before any status hop is written) ----
+  if (body.status !== undefined && body.status !== '' && !DISPATCH_STATUSES.includes(body.status)) {
+    return NextResponse.json({ error: 'Invalid dispatch status.' }, { status: 400 });
+  }
+  for (const k of ['carrier', 'podReference', 'receiverName']) {
+    if (body[k] !== undefined && body[k] !== null) body[k] = cleanText(body[k]);
+  }
+  for (const k of ['comments', 'rejectionReason']) {
+    if (body[k] !== undefined && body[k] !== null) body[k] = String(body[k]).trim();
+  }
+  const isDelivery = body.status === 'DELIVERED' || body.status === 'PARTIALLY_DELIVERED';
+  const fieldError =
+    (body.carrier !== undefined ? textError(body.carrier || '', 'Carrier', { required: body.status === 'DISPATCHED', max: 60 }) : body.status === 'DISPATCHED' && !(await loadDispatchNotes()).find((r) => r.id === params.id)?.carrier ? 'Carrier is required.' : null) ||
+    (body.dispatchDate ? dateError(body.dispatchDate, 'Dispatch date', 365, 1) : null) ||
+    (body.expectedDeliveryDate ? dateError(body.expectedDeliveryDate, 'Expected delivery date', 1, 365) : null) ||
+    (body.actualDeliveryDate ? dateError(body.actualDeliveryDate, 'Delivery date', 365, 1) : null) ||
+    (isDelivery || body.receiverName ? personNameError(body.receiverName || '', 'Receiver name') : null) ||
+    textError(body.podReference || '', 'POD reference', { required: false, max: 100 }) ||
+    textError(body.comments || '', 'Comments', { required: false, max: 1000 }) ||
+    (body.status === 'DELIVERY_EXCEPTION' && !body.rejectionReason ? 'A reason is required to reject/report an exception on a dispatched order.' : null) ||
+    (body.rejectionReason ? textError(body.rejectionReason, 'Reason', { min: 5, max: 500 }) : null) ||
+    attachmentError(body.attachment) ||
+    (body.dispatchQty !== undefined && body.dispatchQty !== null && body.dispatchQty !== '' ? intError(body.dispatchQty, 'Dispatch qty', 0, 100_000) : null) ||
+    (body.lines !== undefined && (!Array.isArray(body.lines) || body.lines.length > 200) ? 'Invalid lines.' : null);
+  if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+
+  if (body.status || body.lines !== undefined) {
     currentDn = (await loadDispatchNotes()).find((r) => r.id === params.id);
     if (!currentDn) return NextResponse.json({ error: 'Dispatch note not found.' }, { status: 404 });
+  }
+  if (Array.isArray(body.lines)) {
+    // Line rows are updated by id, so every id must belong to THIS note, and the
+    // quantities must stay within what was ordered.
+    const ownLines = new Map<string, any>((currentDn.lines || []).map((l: any) => [l.id, l]));
+    const qty = (v: unknown, label: string, max: number) =>
+      v === undefined || v === null || v === '' ? null : intError(v, label, 0, max);
+    const lineError = body.lines.map((l: any, i: number) => {
+      const own = l && typeof l === 'object' ? ownLines.get(l.id) : undefined;
+      if (!own) return `Line ${i + 1} does not belong to this dispatch note.`;
+      const n = own.itemCode || `Line ${i + 1}`;
+      const ordered = Number(own.orderedQty) || 0;
+      return qty(l.pickedQty, `${n} picked qty`, ordered) ||
+        qty(l.dispatchQty, `${n} dispatch qty`, ordered) ||
+        qty(l.deliveredQty, `${n} delivered qty`, ordered) ||
+        qty(l.damagedQty, `${n} damaged qty`, ordered) ||
+        (Number(l.damagedQty) > Number(l.deliveredQty ?? own.deliveredQty) ? `${n} damaged qty cannot exceed the delivered qty.` : null);
+    }).find(Boolean);
+    if (lineError) return NextResponse.json({ error: lineError }, { status: 400 });
+    // Pass on only the quantity fields the store writes.
+    const toQty = (v: unknown) => (v === undefined || v === null || v === '' ? undefined : Number(v));
+    body.lines = body.lines.map((l: any) => ({
+      id: l.id,
+      pickedQty: toQty(l.pickedQty),
+      dispatchQty: toQty(l.dispatchQty),
+      deliveredQty: toQty(l.deliveredQty),
+      damagedQty: toQty(l.damagedQty),
+    }));
+  }
+
+  if (body.status) {
     // "Confirm Picking" and "Dispatch" are each a single user action, but the state
     // machine still has PICKING/PACKING/PACKED/READY_FOR_DISPATCH as real intermediate
     // hops — walk them rather than skipping the state machine.

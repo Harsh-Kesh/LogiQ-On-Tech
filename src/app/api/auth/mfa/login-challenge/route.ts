@@ -12,10 +12,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { token } = await req.json();
+    const body = await req.json().catch(() => null);
+    const token = typeof body?.token === 'string' ? body.token.trim() : '';
 
     if (!token) {
       return NextResponse.json({ error: 'Token is required' }, { status: 400 });
+    }
+    if (!/^\d{6}$/.test(token)) {
+      return NextResponse.json({ error: 'Enter the 6-digit code from your authenticator app.' }, { status: 400 });
     }
 
     const emailClean = session.user.email?.toLowerCase().trim() || '';

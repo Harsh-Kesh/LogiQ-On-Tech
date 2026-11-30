@@ -3,6 +3,15 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { loadCategories, createCategory, updateCategory, deleteCategory, hasChildCategories } from '@/lib/categories';
 import { logAuditEvent } from '@/lib/audit';
+import { cleanText, textError } from '@/lib/validation';
+
+function categoryFieldError(name: unknown, description: unknown): string | null {
+  return (
+    textError(cleanText(name), 'Category Name', { min: 2, max: 80 }) ||
+    (description !== undefined && description !== null && typeof description !== 'string' ? 'Description must be text.' : null) ||
+    textError(cleanText(description), 'Description', { required: false, max: 500 })
+  );
+}
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -22,13 +31,18 @@ export async function POST(req: Request) {
   }
 
   try {
-    const { name, parentId, description } = await req.json();
+    const body = await req.json().catch(() => null);
+    const { name, parentId, description } = body || {};
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: 'Category Name is required.' }, { status: 400 });
+    const fieldError = categoryFieldError(name, description);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
+    if (parentId !== undefined && parentId !== null && parentId !== '') {
+      if (typeof parentId !== 'string' || !(await loadCategories()).some((c) => c.id === parentId)) {
+        return NextResponse.json({ error: 'Parent category not found.' }, { status: 400 });
+      }
     }
 
-    const newCategory = await createCategory({ name, parentId, description });
+    const newCategory = await createCategory({ name: cleanText(name), parentId: parentId || null, description: cleanText(description) });
 
     await logAuditEvent({
       userId: user.id,
@@ -54,15 +68,15 @@ export async function PUT(req: Request) {
   }
 
   try {
-    const { id, name, description } = await req.json();
+    const body = await req.json().catch(() => null);
+    const { id, name, description } = body || {};
 
-    if (!id) {
+    if (!id || typeof id !== 'string') {
       return NextResponse.json({ error: 'Category ID is required.' }, { status: 400 });
     }
 
-    if (!name || !name.trim()) {
-      return NextResponse.json({ error: 'Category Name is required.' }, { status: 400 });
-    }
+    const fieldError = categoryFieldError(name, description);
+    if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
     const categories = await loadCategories();
     const existing = categories.find((c) => c.id === id);
@@ -70,7 +84,7 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Category not found.' }, { status: 404 });
     }
 
-    const updated = await updateCategory(id, { name, description });
+    const updated = await updateCategory(id, { name: cleanText(name), description: description === undefined ? undefined : cleanText(description) });
 
     await logAuditEvent({
       userId: user.id,

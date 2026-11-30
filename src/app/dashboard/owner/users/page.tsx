@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Badge } from '@/components/ui/Badge';
 import { Users, UserPlus, UserX, UserCheck, RefreshCw, Upload } from 'lucide-react';
+import { cleanText, personNameError, emailError, validatePasswordPolicy } from '@/lib/validation';
 
 interface ManagedUser {
   id: string;
@@ -43,6 +44,7 @@ export default function UserManagementPage() {
   const [newRole, setNewRole] = useState<UserRole>('VENDOR');
   const [newPassword, setNewPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [createErrors, setCreateErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
     fetchUsers();
@@ -70,17 +72,26 @@ export default function UserManagementPage() {
 
   async function handleCreateUser(e: React.FormEvent) {
     e.preventDefault();
-    if (!newEmail.includes('@') || !newFullName.trim()) {
-      setToast({ message: 'Please enter a valid full name and email address.', type: 'error' });
-      return;
+    // Same rules as POST /api/admin/users — the server re-checks everything.
+    const errs: Record<string, string> = {};
+    const nameErr = personNameError(cleanText(newFullName), 'Full name');
+    if (nameErr) errs.fullName = nameErr;
+    const emailErr = emailError(newEmail.trim());
+    if (emailErr) errs.email = emailErr;
+    if (newPassword.length > 128) errs.password = 'Password must be 128 characters or fewer.';
+    else {
+      const pw = validatePasswordPolicy(newPassword);
+      if (!pw.valid) errs.password = pw.errors[0];
     }
+    setCreateErrors(errs);
+    if (Object.keys(errs).length > 0) return;
 
     setSubmitting(true);
     try {
       const res = await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: newEmail, fullName: newFullName, role: newRole, password: newPassword }),
+        body: JSON.stringify({ email: newEmail.trim(), fullName: cleanText(newFullName), role: newRole, password: newPassword }),
       });
 
       if (res.ok) {
@@ -116,7 +127,8 @@ export default function UserManagementPage() {
         setIsRoleModalOpen(false);
         fetchUsers();
       } else {
-        setToast({ message: 'Failed to update user role.', type: 'error' });
+        const err = await res.json().catch(() => ({}));
+        setToast({ message: err.error || 'Failed to update user role.', type: 'error' });
       }
     } catch {
       setToast({ message: 'Network error updating role.', type: 'error' });
@@ -248,7 +260,7 @@ export default function UserManagementPage() {
 
         <div className="flex items-center gap-3 shrink-0">
           <button
-            onClick={() => setIsCreateOpen(true)}
+            onClick={() => { setCreateErrors({}); setIsCreateOpen(true); }}
             className="px-5 py-2.5 font-bold text-xs rounded-xl shadow-sm transition-all hover:opacity-90 flex items-center gap-2 cursor-pointer"
             style={{ background: '#4C3AE3', color: '#fff' }}
           >
@@ -262,6 +274,7 @@ export default function UserManagementPage() {
         <div className="w-full sm:w-80">
           <Input
             placeholder="Search by name or email..."
+            maxLength={100}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -317,8 +330,8 @@ export default function UserManagementPage() {
       {/* Create User Modal */}
       <Modal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} title="Provision New Account">
         <form onSubmit={handleCreateUser} className="space-y-4">
-          <Input label="Full Name" required value={newFullName} onChange={(e) => setNewFullName(e.target.value)} placeholder="e.g. Sarah Connor" />
-          <Input label="Email Address" type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="e.g. sarah@logiqon.com" />
+          <Input label="Full Name" required maxLength={100} autoComplete="off" error={createErrors.fullName} value={newFullName} onChange={(e) => setNewFullName(e.target.value)} placeholder="e.g. Sarah Connor" />
+          <Input label="Email Address" type="email" required maxLength={254} autoComplete="off" error={createErrors.email} value={newEmail} onChange={(e) => setNewEmail(e.target.value)} placeholder="e.g. sarah@logiqon.com" />
           <Select
             label="Initial Role"
             value={newRole}
@@ -328,7 +341,7 @@ export default function UserManagementPage() {
               { value: 'VENDOR', label: 'Vendor' },
             ]}
           />
-          <Input label="Initial Password" type="password" required value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
+          <Input label="Initial Password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" error={createErrors.password} helperText="8+ characters with upper and lower case, a number and a symbol" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder="••••••••" />
           <div className="flex justify-end gap-3 pt-2">
             <Button type="button" variant="secondary" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
             <Button type="submit" isLoading={submitting}>Create User Account</Button>
