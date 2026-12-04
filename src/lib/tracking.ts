@@ -6,11 +6,12 @@
 import { prisma } from './prisma';
 import { applyTrackingUpdate, type TrackingUpdate } from './dispatch';
 import { tntStatus } from './couriers/tnt';
+import { carrierFromTrackingNumber } from './carriers';
 
 // One entry per courier, keyed like src/lib/carriers.ts. Each takes a tracking number and
 // returns its current status (+ delivered time / estimated delivery when known).
-// ponytail: StarTrack not automated yet — needs a live consignment (they expire after ~21 days)
-// to read its result page; until then those orders use the "Mark Delivered" button.
+// ponytail: StarTrack status not automated — Australia Post has no free public tracking API;
+// needs Sektor's status webhook or a paid tracking service. Until then: "Mark Delivered".
 export const CARRIER_TRACKERS: Record<string, (trackingNumber: string) => Promise<TrackingUpdate>> = {
   tnt: tntStatus,
 };
@@ -21,7 +22,9 @@ export type OrderCheck =
 
 /** Ask the courier about one DISPATCHED order and apply the answer. */
 export async function checkOrderTracking(o: { id: string; trackingCarrier: string | null; sektorTrackingNumber: string | null }): Promise<OrderCheck> {
-  const tracker = o.trackingCarrier ? CARRIER_TRACKERS[o.trackingCarrier] : undefined;
+  // Older orders may have no courier saved: fall back to the tracking number's prefix.
+  const carrier = o.trackingCarrier || carrierFromTrackingNumber(o.sektorTrackingNumber);
+  const tracker = carrier ? CARRIER_TRACKERS[carrier] : undefined;
   if (!tracker || !o.sektorTrackingNumber) return { outcome: 'no_tracker' };
   const update = await tracker(o.sektorTrackingNumber);
   const applied = await applyTrackingUpdate(o.id, update);

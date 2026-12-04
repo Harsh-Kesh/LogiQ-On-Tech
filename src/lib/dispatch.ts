@@ -60,7 +60,7 @@ function trackingHtml(carrier: string | null, trackingNumber: string, storedUrl?
 export async function dispatchOrder(storefrontOrderId: string, input: DispatchInput) {
   const trackingNumber = input.trackingNumber.trim();
   if (!trackingNumber) throw new Error('Tracking number is required');
-  const carrier = normalizeCarrier(input.carrier);
+  const carrier = normalizeCarrier(input.carrier, trackingNumber);
   const now = new Date();
   const dispatchDate = input.dispatchDate ?? now;
   const url = await resolveTrackingUrl(carrier, trackingNumber);

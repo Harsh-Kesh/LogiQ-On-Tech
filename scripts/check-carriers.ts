@@ -15,7 +15,12 @@ assert.equal(normalizeCarrier(null), null);
 
 assert.equal(trackingUrl('auspost', ' 33ABC123 '), 'https://auspost.com.au/mypost/track/details/33ABC123');
 assert.equal(trackingUrl('tnt', 'X 1'), 'https://www.tntexpress.com.au/interaction/trackntrace.aspx', 'TNT fallback = search page');
-assert.equal(trackingUrl('startrack', 'MFFZ50043395'), 'https://my.startrackcourier.com.au/?Type.TypeName=Connote&Type.JobTypeNumber=MFFZ50043395&Type.State=NSW');
+assert.equal(trackingUrl('startrack', 'MFFZ50043395'), 'https://auspost.com.au/mypost/track/details/MFFZ50043395');
+assert.equal(normalizeCarrier(null, 'SKP000301899'), 'tnt', 'SKP prefix = FedEx/TNT');
+assert.equal(normalizeCarrier('', 'mffz50043395'), 'startrack', 'MFFZ prefix = StarTrack');
+assert.equal(normalizeCarrier('Capital Transport', 'C123'), 'Capital Transport', 'unknown name, no prefix: keep text');
+assert.equal(normalizeCarrier('TNT', 'MFFZ1'), 'tnt', 'a named courier wins over the prefix');
+assert.equal(normalizeCarrier(null, 'ABC'), null);
 assert.equal(trackingUrl('Hunter Express', '123'), null, 'no link for unknown carrier');
 assert.equal(trackingUrl(null, '123'), null);
 assert.equal(carrierLabel('startrack'), 'StarTrack');

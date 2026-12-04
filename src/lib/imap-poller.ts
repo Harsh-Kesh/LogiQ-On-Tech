@@ -209,7 +209,7 @@ async function processInvoiceMail(mail: InboundMail, result: PollResult): Promis
         data: {
           status: 'INVOICE_RECEIVED',
           supplierInvoiceReceivedAt: new Date(),
-          ...(parsed.trackingNumber ? { sektorTrackingNumber: parsed.trackingNumber, trackingCarrier: normalizeCarrier(parsed.carrier) } : {}),
+          ...(parsed.trackingNumber ? { sektorTrackingNumber: parsed.trackingNumber, trackingCarrier: normalizeCarrier(parsed.carrier, parsed.trackingNumber) } : {}),
           ...(isoDate(parsed.estimatedDeliveryDate) ? { estimatedDeliveryAt: isoDate(parsed.estimatedDeliveryDate) } : {}),
         },
       });
