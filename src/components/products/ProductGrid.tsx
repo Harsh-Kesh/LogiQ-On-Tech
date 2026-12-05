@@ -157,8 +157,8 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
                   </Link>
                 </h3>
                 <p className="mb-5 mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-slate-600">{product.storeDescription}</p>
-                <div className="mt-auto flex items-end justify-between gap-3">
-                  <div className="min-w-0">
+                <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-4">
+                  <div className="shrink-0">
                     <p className="font-heading text-xl font-extrabold tabular-nums text-ink">
                       <span className="mr-1 text-sm font-semibold text-slate-500">{product.currency}</span>
                       {product.sellingPrice.toFixed(2)}
@@ -170,7 +170,7 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
                   <button
                     type="button"
                     onClick={() => handleAdd(product)}
-                    className={`lq-btn shrink-0 !px-5 ${added ? 'bg-emerald-600 text-white' : 'lq-btn-dark'}`}
+                    className={`lq-btn shrink-0 grow !px-5 ${added ? 'bg-emerald-600 text-white' : 'lq-btn-dark'}`}
                   >
                     {added ? <Check aria-hidden="true" /> : <ShoppingCart aria-hidden="true" />}
                     {added ? 'Added' : product.quantityAvailable <= 0 ? 'Add anyway' : 'Add to cart'}
