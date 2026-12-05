@@ -44,7 +44,10 @@ export default function CategoryScroller({ categories }: { categories: ProductCa
     return () => mm.revert();
   }, []);
 
+  // The wrapper div matters: GSAP's pin moves <section> into a pin-spacer div. React must only ever
+  // remove the wrapper, or leaving the page throws "removeChild ... not a child of this node".
   return (
+    <div>
     <section ref={sectionRef} className="relative overflow-hidden bg-slate-50 lg:flex lg:h-screen lg:flex-col lg:justify-center">
       <div className="lq-container pt-16 lg:pt-[calc(var(--lq-header-h)+8px)]">
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
@@ -108,5 +111,6 @@ export default function CategoryScroller({ categories }: { categories: ProductCa
         ))}
       </div>
     </section>
+    </div>
   );
 }
