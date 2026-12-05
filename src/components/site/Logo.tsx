@@ -22,9 +22,9 @@ export function LogoMark({ size = 36, className = "" }: { size?: number; classNa
     <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true" focusable="false" className={className}>
       <defs>
         <linearGradient id={`${id}bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#6366F1" />
-          <stop offset="0.55" stopColor="#3B82F6" />
-          <stop offset="1" stopColor="#22D3EE" />
+          <stop offset="0" stopColor="#8110FF" />
+          <stop offset="0.55" stopColor="#5770FF" />
+          <stop offset="1" stopColor="#33E7F5" />
         </linearGradient>
         <linearGradient id={`${id}sh`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#fff" stopOpacity="0.35" />
@@ -61,7 +61,7 @@ export default function Logo({ tone = "dark", className = "" }: { tone?: "dark" 
         className={`font-heading text-[23px] font-extrabold leading-none tracking-[-0.04em] ${tone === "light" ? "text-white" : "text-ink"}`}
       >
         logiq
-        <span style={{ background: "linear-gradient(100deg,#6366f1,#3b82f6 48%,#22d3ee)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>on</span>
+        <span style={{ background: "linear-gradient(100deg,#8110FF,#5770FF 48%,#33E7F5)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>on</span>
       </span>
       <span className="sr-only">{BRAND_NAME}</span>
     </span>

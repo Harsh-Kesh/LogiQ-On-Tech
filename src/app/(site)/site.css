@@ -4,13 +4,13 @@
    ========================================================================== */
 
 .lq {
-  --lq-ink: #0a0f1f;
+  --lq-ink: #0b0a12;
   --lq-text: #334155;      /* slate-700, body copy on light */
   --lq-muted: #64748b;     /* slate-500, meta text (4.7:1 on white) */
   --lq-line: #e2e8f0;      /* slate-200 */
-  --lq-brand: #4f46e5;     /* indigo-600 */
-  --lq-signal: #22d3ee;    /* cyan-400, accents on dark */
-  --lq-grad: linear-gradient(100deg, #6366f1 0%, #3b82f6 48%, #22d3ee 100%);
+  --lq-brand: #8110ff;     /* LogiQ electric violet */
+  --lq-signal: #8bd3ff;    /* LogiQ sky, labels on dark */
+  --lq-grad: linear-gradient(100deg, #8110ff 0%, #5770ff 55%, #0bb5cc 100%); /* darker cyan end for contrast on white */
   --lq-header-h: 72px;
 
   font-family: var(--ff-body), system-ui, sans-serif;
@@ -29,8 +29,8 @@
   font-weight: 700;
 }
 
-.lq ::selection { background: #c7d2fe; color: #0a0f1f; }
-.lq :focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: 6px; }
+.lq ::selection { background: #dcc2fc; color: #0b0a12; }
+.lq :focus-visible { outline: 2px solid #8110ff; outline-offset: 3px; border-radius: 6px; }
 
 /* ---------- Layout ---------- */
 .lq-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
@@ -65,7 +65,7 @@
 }
 
 /* ---------- Surfaces ---------- */
-.lq-dark { background: var(--lq-ink); color: #fff; }
+.lq-dark { background: var(--lq-ink); color: #fff; --lq-grad: linear-gradient(100deg, #a964f5 0%, #5770ff 45%, #33e7f5 100%); }
 
 /* Faint blueprint grid for dark sections */
 .lq-grid-bg {
@@ -81,8 +81,8 @@
   transform: perspective(700px) rotateX(62deg);
   transform-origin: 50% 100%;
   background-image:
-    linear-gradient(rgb(99 102 241 / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(99 102 241 / 0.35) 1px, transparent 1px);
+    linear-gradient(rgb(148 60 237 / 0.38) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 60 237 / 0.38) 1px, transparent 1px);
   background-size: 64px 64px;
   mask-image: linear-gradient(to top, black 10%, transparent 85%);
   -webkit-mask-image: linear-gradient(to top, black 10%, transparent 85%);
@@ -117,10 +117,10 @@
 .lq-btn:hover svg.lq-arrow { transform: translateX(3px); }
 
 .lq-btn-primary {
-  color: #fff; background: linear-gradient(100deg, #4f46e5, #2563eb 60%, #0891b2);
-  box-shadow: 0 10px 30px -10px rgb(79 70 229 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  color: #fff; background: linear-gradient(100deg, #943ced, #8110ff 50%, #5770ff);
+  box-shadow: 0 10px 30px -10px rgb(129 16 255 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
-.lq-btn-primary:hover { box-shadow: 0 16px 40px -12px rgb(79 70 229 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.25); transform: translateY(-1px); }
+.lq-btn-primary:hover { box-shadow: 0 16px 40px -12px rgb(129 16 255 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.25); transform: translateY(-1px); }
 
 .lq-btn-ghost { color: #fff; border: 1px solid rgb(255 255 255 / 0.28); background: rgb(255 255 255 / 0.06); backdrop-filter: blur(8px); }
 .lq-btn-ghost:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.5); }
@@ -129,7 +129,7 @@
 .lq-btn-outline:hover { border-color: var(--lq-ink); }
 
 .lq-btn-dark { color: #fff; background: var(--lq-ink); }
-.lq-btn-dark:hover { background: #1b2547; transform: translateY(-1px); }
+.lq-btn-dark:hover { background: #211d30; transform: translateY(-1px); }
 
 .lq-btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
 

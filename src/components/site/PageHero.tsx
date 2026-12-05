@@ -79,7 +79,7 @@ export default function PageHero({ eyebrow, title, highlight, lede, image, image
         {image && (
           <Reveal immediate delay={0.25} y={40}>
             <TiltCard className="rounded-[28px]" max={8}>
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_80px_-30px_rgba(79,70,229,0.55)]">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_80px_-30px_rgba(129,16,255,0.55)]">
                 <Image
                   src={getAssetPath(image)}
                   alt={imageAlt}

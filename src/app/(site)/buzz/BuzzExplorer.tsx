@@ -54,7 +54,7 @@ export default function BuzzExplorer({ posts }: { posts: BuzzPost[] }) {
                 href={BUZZ_ARTICLE_URL(p.id)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(79,70,229,0.45)]"
+                className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(129,16,255,0.45)]"
               >
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
                   <Image

@@ -66,7 +66,7 @@ export default function ContactPage() {
                     href={l.mapHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group flex items-start gap-5 rounded-[28px] border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(79,70,229,0.45)]"
+                    className="group flex items-start gap-5 rounded-[28px] border border-slate-200 bg-white p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-30px_rgba(129,16,255,0.45)]"
                   >
                     <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-slate-100 text-ink transition-colors group-hover:bg-ink group-hover:text-white">
                       <MapPin className="h-5 w-5" aria-hidden="true" />

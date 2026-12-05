@@ -76,7 +76,7 @@ export default function HomePage() {
       <section className="lq-dark relative flex min-h-[100svh] items-end overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_15%,rgba(79,70,229,0.4),transparent_60%),radial-gradient(ellipse_at_90%_80%,rgba(34,211,238,0.18),transparent_55%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_70%_15%,rgba(129,16,255,0.4),transparent_60%),radial-gradient(ellipse_at_90%_80%,rgba(51,231,245,0.18),transparent_55%)]"
         />
         <HeroScene className="absolute inset-0" />
         <div
@@ -117,7 +117,7 @@ export default function HomePage() {
             <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/10 pt-6 text-[15px] text-slate-300">
               {["Since 2020", "Melbourne & Adelaide", `${PARTNER_LOGOS.length} technology partners`, "Australia & New Zealand"].map((t) => (
                 <li key={t} className="flex items-center gap-2.5">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_12px_2px_rgba(34,211,238,0.6)]" />
+                  <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal-400 shadow-[0_0_12px_2px_rgba(51,231,245,0.6)]" />
                   {t}
                 </li>
               ))}
@@ -210,7 +210,7 @@ export default function HomePage() {
                 <div className="relative overflow-hidden rounded-[28px] border border-slate-200 bg-white p-7 shadow-[0_30px_60px_-40px_rgba(15,23,42,0.45)] md:p-9">
                   <div aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gradient-to-br from-brand-100 to-signal-100 opacity-70 blur-2xl" />
                   <div className="relative flex items-start gap-5">
-                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-signal-500 text-white shadow-[0_12px_30px_-10px_rgba(79,70,229,0.7)]">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-600 to-signal-500 text-white shadow-[0_12px_30px_-10px_rgba(129,16,255,0.7)]">
                       <s.icon className="h-6 w-6" aria-hidden="true" />
                     </span>
                     <div>

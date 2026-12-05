@@ -100,7 +100,7 @@ export default function AboutPage() {
                 <TiltCard max={6} className="h-full rounded-[28px]">
                   <article className="lq-glass flex h-full flex-col rounded-[28px] p-7 md:p-8">
                     <div className="flex items-center justify-between">
-                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-signal-500 text-white shadow-[0_12px_30px_-10px_rgba(34,211,238,0.6)]">
+                      <span className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-signal-500 text-white shadow-[0_12px_30px_-10px_rgba(51,231,245,0.6)]">
                         <p.icon className="h-6 w-6" aria-hidden="true" />
                       </span>
                       <span aria-hidden="true" className="font-heading text-5xl font-extrabold text-white/10">

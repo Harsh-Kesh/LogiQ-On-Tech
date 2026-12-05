@@ -25,11 +25,15 @@ their own closing CTA band** (avoid redundancy).
 
 ## Colour (Tailwind)
 
+LogiQ brand palette, taken from logiqon.com.au: electric violet `#8110FF`, purple `#943CED`,
+blue `#5770FF`, cyan `#33E7F5`, sky `#8BD3FF`, on near-black. Do not use Tailwind's indigo/blue/cyan
+directly; use the tokens below.
+
 | Token | Use |
 |---|---|
-| `ink` (`#0A0F1F`), `ink-800/700` | dark sections, headings on light |
-| `brand-*` (= indigo) | primary accents, links, focus |
-| `signal-*` (= cyan) | highlights on dark, scan/data accents |
+| `ink` (`#0B0A12`), `ink-800/700` | near-black dark sections, headings on light |
+| `brand-*` (LogiQ violet, 600 = `#8110FF`, 500 = `#943CED`) | primary accents, links, focus |
+| `signal-*` (LogiQ cyan, 400 = `#33E7F5`) and `sky` (`#8BD3FF`) | highlights on dark, scan/data accents |
 | `ember-*` (= orange) | gStore / GreyOrange sections only |
 | `slate-*` | neutrals: body `slate-600/700`, meta `slate-500`, borders `slate-200` |
 

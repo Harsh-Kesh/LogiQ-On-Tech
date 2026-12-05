@@ -330,7 +330,7 @@ export function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       className="fixed inset-x-0 top-0 z-[70] h-[3px] origin-left"
-      style={{ scaleX, background: "linear-gradient(90deg,#6366f1,#3b82f6,#22d3ee)" }}
+      style={{ scaleX, background: "linear-gradient(90deg,#8110FF,#5770FF,#33E7F5)" }}
     />
   );
 }

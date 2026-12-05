@@ -97,7 +97,7 @@ export default function PartnerCarousel({ partners, interval = 3200 }: { partner
             <article
               className={`lq-coverflow h-full rounded-[28px] bg-white p-6 text-ink ${
                 i === index
-                  ? "shadow-[0_30px_70px_-20px_rgba(99,102,241,0.7)] ring-2 ring-brand-400"
+                  ? "shadow-[0_30px_70px_-20px_rgba(148,60,237,0.7)] ring-2 ring-brand-400"
                   : "shadow-[0_20px_50px_-30px_rgba(0,0,0,0.6)] ring-1 ring-white/10"
               }`}
             >

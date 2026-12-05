@@ -38,7 +38,7 @@ export default function BuzzPage() {
               href={BUZZ_ARTICLE_URL(featured.id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="group grid overflow-hidden rounded-[32px] border border-slate-200 bg-slate-50 transition-shadow duration-300 hover:shadow-[0_40px_80px_-40px_rgba(79,70,229,0.5)] lg:grid-cols-[1.25fr_1fr]"
+              className="group grid overflow-hidden rounded-[32px] border border-slate-200 bg-slate-50 transition-shadow duration-300 hover:shadow-[0_40px_80px_-40px_rgba(129,16,255,0.5)] lg:grid-cols-[1.25fr_1fr]"
             >
               <TiltCard max={4} glare={false} className="relative">
                 <div className="relative aspect-[16/10] h-full overflow-hidden lg:aspect-auto lg:min-h-[400px]">

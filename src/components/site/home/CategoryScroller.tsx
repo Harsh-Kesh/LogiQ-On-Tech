@@ -71,7 +71,7 @@ export default function CategoryScroller({ categories }: { categories: ProductCa
           <TiltCard key={c.key} max={6} className="w-[82vw] shrink-0 snap-center rounded-[28px] sm:w-[400px] lg:w-[420px]">
             <Link
               href={c.href}
-              className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.35)] transition-shadow duration-300 hover:shadow-[0_30px_70px_-30px_rgba(79,70,229,0.45)]"
+              className="group flex h-full flex-col overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_24px_60px_-36px_rgba(15,23,42,0.35)] transition-shadow duration-300 hover:shadow-[0_30px_70px_-30px_rgba(129,16,255,0.45)]"
             >
               <div className="relative h-52 overflow-hidden lg:h-[clamp(160px,26vh,240px)]">
                 <Image

@@ -24,7 +24,7 @@ export type RangeItem = {
 };
 
 function RangeCard({ icon: Icon, title, text, image, wide, href, cta }: RangeItem) {
-  const cls = `group flex h-full overflow-hidden rounded-3xl border border-slate-200 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_60px_-34px_rgba(79,70,229,0.5)] ${
+  const cls = `group flex h-full overflow-hidden rounded-3xl border border-slate-200 bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_60px_-34px_rgba(129,16,255,0.5)] ${
     wide ? "flex-col md:flex-row" : "flex-col"
   }`;
   const body = (

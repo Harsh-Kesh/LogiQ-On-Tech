@@ -81,7 +81,7 @@ function ConfirmationContent() {
     <div className={PAGE}>
       <div className="lq-container">
         <div className="mx-auto max-w-lg text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-blue-600 text-white shadow-[0_0_0_12px_rgba(79,70,229,0.1)]">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-[#5770FF] text-white shadow-[0_0_0_12px_rgba(129,16,255,0.1)]">
             <Check className="h-9 w-9" strokeWidth={2.5} aria-hidden="true" />
           </div>
 

@@ -38,25 +38,25 @@ export default function HeroScene({ className = "" }: { className?: string }) {
       host.appendChild(renderer.domElement);
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.Fog(0x0a0f1f, 16, 46);
+      scene.fog = new THREE.Fog(0x0b0a12, 16, 46);
 
       const camera = new THREE.PerspectiveCamera(38, host.clientWidth / host.clientHeight, 0.1, 100);
 
-      scene.add(new THREE.HemisphereLight(0x9aa8ff, 0x0a0f1f, 1.2));
+      scene.add(new THREE.HemisphereLight(0xb48cff, 0x0b0a12, 1.2));
       const sun = new THREE.DirectionalLight(0xffffff, 1.7);
       sun.position.set(-10, 22, 12);
       scene.add(sun);
-      const beamLight = new THREE.PointLight(0x22d3ee, 60, 14, 2);
+      const beamLight = new THREE.PointLight(0x33e7f5, 60, 14, 2);
       scene.add(beamLight);
 
       // Floor
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(120, 120),
-        new THREE.MeshStandardMaterial({ color: 0x0b1230, roughness: 1, metalness: 0 })
+        new THREE.MeshStandardMaterial({ color: 0x100c1d, roughness: 1, metalness: 0 })
       );
       floor.rotation.x = -Math.PI / 2;
       scene.add(floor);
-      const grid = new THREE.GridHelper(120, 130, 0x24306a, 0x151d44);
+      const grid = new THREE.GridHelper(120, 130, 0x33206a, 0x1a1430);
       grid.position.y = 0.005;
       scene.add(grid);
 
@@ -72,9 +72,9 @@ export default function HeroScene({ className = "" }: { className?: string }) {
       const mat = new THREE.MeshStandardMaterial({ roughness: 0.42, metalness: 0.3 });
       const blocks = new THREE.InstancedMesh(geo, mat, count);
       const seeds = Float32Array.from({ length: count }, () => Math.random());
-      const base = new THREE.Color(0x1d2758);
-      const hi = new THREE.Color(0x6366f1);
-      const scan = new THREE.Color(0x22d3ee);
+      const base = new THREE.Color(0x26184a);
+      const hi = new THREE.Color(0x8110ff);
+      const scan = new THREE.Color(0x33e7f5);
       const tmp = new THREE.Color();
       for (let i = 0; i < count; i++) blocks.setColorAt(i, base);
       scene.add(blocks);
@@ -83,7 +83,7 @@ export default function HeroScene({ className = "" }: { className?: string }) {
       const curtain = new THREE.Mesh(
         new THREE.PlaneGeometry(D + 4, 5),
         new THREE.MeshBasicMaterial({
-          color: 0x22d3ee,
+          color: 0x33e7f5,
           transparent: true,
           opacity: 0.09,
           side: THREE.DoubleSide,
@@ -96,7 +96,7 @@ export default function HeroScene({ className = "" }: { className?: string }) {
       scene.add(curtain);
       const laser = new THREE.Mesh(
         new THREE.BoxGeometry(0.05, 0.05, D + 4),
-        new THREE.MeshBasicMaterial({ color: 0x67e8f9 })
+        new THREE.MeshBasicMaterial({ color: 0x8bd3ff })
       );
       laser.position.y = 0.03;
       scene.add(laser);
@@ -112,7 +112,7 @@ export default function HeroScene({ className = "" }: { className?: string }) {
       const pGeo = new THREE.BufferGeometry();
       pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
       const pMat = new THREE.PointsMaterial({
-        color: 0x93c5fd,
+        color: 0xc4a3ff,
         size: 0.07,
         transparent: true,
         opacity: 0.75,

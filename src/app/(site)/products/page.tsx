@@ -74,7 +74,7 @@ export default async function ProductsPage() {
                 <TiltCard max={5} className="h-full rounded-[28px]">
                   <Link
                     href={c.href}
-                    className="lq-dark group relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-[28px] ring-1 ring-slate-900/10 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] transition-shadow duration-300 hover:shadow-[0_32px_70px_-30px_rgba(79,70,229,0.55)]"
+                    className="lq-dark group relative flex h-full min-h-[440px] flex-col justify-end overflow-hidden rounded-[28px] ring-1 ring-slate-900/10 shadow-[0_24px_60px_-36px_rgba(15,23,42,0.45)] transition-shadow duration-300 hover:shadow-[0_32px_70px_-30px_rgba(129,16,255,0.55)]"
                   >
                     <Image
                       src={getAssetPath(c.image)}
@@ -141,7 +141,7 @@ export default async function ProductsPage() {
 
             <Link
               href="/solutions"
-              className="group flex items-center justify-between gap-4 rounded-[28px] border border-slate-200 bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_60px_-34px_rgba(79,70,229,0.5)] md:p-8"
+              className="group flex items-center justify-between gap-4 rounded-[28px] border border-slate-200 bg-white p-6 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_60px_-34px_rgba(129,16,255,0.5)] md:p-8"
             >
               <div className="flex items-start gap-4">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">

@@ -27,7 +27,7 @@ export default function Footer() {
       {showCta && (
         <div className="lq-container relative pt-16 md:pt-24">
           <Reveal>
-            <div className="relative overflow-hidden rounded-[32px] p-[1px] [background:linear-gradient(120deg,rgba(99,102,241,.8),rgba(34,211,238,.6),rgba(255,255,255,.08))]">
+            <div className="relative overflow-hidden rounded-[32px] p-[1px] [background:linear-gradient(120deg,rgba(148,60,237,.8),rgba(51,231,245,.6),rgba(255,255,255,.08))]">
               <div className="relative overflow-hidden rounded-[31px] bg-ink-800 px-6 py-12 sm:px-12 md:py-16">
                 <div aria-hidden="true" className="lq-floor opacity-50" />
                 <div className="relative grid items-center gap-10 lg:grid-cols-[1.4fr_1fr]">
@@ -118,7 +118,7 @@ export default function Footer() {
 
       {/* Oversized wordmark */}
       <div aria-hidden="true" className="relative select-none overflow-hidden">
-        <p className="lq-container translate-y-[18%] font-heading text-[clamp(5rem,22vw,20rem)] font-extrabold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(148,163,184,0.25)] [background:linear-gradient(180deg,rgba(99,102,241,0.25),transparent_75%)] [-webkit-background-clip:text] [background-clip:text]">
+        <p className="lq-container translate-y-[18%] font-heading text-[clamp(5rem,22vw,20rem)] font-extrabold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(148,163,184,0.25)] [background:linear-gradient(180deg,rgba(148,60,237,0.25),transparent_75%)] [-webkit-background-clip:text] [background-clip:text]">
           logiqon
         </p>
       </div>

@@ -125,7 +125,7 @@ export default function DesktopPrintersClient() {
           {filtered.map((p) => (
             <li
               key={p.id}
-              className={`group flex flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(79,70,229,0.5)] ${
+              className={`group flex flex-col overflow-hidden rounded-3xl border bg-white transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_28px_60px_-34px_rgba(129,16,255,0.5)] ${
                 p.highlighted ? "border-brand-200 ring-1 ring-brand-100" : "border-slate-200 hover:border-brand-200"
               }`}
             >
