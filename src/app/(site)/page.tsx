@@ -177,8 +177,8 @@ export default function HomePage() {
 
       {/* ---------------- How we work ---------------- */}
       <CinematicReveal
-        image="/images/stitch/a96da3303d3c.png"
-        alt="Autonomous robots moving inventory through a modern warehouse"
+        image="/images/photos/industry-warehousing.jpg"
+        alt="Warehouse team moving through a wide pallet-racking aisle"
         eyebrow="How we work"
         title="Client-led development,"
         highlight="delivered by Logiqon."

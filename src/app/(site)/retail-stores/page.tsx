@@ -54,7 +54,7 @@ const TILES: Tile[] = [
     title: "Prices right, every shelf",
     desc: "SOLUM ESLs change prices across the store in moments, with no paper tickets.",
     href: "/solutions#esl",
-    image: { src: "/images/stitch/c73a18ac711f.png", alt: "Electronic shelf labels on a pantry shelf" },
+    image: { src: "/images/photos/retail-shelf-labels.jpg", alt: "Shelf price labels across a fresh produce display" },
     className: "lg:col-span-2",
   },
   {
@@ -63,7 +63,7 @@ const TILES: Tile[] = [
     title: "Screens that sell",
     desc: "Interactive displays and digital signage, designed, mounted and installed by our team.",
     href: "/products/digital-signage",
-    image: { src: "/images/stitch/ad72f7bcdad0.png", alt: "Store associate showing a shopper the range on a large interactive display" },
+    image: { src: "/images/photos/retail-interactive-display.jpg", alt: "Shopper browsing the product range on a large in-store touchscreen" },
     className: "lg:col-span-2",
   },
   {
@@ -72,7 +72,7 @@ const TILES: Tile[] = [
     title: "Answers in every associate's hand",
     desc: "Barcode scanners and rugged mobile computers for price checks, stock lookups and receiving.",
     href: "/products/barcode-scanners",
-    image: { src: "/images/stitch/a447b5774518.png", alt: "Store associate scanning a shelf label next to a tablet" },
+    image: { src: "/images/photos/retail-associate-scan.jpg", alt: "Store associate checking stock on a tablet beside a clothing rail" },
     className: "lg:col-span-2",
   },
   {

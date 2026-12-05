@@ -13,7 +13,6 @@ import type { Partner } from "@/lib/data/partners";
 export default function PartnerCarousel({ partners, interval = 3200 }: { partners: Partner[]; interval?: number }) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
-  const [hovered, setHovered] = useState(false);
   const [playing, setPlaying] = useState(true);
   const [inView, setInView] = useState(false);
 
@@ -66,20 +65,18 @@ export default function PartnerCarousel({ partners, interval = 3200 }: { partner
   }, []);
 
   useEffect(() => {
-    if (!playing || hovered || !inView) return;
+    // Only the Pause button (and reduced motion) stops autoplay. Pausing on hover/focus made it look
+    // broken: after clicking Next, focus stayed inside and the show never resumed.
+    if (!playing || !inView) return;
     const id = window.setTimeout(() => goTo(index + 1), interval);
     return () => window.clearTimeout(id);
-  }, [playing, hovered, inView, index, interval, goTo]);
+  }, [playing, inView, index, interval, goTo]);
 
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label="Technology partners"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
     >
       <ul
         ref={trackRef}

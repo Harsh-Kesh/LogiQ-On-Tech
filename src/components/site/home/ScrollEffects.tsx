@@ -67,7 +67,7 @@ export function CinematicReveal({
       <div className="sticky top-0 flex h-screen items-center justify-center overflow-hidden">
         <motion.div style={{ scale, borderRadius: radius }} className="relative h-full w-full overflow-hidden">
           <motion.div style={{ scale: zoom }} className="absolute inset-0">
-            <Image src={getAssetPath(image)} alt={alt} fill sizes="100vw" className="object-cover" />
+            <Image src={getAssetPath(image)} alt={alt} fill sizes="100vw" quality={85} className="object-cover" />
           </motion.div>
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/55 to-ink/10" />
           <motion.div

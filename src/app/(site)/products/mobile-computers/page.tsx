@@ -56,8 +56,8 @@ export default async function MobileComputersPage() {
         title="Rugged mobile computers"
         highlight="built for the floor"
         lede="We consult on rugged mobility, then supply the right devices, configurations, accessories and vehicle mounts, or build a bespoke solution around the way you work."
-        image="/images/stitch/8e6fd312e52b.png"
-        imageAlt="Rugged keypad mobile computer held in a gloved hand in a warehouse"
+        image="/images/photos/mobile-computer.jpg"
+        imageAlt="Warehouse worker scanning a pallet with a handheld scanner and tablet"
         crumbs={[{ label: "Products", href: "/products" }, { label: "Mobile Computers" }]}
       >
         <a href="#range" className="lq-btn lq-btn-primary">

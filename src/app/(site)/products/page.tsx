@@ -47,8 +47,8 @@ export default async function ProductsPage() {
         title="Hardware that keeps your"
         highlight="supply chain moving"
         lede="Barcode scanners, rugged mobile computers, RFID, wireless networks, label printers and digital displays, specified, supplied and supported by one team."
-        image="/images/stitch/ea517d840311.png"
-        imageAlt="Warehouse worker scanning a carton on a conveyor with a rugged mobile computer"
+        image="/images/photos/products-hub.jpg"
+        imageAlt="Totes moving along a conveyor in an automated warehouse"
         crumbs={[{ label: "Products" }]}
       >
         <Link href="/products/shop" className="lq-btn lq-btn-primary">

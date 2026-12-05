@@ -65,8 +65,8 @@ export default async function DesktopPrintersPage() {
         title="Label printers,"
         highlight="supplied and installed"
         lede="We supply and install label printers for warehousing, retail, supply chain and logistics, plus speciality and point-of-sale receipt printers."
-        image="/scraped/images/Products/Label_Printing/label-printers.jpg"
-        imageAlt="Courier holding a mobile label printer, beside an industrial label printer"
+        image="/images/photos/label-printing.jpg"
+        imageAlt="Carton with printed barcode and QR code labels"
         crumbs={[{ label: "Products", href: "/products" }, { label: "Label Printing" }]}
       >
         <a href="#desktop-printers" className="lq-btn lq-btn-primary">

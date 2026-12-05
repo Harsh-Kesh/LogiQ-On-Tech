@@ -86,6 +86,7 @@ export default function PageHero({ eyebrow, title, highlight, lede, image, image
                   fill
                   priority
                   sizes="(min-width: 1024px) 45vw, 100vw"
+                  quality={85}
                   className="object-cover"
                 />
                 <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/50 via-transparent to-transparent" />

@@ -54,8 +54,8 @@ export default async function DigitalSignagePage() {
         title="Digital displays that"
         highlight="work as hard as you"
         lede="Interactive flat panels for corporate and education, wireless collaboration, digital signage and projectors, with consulting and installation from our team."
-        image="/images/stitch/ad72f7bcdad0.png"
-        imageAlt="Store assistant showing a customer products on a large interactive display"
+        image="/images/photos/digital-signage.jpg"
+        imageAlt="Digital menu screens above a busy cafe counter"
         crumbs={[{ label: "Products", href: "/products" }, { label: "Digital Display Solutions" }]}
       >
         <a href="#range" className="lq-btn lq-btn-primary">

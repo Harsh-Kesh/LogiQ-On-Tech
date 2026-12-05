@@ -97,7 +97,34 @@ Icons: `lucide-react` only (no Material Symbols, no emoji). Decorative icons `ar
 
 ## Images
 
-Local only (`/public`). Photos: `/images/stitch/*.png` (generated, no logos — avoid files
+Local only (`/public`). **Primary photos: `/images/photos/*.jpg`** — 2000px, licence-free
+(Unsplash / Pexels licences: commercial use, no attribution required). Source IDs, so a photo can be traced:
+
+| File | Source |
+|------|--------|
+| industry-warehousing (home cinematic) | Unsplash photo-1586528116022-aeda1613c63d |
+| home-operations (industries: warehousing) | Unsplash photo-1664382953403-fc1ac77073a0 |
+| about-team (About hero) | Unsplash photo-1666101043509-e9b60b6698d3 |
+| industry-logistics | Unsplash photo-1504376830547-506dedfe1fe9 |
+| industry-manufacturing | Unsplash photo-1717386255773-1e3037c81788 |
+| industry-education | Unsplash photo-1683319598210-d70486f2f996 |
+| wireless-network | Unsplash photo-1638428355507-89456d0fafd5 |
+| products-hub | Unsplash photo-1665238456957-48788e0a3e16 |
+| rfid-retail | Unsplash photo-1546213290-e1b492ab3eee |
+| mobile-computer | Pexels 4483942 |
+| stocktake | Pexels 4484042 |
+| label-printing | Pexels 7843978 |
+| digital-signage | Pexels 33890292 |
+| retail-interactive-display | Pexels 14851416 |
+| industry-field | Pexels 8961008 |
+| retail-shelf-labels | Pexels 37009052 |
+| retail-associate-scan | Pexels 36730438 |
+
+When adding photos: at least 1600px wide (2000+ for full-bleed), no prominent brand logos, no
+cannabis/vape retail (several Unsplash "retail tablet" results are), English or no visible text.
+The `/images/stitch/*.png` files are only 512px wide — do not use them for anything larger than a thumbnail.
+
+Older sets: `/images/stitch/*.png` (generated, no logos — avoid files
 08a32f92327c, 12bc230a3f75, 2db56c900067, 76c266ed4471, 8029b916b7cf, 874fc4413c0b,
 e575e2d5ca65, f0bf0512abae, f79d714e3c25, 2ffab7970a28, 92d2a61c2543), `/images/pexels/*`, client photos in
 `/scraped/images/**`, product shots in `/images/products/**`, partner logos in `/images/partners/*`.

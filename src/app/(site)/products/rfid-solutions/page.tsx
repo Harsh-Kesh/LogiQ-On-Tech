@@ -78,8 +78,8 @@ export default async function RfidSolutionsPage() {
         title="RFID solutions for"
         highlight="total visibility"
         lede="Readers, antennas, printers and tags for logistics, retail, healthcare and manufacturing, supplied and supported across Australia and New Zealand."
-        image="/images/stitch/87e3e6a9b1e0.png"
-        imageAlt="Warehouse worker passing a carton under an overhead RFID reader"
+        image="/images/photos/rfid-retail.jpg"
+        imageAlt="Bright apparel store with racks of tagged clothing"
         crumbs={[{ label: "Products", href: "/products" }, { label: "RFID Solutions" }]}
       >
         <a href="#range" className="lq-btn lq-btn-primary">

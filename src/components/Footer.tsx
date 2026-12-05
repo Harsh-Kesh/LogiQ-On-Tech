@@ -117,8 +117,8 @@ export default function Footer() {
       </div>
 
       {/* Oversized wordmark */}
-      <div aria-hidden="true" className="relative select-none overflow-hidden">
-        <p className="lq-container translate-y-[18%] font-heading text-[clamp(5rem,22vw,20rem)] font-extrabold leading-none tracking-[-0.06em] text-transparent [-webkit-text-stroke:1px_rgba(148,163,184,0.25)] [background:linear-gradient(180deg,rgba(148,60,237,0.25),transparent_75%)] [-webkit-background-clip:text] [background-clip:text]">
+      <div aria-hidden="true" className="relative select-none">
+        <p className="lq-container bg-[image:var(--lq-grad)] bg-clip-text pb-[0.12em] pt-6 text-center font-heading text-[clamp(4rem,17vw,15rem)] font-extrabold leading-[1.05] tracking-[-0.05em] text-transparent">
           logiqon
         </p>
       </div>

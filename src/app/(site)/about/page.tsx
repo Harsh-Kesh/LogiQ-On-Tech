@@ -43,8 +43,8 @@ export default function AboutPage() {
         title="Tailored technology for"
         highlight="Australian supply chains."
         lede={`Since ${COMPANY.since}, Logiqon has helped supply chain, retail, logistics and warehousing businesses run on technology built around the way they work.`}
-        image="/images/pexels/home-warehouse-aisle.jpg"
-        imageAlt="Long warehouse aisle with stocked racking"
+        image="/images/photos/about-team.jpg"
+        imageAlt="Two colleagues talking through a plan on a warehouse floor"
         crumbs={[{ label: "About Us" }]}
       >
         <Link href="/contact" className="lq-btn lq-btn-primary">

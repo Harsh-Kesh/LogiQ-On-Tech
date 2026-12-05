@@ -55,8 +55,8 @@ const SOLUTIONS: Solution[] = [
     cta: { label: "Ask for a demo", href: "/request?type=demo" },
     icon: ScanLine,
     image: {
-      src: "/images/stitch/f326a775b6d0.png",
-      alt: "Warehouse worker scanning a carton with a rugged mobile computer",
+      src: "/images/photos/stocktake.jpg",
+      alt: "Warehouse worker checking stock on a tablet with a handheld scanner",
     },
   },
   {
@@ -73,8 +73,8 @@ const SOLUTIONS: Solution[] = [
     cta: { label: "See retail store technology", href: "/retail-stores" },
     icon: Tag,
     image: {
-      src: "/images/stitch/c73a18ac711f.png",
-      alt: "Electronic shelf labels showing prices on a pantry shelf",
+      src: "/images/photos/retail-shelf-labels.jpg",
+      alt: "Shelf price labels across a fresh produce display",
     },
     logos: [{ src: "/images/partners/solum-logo-ra.png", alt: "SOLUM" }],
   },

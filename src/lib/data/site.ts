@@ -47,7 +47,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "General purpose, rugged, portable, wearable and fixed-mount scanners that read 1D barcodes and 2D codes — even from 10m+ away in extreme temperatures.",
     items: ["General purpose", "Rugged", "Wearable", "Fixed mount"],
-    image: "/images/stitch/faa7265242c3.png",
+    image: "/images/pexels/products-barcode-scan.jpg",
     href: "/products/barcode-scanners",
   },
   {
@@ -57,7 +57,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Handheld, vehicle-mount, wearable and tablet computers with 5G and multiple scanning modes, configured with the accessories and mounts your team needs.",
     items: ["Handhelds", "Vehicle mount", "Tablets", "Stocktake kits"],
-    image: "/images/stitch/8e6fd312e52b.png",
+    image: "/images/photos/mobile-computer.jpg",
     href: "/products/mobile-computers",
   },
   {
@@ -77,7 +77,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Predictive and on-site wireless surveys, then gigabit Wi-Fi access points, antennas and PoE switching from Cambium, Ruckus and Extreme Networks.",
     items: ["Site surveys", "Access points", "Enterprise switching", "PoE"],
-    image: "/scraped/images/Products/wireless/Wireless_Solutions-2.jpg",
+    image: "/images/photos/wireless-network.jpg",
     href: "/products/wireless-solutions",
   },
   {
@@ -87,7 +87,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Desktop, industrial, rugged mobile and speciality printers for barcodes, shipping and compliance labels — plus point-of-sale printers and accessories.",
     items: ["Desktop", "Industrial", "Mobile", "Point of sale"],
-    image: "/scraped/images/Products/Label_Printing/label-printers.jpg",
+    image: "/images/photos/label-printing.jpg",
     href: "/products/label-printing/desktop-printers",
   },
   {
@@ -97,7 +97,7 @@ export const PRODUCT_CATEGORIES: ProductCategory[] = [
     description:
       "Interactive 4K flat panels up to 86\", wireless collaboration, digital signage and projectors — designed, mounted and installed by our team.",
     items: ["Interactive displays", "Digital signage", "Wireless collaboration", "Installation"],
-    image: "/images/stitch/ad72f7bcdad0.png",
+    image: "/images/photos/digital-signage.jpg",
     href: "/products/digital-signage",
   },
 ];
@@ -125,7 +125,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "Mobile Computers", href: "/products/mobile-computers" },
       { label: "Wireless", href: "/products/wireless-solutions" },
     ],
-    image: "/images/stitch/a7063679e413.png",
+    image: "/images/photos/home-operations.jpg",
   },
   {
     key: "logistics",
@@ -139,7 +139,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "Label Printing", href: "/products/label-printing/desktop-printers" },
       { label: "RFID", href: "/products/rfid-solutions" },
     ],
-    image: "/images/stitch/60af055db964.png",
+    image: "/images/photos/industry-logistics.jpg",
   },
   {
     key: "retail",
@@ -153,7 +153,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "Digital Displays", href: "/products/digital-signage" },
       { label: "Barcode Scanners", href: "/products/barcode-scanners" },
     ],
-    image: "/images/stitch/6c8791a1fc8a.png",
+    image: "/images/pexels/retail-store-aisle.jpg",
   },
   {
     key: "manufacturing",
@@ -167,7 +167,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "Label Printing", href: "/products/label-printing/desktop-printers" },
       { label: "RFID", href: "/products/rfid-solutions" },
     ],
-    image: "/images/stitch/f6dfc18a68c6.png",
+    image: "/images/photos/industry-manufacturing.jpg",
   },
   {
     key: "healthcare",
@@ -195,7 +195,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "RFID", href: "/products/rfid-solutions" },
       { label: "Wireless", href: "/products/wireless-solutions" },
     ],
-    image: "/scraped/images/LogiQ-On_Buzz/FOD/aviation-fod-intro.jpg",
+    image: "/images/photos/industry-field.jpg",
   },
   {
     key: "education",
@@ -209,7 +209,7 @@ export const INDUSTRIES: Industry[] = [
       { label: "Wireless", href: "/products/wireless-solutions" },
       { label: "Barcode Scanners", href: "/products/barcode-scanners" },
     ],
-    image: "/images/stitch/e82c1ac54180.png",
+    image: "/images/photos/industry-education.jpg",
   },
 ];
 
