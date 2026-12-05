@@ -1,98 +1,98 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { getAssetPath } from "@/lib/nav";
+import { Reveal, SplitWords, TiltCard } from "./motion";
 
-type HeroAction = {
-  label: string;
-  href: string;
-};
+type Crumb = { label: string; href?: string };
 
 interface PageHeroProps {
   eyebrow: string;
-  title: React.ReactNode;
-  lede: string;
-  image: string;
-  imageAlt: string;
-  primary?: HeroAction;
-  secondary?: HeroAction;
+  title: string;
+  /** Words appended to the title in the brand gradient. */
+  highlight?: string;
+  lede?: string;
+  /** Optional photo shown in a 3D-tilt frame on the right (below on mobile). */
+  image?: string;
+  imageAlt?: string;
+  /** Breadcrumb trail after "Home". The last item is the current page. */
+  crumbs?: Crumb[];
+  /** Buttons / extra content under the lede. */
+  children?: React.ReactNode;
 }
 
 /**
- * Full-bleed dark hero matching the home page: the fixed translucent header
- * sits over the top of it, so pages using this must not add their own top pad.
+ * Dark hero for every inner page. The fixed header sits over it (transparent), so
+ * pages must not add their own top padding. Compact on purpose — content starts fast.
  */
-export default function PageHero({
-  eyebrow,
-  title,
-  lede,
-  image,
-  imageAlt,
-  primary,
-  secondary,
-}: PageHeroProps) {
+export default function PageHero({ eyebrow, title, highlight, lede, image, imageAlt = "", crumbs, children }: PageHeroProps) {
   return (
-    <section className="relative min-h-screen flex items-end overflow-hidden bg-slate-950 pt-36 pb-12 md:pb-16">
-      <div className="absolute inset-0 z-0">
-        <Image
-          src={getAssetPath(image)}
-          alt={imageAlt}
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/25 pointer-events-none" />
-      </div>
+    <section className="lq-dark relative overflow-hidden pb-14 pt-[calc(var(--lq-header-h)+40px)] md:pb-20 md:pt-[calc(var(--lq-header-h)+56px)]">
+      <div aria-hidden="true" className="lq-grid-bg absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      <div aria-hidden="true" className="lq-floor opacity-40" />
+      <div aria-hidden="true" className="lq-glow -left-24 -top-24 h-96 w-96 bg-brand-600/60" />
+      <div aria-hidden="true" className="lq-glow right-0 top-1/3 h-80 w-80 bg-signal-500/30" />
 
-      <div className="w-full px-6 sm:px-10 md:px-16 lg:px-20 relative z-20">
-        <div className="max-w-3xl">
-          <div className="mb-8 md:mb-10">
-            <span
-              className="inline-block font-label-md text-label-md text-white bg-white/20 border border-white/40 px-4 py-1.5 rounded-full mb-6 uppercase tracking-widest backdrop-blur-md shadow-sm"
-              style={{ color: "#ffffff" }}
-            >
-              {eyebrow}
-            </span>
-            <h1
-              className="font-display-lg text-display-lg text-white leading-tight drop-shadow-xl"
-              style={{ color: "#ffffff" }}
-            >
-              {title}
-            </h1>
-            <p
-              className="font-body-md text-base md:text-lg text-white max-w-lg drop-shadow-lg"
-              style={{ color: "rgba(255, 255, 255, 0.9)", marginTop: "36px" }}
-            >
-              {lede}
-            </p>
-          </div>
-
-          {(primary || secondary) && (
-            <div className="mt-8 md:mt-12">
-              <div className="flex flex-wrap gap-4">
-                {primary && (
-                  <Link
-                    href={primary.href}
-                    className="px-8 py-4 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl border border-indigo-400/50 shadow-xl transition-all flex items-center gap-2"
-                    style={{ color: "#ffffff" }}
-                  >
-                    {primary.label}
-                    <span className="material-symbols-outlined text-lg text-white">arrow_forward</span>
+      <div className={`lq-container relative grid items-center gap-12 ${image ? "lg:grid-cols-[1.15fr_1fr]" : ""}`}>
+        <div className={image ? "" : "max-w-4xl"}>
+          {crumbs && (
+            <nav aria-label="Breadcrumb" className="mb-6">
+              <ol className="flex flex-wrap items-center gap-1.5 text-sm text-slate-400">
+                <li>
+                  <Link href="/" className="hover:text-white">
+                    Home
                   </Link>
-                )}
-                {secondary && (
-                  <Link
-                    href={secondary.href}
-                    className="px-8 py-4 bg-white/15 hover:bg-white/25 text-white font-semibold rounded-xl border border-white/40 backdrop-blur-md transition-all flex items-center gap-2"
-                    style={{ color: "#ffffff" }}
-                  >
-                    {secondary.label}
-                  </Link>
-                )}
-              </div>
-            </div>
+                </li>
+                {crumbs.map((c, i) => (
+                  <li key={c.label} className="flex items-center gap-1.5">
+                    <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    {c.href && i < crumbs.length - 1 ? (
+                      <Link href={c.href} className="hover:text-white">
+                        {c.label}
+                      </Link>
+                    ) : (
+                      <span aria-current="page" className="text-slate-200">
+                        {c.label}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
+          <Reveal immediate y={12}>
+            <p className="lq-eyebrow">{eyebrow}</p>
+          </Reveal>
+          <SplitWords as="h1" immediate text={title} highlight={highlight} className="lq-h1 mt-5" delay={0.1} />
+          {lede && (
+            <Reveal immediate delay={0.35}>
+              <p className="lq-lead mt-6 max-w-2xl">{lede}</p>
+            </Reveal>
+          )}
+          {children && (
+            <Reveal immediate delay={0.5} className="mt-8 flex flex-wrap gap-3">
+              {children}
+            </Reveal>
           )}
         </div>
+
+        {image && (
+          <Reveal immediate delay={0.25} y={40}>
+            <TiltCard className="rounded-[28px]" max={8}>
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] ring-1 ring-white/15 shadow-[0_40px_80px_-30px_rgba(79,70,229,0.55)]">
+                <Image
+                  src={getAssetPath(image)}
+                  alt={imageAlt}
+                  fill
+                  priority
+                  sizes="(min-width: 1024px) 45vw, 100vw"
+                  className="object-cover"
+                />
+                <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-tr from-ink/50 via-transparent to-transparent" />
+              </div>
+            </TiltCard>
+          </Reveal>
+        )}
       </div>
     </section>
   );

@@ -1,0 +1,100 @@
+# Logiqon public site — design system
+
+Applies to everything under `src/app/(site)/` (the public website + shop). The dashboard,
+auth and vendor pages are separate and must not change.
+
+## Brand
+
+- Name in copy: **Logiqon** (never "LogiQ-On" / "LogiQ-On Tech" in new copy).
+- Logo: `src/components/site/Logo.tsx` (interim mark + "logiqon" wordmark). To swap in the
+  client's logo, fill `LOGO_IMAGE` there. Never hard-code another logo image.
+- Voice: confident, plain, Australian spelling (organise, colour, centre). Short sentences.
+  No invented stats, people, clients or testimonials. Real facts live in `src/lib/data/site.ts`
+  and `src/lib/data/partners.ts`.
+
+## Shell
+
+`src/app/(site)/layout.tsx` wraps every page in `.lq` (scoped styles in `site.css`) with the
+fixed header (72px, transparent over dark heroes), scroll-progress bar and footer. The footer
+already has the site-wide "Book a discovery session" call-to-action, so **pages must not add
+their own closing CTA band** (avoid redundancy).
+
+- Pages start with `<PageHero>` (dark). The header stays transparent on it. A page that
+  starts on a light background must be added to `LIGHT_TOP` in `src/components/Header.tsx`.
+- Do not add top padding for the header yourself; `PageHero` handles it.
+
+## Colour (Tailwind)
+
+| Token | Use |
+|---|---|
+| `ink` (`#0A0F1F`), `ink-800/700` | dark sections, headings on light |
+| `brand-*` (= indigo) | primary accents, links, focus |
+| `signal-*` (= cyan) | highlights on dark, scan/data accents |
+| `ember-*` (= orange) | gStore / GreyOrange sections only |
+| `slate-*` | neutrals: body `slate-600/700`, meta `slate-500`, borders `slate-200` |
+
+Gradient text: `.lq-gradient-text`. Primary gradient button: `.lq-btn-primary`.
+Light sections: `bg-white` or `bg-slate-50`. Dark sections: `lq-dark` (+ optional `lq-grid-bg`,
+`lq-floor`, `lq-glow` decorations, always `aria-hidden`).
+
+## Type
+
+Headings: Plus Jakarta Sans (`font-heading`). Body: Inter. Sizes are fluid classes in `site.css`:
+
+- `lq-h1` (hero only), `lq-h2` (section titles), `lq-h3` (card titles, or `text-xl font-bold`)
+- `lq-lead` for intro paragraphs; body text `text-base`/`text-[15px]`, never below 13px.
+- `lq-eyebrow` for the small label above a heading.
+
+The client complained about tiny text and too much whitespace: keep body ≥15px, line-height
+~1.6, and use `lq-section` (56–96px vertical) — no `min-h-screen` content sections.
+
+## Layout
+
+- Container: `lq-container` (max 1280px, responsive padding).
+- Section spacing: `lq-section` (or `lq-section-sm`).
+- Cards: rounded `rounded-3xl`/`rounded-[28px]`, `lq-card` on light; `lq-glass` on dark.
+- Grids collapse to one column on mobile; nothing may scroll horizontally except deliberate
+  carousels (`lq-noscroll` + scroll-snap).
+
+## Components (`src/components/site/`)
+
+| Component | Notes |
+|---|---|
+| `PageHero` | `eyebrow`, `title`, `highlight` (gradient words appended), `lede`, optional `image` (3D tilt frame), `crumbs`, children = buttons |
+| `SectionHeading` (`ui.tsx`) | eyebrow + animated title + lede; `align="center"`; `action` slot |
+| `motion.tsx` | `Reveal`, `Stagger`/`StaggerItem`, `SplitWords`, `TiltCard`, `Magnetic`, `Counter`, `Parallax` |
+| `PartnerCarousel` | 3D coverflow partner slideshow (use on dark) |
+| `HeroScene` | three.js hero (home only) |
+
+Buttons: `<Link className="lq-btn lq-btn-primary">Label <ArrowRight className="lq-arrow" /></Link>`.
+Variants: `lq-btn-primary`, `lq-btn-ghost` (on dark), `lq-btn-outline` / `lq-btn-dark` (on light), `lq-btn-sm`.
+Text links: `lq-link`. Chips: `lq-chip`.
+
+Icons: `lucide-react` only (no Material Symbols, no emoji). Decorative icons `aria-hidden`.
+
+## Motion rules
+
+- Use the primitives; they respect `prefers-reduced-motion` (MotionProvider sets `reducedMotion="user"`).
+- Animate transform/opacity only. Entrances 0.5–0.8s ease-out; hovers 150–300ms.
+- Every interactive card gets a hover state (lift, tilt or image zoom) and a visible focus ring.
+- Server components can render the client primitives directly (they're `"use client"`).
+- Above the fold use `<Reveal immediate>` / `<SplitWords immediate>`: they animate in CSS, so the hero
+  is visible before hydration. Scroll-linked effects use `useViewportProgress` (not motion's
+  `useScroll({ target })`, whose offsets go stale after GSAP pins).
+- Sticky bars under the header: `sticky top-[var(--lq-header-h)] transition-[top] duration-300
+  [.lq:has(>header.-translate-y-full)_&]:top-0` so they slide up when the header hides.
+
+## Accessibility
+
+- Contrast ≥ 4.5:1 for text. On dark use `text-white` / `text-slate-300`; never `slate-500` on dark.
+- Touch targets ≥ 44px. Icon-only buttons need `aria-label`.
+- Images: meaningful `alt`; decorative ones `alt=""`.
+- One `h1` per page (PageHero provides it).
+
+## Images
+
+Local only (`/public`). Photos: `/images/stitch/*.png` (generated, no logos — avoid files
+08a32f92327c, 12bc230a3f75, 2db56c900067, 76c266ed4471, 8029b916b7cf, 874fc4413c0b,
+e575e2d5ca65, f0bf0512abae, f79d714e3c25, 2ffab7970a28, 92d2a61c2543), `/images/pexels/*`, client photos in
+`/scraped/images/**`, product shots in `/images/products/**`, partner logos in `/images/partners/*`.
+Use `next/image` with `sizes`, or `<img>` for data-URL store images (existing ProductGrid logic).

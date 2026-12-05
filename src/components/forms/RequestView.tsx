@@ -2,9 +2,10 @@
 
 import { useState, type FocusEvent, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import SegmentedToggle from "@/components/SegmentedToggle";
+import { ArrowRight, Check, CheckCircle2, Mail, MapPin, Phone } from "lucide-react";
 import { submitWebsiteForm } from "@/lib/website-form";
 import { auPhoneError, cleanText, emailError, personNameError, textError } from "@/lib/validation";
+import { COMPANY } from "@/lib/data/site";
 
 type RequestType = "demo" | "quote";
 type Errors = Record<string, string>;
@@ -44,6 +45,32 @@ const INTERESTS = [
   "Software / Stock-Taking",
 ];
 
+// Shared field styles (public-site design system).
+const LABEL = "block text-sm font-semibold text-ink";
+const CONTROL =
+  "mt-2 block w-full rounded-xl border border-slate-300 bg-white px-4 text-[15px] text-ink placeholder:text-slate-500 transition-[border-color,box-shadow] duration-200 hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 aria-[invalid=true]:border-red-600 aria-[invalid=true]:focus:ring-red-600/15";
+const INPUT = `${CONTROL} min-h-[48px]`;
+const TEXTAREA = `${CONTROL} min-h-[120px] resize-y py-3`;
+const ROW = "grid gap-5 sm:grid-cols-2";
+const Req = () => (
+  <span className="text-brand-600" aria-hidden="true">
+    *
+  </span>
+);
+
+const QUOTE_STEPS = [
+  { title: "We confirm scope", desc: "A specialist calls to confirm quantities, sites and any compliance needs." },
+  { title: "We price the full roll-out", desc: "Hardware, software, installation and training, quoted as one package." },
+  { title: "You get a written quote", desc: "Typically within 2 business days for standard hardware categories." },
+];
+
+const DEMO_POINTS = [
+  "30–45 minute session, in person or online",
+  "Hardware and software matched to your areas of interest",
+  "No obligation: a scoped quote only follows if you ask for one",
+  "A Logiqon specialist confirms your slot within one business day",
+];
+
 export default function RequestView() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -76,11 +103,14 @@ export default function RequestView() {
   }
 
   const fieldError = (k: string) =>
-    errors[k] ? <p id={`r-${k}-err`} className="field-hint" style={{ color: "#b91c1c" }}>{errors[k]}</p> : null;
+    errors[k] ? (
+      <p id={`r-${k}-err`} className="mt-1.5 text-sm font-medium text-red-700">
+        {errors[k]}
+      </p>
+    ) : null;
   const invalid = (k: string) => ({
     "aria-invalid": !!errors[k],
     "aria-describedby": errors[k] ? `r-${k}-err` : undefined,
-    style: errors[k] ? { borderColor: "#b91c1c" } : undefined,
   });
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
@@ -97,167 +127,212 @@ export default function RequestView() {
   }
 
   return (
-    <div className="split reverse">
-      <div className="form-card">
-        <SegmentedToggle
-          value={type}
-          onChange={handleChange}
-          options={[
-            { value: "demo", label: "Request a Demo" },
-            { value: "quote", label: "Request a Quote" },
-          ]}
-        />
+    <div className="grid items-start gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
+      <div className="lq-card p-6 sm:p-8 lg:p-10">
+        <div role="group" aria-label="Request type" className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
+          {(
+            [
+              { value: "demo", label: "Request a Demo" },
+              { value: "quote", label: "Request a Quote" },
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.value}
+              type="button"
+              aria-pressed={type === opt.value}
+              onClick={() => handleChange(opt.value)}
+              className={`min-h-[44px] rounded-full px-3 font-heading text-[15px] font-bold transition-[background-color,color,box-shadow] duration-200 ${
+                type === opt.value ? "bg-white text-ink shadow-[0_2px_10px_-2px_rgb(15_23_42/0.18)]" : "text-slate-600 hover:text-ink"
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
 
         {submitted ? (
-          <div className="form-success">
-            <div className="form-success-icon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 6L9 17l-5-5" />
-              </svg>
-            </div>
-            <h3>{isQuote ? "Quote request received" : "Demo request received"}</h3>
-            <p>
+          <div role="status" className="flex flex-col items-center py-10 text-center">
+            <span className="grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-signal-500 text-white shadow-lg shadow-brand-600/30">
+              <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
+            </span>
+            <h3 className="mt-6 text-2xl font-bold text-ink">{isQuote ? "Quote request received" : "Demo request received"}</h3>
+            <p className="mt-3 max-w-md text-base leading-relaxed text-slate-600">
               {isQuote
                 ? "A specialist will confirm scope and send a written quote, typically within 2 business days."
-                : "A LogiQ-On specialist will confirm your slot within one business day."}
+                : "A Logiqon specialist will confirm your slot within one business day."}
             </p>
-            <button type="button" className="btn btn-ghost" onClick={() => setSubmitted(false)}>
+            <button type="button" className="lq-btn lq-btn-outline mt-8" onClick={() => setSubmitted(false)}>
               Submit another request
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate style={{ marginTop: 24 }}>
+          <form onSubmit={handleSubmit} onBlur={handleBlur} noValidate className="mt-8 grid gap-5">
             <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", left: "-10000px" }} />
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="r-name">Full name <span className="req">*</span></label>
-                <input type="text" id="r-name" name="name" placeholder="Jordan Smith" required maxLength={100} autoComplete="name" {...invalid("name")} />
+            <div className={ROW}>
+              <div>
+                <label htmlFor="r-name" className={LABEL}>Full name <Req /></label>
+                <input type="text" id="r-name" name="name" placeholder="Jordan Smith" required maxLength={100} autoComplete="name" className={INPUT} {...invalid("name")} />
                 {fieldError("name")}
               </div>
-              <div className="field">
-                <label htmlFor="r-company">Company <span className="req">*</span></label>
-                <input type="text" id="r-company" name="company" placeholder="Your business name" required maxLength={120} autoComplete="organization" {...invalid("company")} />
+              <div>
+                <label htmlFor="r-company" className={LABEL}>Company <Req /></label>
+                <input type="text" id="r-company" name="company" placeholder="Your business name" required maxLength={120} autoComplete="organization" className={INPUT} {...invalid("company")} />
                 {fieldError("company")}
               </div>
             </div>
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="r-email">Work email <span className="req">*</span></label>
-                <input type="email" id="r-email" name="email" placeholder="you@company.com.au" required maxLength={254} autoComplete="email" inputMode="email" {...invalid("email")} />
+            <div className={ROW}>
+              <div>
+                <label htmlFor="r-email" className={LABEL}>Work email <Req /></label>
+                <input type="email" id="r-email" name="email" placeholder="you@company.com.au" required maxLength={254} autoComplete="email" inputMode="email" className={INPUT} {...invalid("email")} />
                 {fieldError("email")}
               </div>
-              <div className="field">
-                <label htmlFor="r-phone">Phone</label>
-                <input type="tel" id="r-phone" name="phone" placeholder="04xx xxx xxx" maxLength={20} autoComplete="tel" inputMode="tel" {...invalid("phone")} />
+              <div>
+                <label htmlFor="r-phone" className={LABEL}>Phone</label>
+                <input type="tel" id="r-phone" name="phone" placeholder="04xx xxx xxx" maxLength={20} autoComplete="tel" inputMode="tel" className={INPUT} {...invalid("phone")} />
                 {fieldError("phone")}
               </div>
             </div>
 
             {isQuote ? (
               <>
-                <div className="field">
-                  <label htmlFor="r-category">Product / solution category</label>
-                  <select id="r-category" name="category" defaultValue="Mobile Computers" {...invalid("category")}>
+                <div>
+                  <label htmlFor="r-category" className={LABEL}>Product / solution category</label>
+                  <select id="r-category" name="category" defaultValue="Mobile Computers" className={INPUT} {...invalid("category")}>
                     {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                   </select>
                   {fieldError("category")}
                 </div>
-                <div className="field-row">
-                  <div className="field">
-                    <label htmlFor="r-qty">Approximate quantity</label>
-                    <input type="text" id="r-qty" name="quantity" placeholder="e.g. 25 handhelds" maxLength={100} {...invalid("quantity")} />
+                <div className={ROW}>
+                  <div>
+                    <label htmlFor="r-qty" className={LABEL}>Approximate quantity</label>
+                    <input type="text" id="r-qty" name="quantity" placeholder="e.g. 25 handhelds" maxLength={100} className={INPUT} {...invalid("quantity")} />
                     {fieldError("quantity")}
                   </div>
-                  <div className="field">
-                    <label htmlFor="r-timeline">Timeline</label>
-                    <select id="r-timeline" name="timeline" defaultValue="Within 1 month" {...invalid("timeline")}>
+                  <div>
+                    <label htmlFor="r-timeline" className={LABEL}>Timeline</label>
+                    <select id="r-timeline" name="timeline" defaultValue="Within 1 month" className={INPUT} {...invalid("timeline")}>
                       {TIMELINES.map((t) => <option key={t}>{t}</option>)}
                     </select>
                     {fieldError("timeline")}
                   </div>
                 </div>
-                <div className="field">
-                  <label htmlFor="r-message">Anything else we should know?</label>
-                  <textarea id="r-message" name="message" placeholder="Site locations, current systems, compliance requirements…" maxLength={5000} {...invalid("message")} />
+                <div>
+                  <label htmlFor="r-message" className={LABEL}>Anything else we should know?</label>
+                  <textarea id="r-message" name="message" placeholder="Site locations, current systems, compliance requirements…" maxLength={5000} className={TEXTAREA} {...invalid("message")} />
                   {fieldError("message")}
                 </div>
               </>
             ) : (
               <>
-                <div className="field">
-                  <label htmlFor="r-industry">Industry</label>
-                  <select id="r-industry" name="industry" defaultValue="Warehousing & 3PL" {...invalid("industry")}>
+                <div>
+                  <label htmlFor="r-industry" className={LABEL}>Industry</label>
+                  <select id="r-industry" name="industry" defaultValue="Warehousing & 3PL" className={INPUT} {...invalid("industry")}>
                     {INDUSTRIES.map((i) => <option key={i}>{i}</option>)}
                   </select>
                   {fieldError("industry")}
                 </div>
-                <div className="field">
-                  <label>Areas of interest</label>
-                  <div className="checkbox-grid">
+                <fieldset>
+                  <legend className={LABEL}>Areas of interest</legend>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     {INTERESTS.map((label) => (
-                      <label key={label} className="checkbox-inline">
-                        <input type="checkbox" name="interests" value={label} style={{ width: "auto" }} /> {label}
+                      <label
+                        key={label}
+                        className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl border border-slate-300 bg-white px-4 text-[15px] text-slate-700 transition-colors duration-200 hover:border-slate-400 has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:text-ink has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-brand-500/15"
+                      >
+                        <input type="checkbox" name="interests" value={label} className="h-[18px] w-[18px] shrink-0 accent-brand-600" /> {label}
                       </label>
                     ))}
                   </div>
-                </div>
-                <div className="field">
-                  <label htmlFor="r-message">What would you like the demo to cover?</label>
-                  <textarea id="r-message" name="message" placeholder="e.g. RFID stocktake accuracy for a 3-store retail chain" maxLength={5000} {...invalid("message")} />
+                </fieldset>
+                <div>
+                  <label htmlFor="r-message" className={LABEL}>What would you like the demo to cover?</label>
+                  <textarea id="r-message" name="message" placeholder="e.g. RFID stocktake accuracy for a 3-store retail chain" maxLength={5000} className={TEXTAREA} {...invalid("message")} />
                   {fieldError("message")}
                 </div>
               </>
             )}
 
-            {error && <p role="alert" style={{ color: "#b91c1c", fontSize: 14, marginBottom: 12 }}>{error}</p>}
-            <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={sending}>
+            {error && (
+              <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                {error}
+              </p>
+            )}
+            <button type="submit" className="lq-btn lq-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60" disabled={sending}>
               {sending ? "Sending…" : isQuote ? "Request a Quote" : "Request a Demo"}
+              {!sending && <ArrowRight className="lq-arrow" aria-hidden="true" />}
             </button>
+            <p className="text-sm text-slate-500">
+              Fields marked <span className="text-brand-600">*</span> are required.
+            </p>
           </form>
         )}
       </div>
 
-      <div>
-        {isQuote ? (
-          <>
-            <span className="eyebrow">How quoting works</span>
-            <h2 style={{ marginTop: 14 }}>One number, everything included.</h2>
-            <div className="grid" style={{ marginTop: 24, gap: 16 }}>
-              <div className="card" style={{ padding: 20 }}>
-                <span className="tag">01</span>
-                <h3 style={{ fontSize: 16 }}>We confirm scope</h3>
-                <p>A specialist calls to confirm quantities, sites, and any compliance needs.</p>
-              </div>
-              <div className="card" style={{ padding: 20 }}>
-                <span className="tag">02</span>
-                <h3 style={{ fontSize: 16 }}>We price the full rollout</h3>
-                <p>Hardware, software, installation, and training — quoted as one package.</p>
-              </div>
-              <div className="card" style={{ padding: 20 }}>
-                <span className="tag">03</span>
-                <h3 style={{ fontSize: 16 }}>You get a written quote</h3>
-                <p>Typically within 2 business days for standard hardware categories.</p>
-              </div>
-            </div>
-          </>
-        ) : (
-          <>
-            <span className="eyebrow">What to expect</span>
-            <h2 style={{ marginTop: 14 }}>A demo built around your stock, not a script.</h2>
-            <ul className="checklist" style={{ marginTop: 24 }}>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg> 30–45 minute session, in person or online</li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg> Hardware and software matched to your areas of interest</li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg> No obligation — a scoped quote only follows if you ask for one</li>
-              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5" /></svg> A LogiQ-On specialist confirms your slot within one business day</li>
+      <aside className="grid gap-6 lg:sticky lg:top-28">
+        <div>
+          <p className="lq-eyebrow">{isQuote ? "How quoting works" : "What to expect"}</p>
+          <h2 className="mt-4 font-heading text-2xl font-bold text-ink sm:text-3xl">
+            {isQuote ? "One number, everything included." : "A demo built around your stock, not a script."}
+          </h2>
+          {isQuote ? (
+            <ol className="mt-6 grid gap-4">
+              {QUOTE_STEPS.map((s, i) => (
+                <li key={s.title} className="flex gap-4">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink font-heading text-sm font-bold text-white">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-ink">{s.title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{s.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <ul className="mt-6 grid gap-3">
+              {DEMO_POINTS.map((p) => (
+                <li key={p} className="flex gap-3 text-[15px] leading-relaxed text-slate-700">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  {p}
+                </li>
+              ))}
             </ul>
-            <div className="card" style={{ marginTop: 28, padding: 22 }}>
-              <span className="tag">Prefer to talk first?</span>
-              <h3 style={{ fontSize: 17 }}>Call 1300 717 433</h3>
-              <p>Or email info@logiqon.com.au</p>
-            </div>
-          </>
-        )}
-      </div>
+          )}
+        </div>
+
+        <div className="lq-card p-6">
+          <h3 className="text-lg font-bold text-ink">Prefer to talk first?</h3>
+          <ul className="mt-4 grid gap-1">
+            <li>
+              <a href={COMPANY.phoneHref} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-slate-50">
+                <Phone className="h-[18px] w-[18px] text-brand-600" aria-hidden="true" />
+                {COMPANY.phone}
+              </a>
+            </li>
+            <li>
+              <a href={`mailto:${COMPANY.email}`} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-slate-50">
+                <Mail className="h-[18px] w-[18px] text-brand-600" aria-hidden="true" />
+                {COMPANY.email}
+              </a>
+            </li>
+          </ul>
+          <div className="mt-4 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {COMPANY.locations.map((l) => (
+              <address key={l.key} className="flex gap-3 text-[15px] not-italic leading-relaxed text-slate-600">
+                <MapPin className="mt-1 h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden="true" />
+                <span>
+                  <strong className="block text-ink">
+                    {l.label} <span className="font-normal text-slate-500">· {l.role}</span>
+                  </strong>
+                  {l.address.join(", ")}
+                </span>
+              </address>
+            ))}
+          </div>
+        </div>
+      </aside>
     </div>
   );
 }

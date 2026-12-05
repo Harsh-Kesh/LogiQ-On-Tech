@@ -3,9 +3,8 @@
 import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import Logo from "@/components/site/Logo";
 import Link from "next/link";
-import { getAssetPath } from "@/lib/nav";
 import { Eye, EyeOff } from "lucide-react";
 import { emailError } from "@/lib/validation";
 
@@ -170,14 +169,7 @@ export default function LoginView() {
             </Link>
 
             <div>
-              <Image
-                src={getAssetPath("/images/logo.png")}
-                alt="LogiQ-On Logo"
-                width={130}
-                height={36}
-                style={{ height: 36, width: "auto", objectFit: "contain" }}
-                priority
-              />
+              <Logo />
             </div>
           </div>
 
@@ -272,7 +264,7 @@ export default function LoginView() {
           </div>
 
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            © 2026 LogiQ-On Ecosystem. All rights reserved.
+            © 2026 Logiqon. All rights reserved.
           </div>
         </div>
 
@@ -289,7 +281,7 @@ export default function LoginView() {
           <div>
             <div style={{ marginBottom: 6 }}>
               <h1 style={{ fontSize: 28, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em", margin: 0 }}>
-                Sign In to LogiQ-On
+                Sign In to Logiqon
               </h1>
             </div>
             <p style={{ fontSize: 13.5, color: "#64748b", margin: "0 0 20px 0" }}>
@@ -491,7 +483,7 @@ export default function LoginView() {
           </div>
 
           <div style={{ fontSize: 12, color: "#94a3b8", textAlign: "center", borderTop: "1px solid #f1f5f9", paddingTop: 16, marginTop: 24 }}>
-            Secure Platform Owner Access • LogiQ-On 2026
+            Secure Platform Owner Access • Logiqon 2026
           </div>
         </div>
       </div>

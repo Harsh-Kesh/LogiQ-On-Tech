@@ -1,4 +1,6 @@
 /** @type {import('tailwindcss').Config} */
+const colors = require('tailwindcss/colors');
+
 module.exports = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -26,11 +28,28 @@ module.exports = {
         'status-error': 'var(--color-status-error, #EF4444)',
         'status-warning': 'var(--color-status-warning, #F59E0B)',
         'status-info': 'var(--color-status-info, #5770FF)',
+        // Public site (Logiqon) palette — see docs/design-system.md
+        ink: { DEFAULT: '#0A0F1F', 950: '#05070F', 900: '#0A0F1F', 800: '#111933', 700: '#1B2547', 600: '#2A3762' },
+        brand: colors.indigo,
+        signal: colors.cyan,
+        ember: colors.orange,
       },
       fontFamily: {
         display: ['Space Grotesk', 'Hanken Grotesk', 'sans-serif'],
         body: ['Inter', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
+        heading: ['var(--ff-heading)', 'var(--ff-body)', 'system-ui', 'sans-serif'],
+        text: ['var(--ff-body)', 'system-ui', 'sans-serif'],
+      },
+      keyframes: {
+        marquee: { from: { transform: 'translateX(0)' }, to: { transform: 'translateX(-50%)' } },
+        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-14px)' } },
+        'grid-flow': { from: { backgroundPosition: '0 0' }, to: { backgroundPosition: '0 64px' } },
+      },
+      animation: {
+        marquee: 'marquee var(--marquee-duration, 40s) linear infinite',
+        float: 'float 6s ease-in-out infinite',
+        'grid-flow': 'grid-flow 3s linear infinite',
       },
     },
   },

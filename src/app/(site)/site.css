@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Logiqon public site — scoped to .lq (set in src/app/(site)/layout.tsx), so
+   the dashboard keeps its own styles. Tokens + rules: docs/design-system.md
+   ========================================================================== */
+
+.lq {
+  --lq-ink: #0a0f1f;
+  --lq-text: #334155;      /* slate-700, body copy on light */
+  --lq-muted: #64748b;     /* slate-500, meta text (4.7:1 on white) */
+  --lq-line: #e2e8f0;      /* slate-200 */
+  --lq-brand: #4f46e5;     /* indigo-600 */
+  --lq-signal: #22d3ee;    /* cyan-400, accents on dark */
+  --lq-grad: linear-gradient(100deg, #6366f1 0%, #3b82f6 48%, #22d3ee 100%);
+  --lq-header-h: 72px;
+
+  font-family: var(--ff-body), system-ui, sans-serif;
+  color: var(--lq-ink);
+  font-size: 16px;
+  line-height: 1.6;
+  background: #fff;
+  overflow-x: clip;
+}
+
+.lq h1, .lq h2, .lq h3, .lq h4, .lq h5 {
+  font-family: var(--ff-heading), var(--ff-body), system-ui, sans-serif;
+  color: inherit;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.lq ::selection { background: #c7d2fe; color: #0a0f1f; }
+.lq :focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- Layout ---------- */
+.lq-container { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 20px; }
+@media (min-width: 640px) { .lq-container { padding-inline: 28px; } }
+@media (min-width: 1024px) { .lq-container { padding-inline: 40px; } }
+
+.lq-section { padding-block: clamp(56px, 7vw, 96px); }
+.lq-section-sm { padding-block: clamp(40px, 5vw, 64px); }
+
+/* ---------- Type scale ---------- */
+.lq-h1 { font-size: clamp(2.5rem, 1.55rem + 3.9vw, 5rem); line-height: 1.03; font-weight: 800; letter-spacing: -0.035em; }
+.lq-h2 { font-size: clamp(2rem, 1.45rem + 2.2vw, 3.25rem); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em; }
+.lq-h3 { font-size: clamp(1.25rem, 1.1rem + 0.55vw, 1.625rem); line-height: 1.25; font-weight: 700; }
+.lq-lead { font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.6; color: var(--lq-text); }
+.lq-dark .lq-lead, .lq-lead.on-dark { color: rgb(226 232 240 / 0.86); }
+
+.lq-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: var(--ff-heading), sans-serif;
+  font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--lq-brand);
+}
+.lq-eyebrow::before {
+  content: ""; width: 22px; height: 2px; border-radius: 2px; background: var(--lq-grad);
+}
+.lq-dark .lq-eyebrow { color: var(--lq-signal); }
+
+.lq-gradient-text {
+  background: var(--lq-grad);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
+
+/* ---------- Surfaces ---------- */
+.lq-dark { background: var(--lq-ink); color: #fff; }
+
+/* Faint blueprint grid for dark sections */
+.lq-grid-bg {
+  background-image:
+    linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* 3D receding floor grid (absolute, put inside a relative dark section) */
+.lq-floor {
+  position: absolute; left: -50%; right: -50%; bottom: -10%; height: 70%;
+  transform: perspective(700px) rotateX(62deg);
+  transform-origin: 50% 100%;
+  background-image:
+    linear-gradient(rgb(99 102 241 / 0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(99 102 241 / 0.35) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to top, black 10%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, black 10%, transparent 85%);
+  animation: grid-flow 3s linear infinite;
+  pointer-events: none;
+}
+@keyframes grid-flow { from { background-position: 0 0; } to { background-position: 0 64px; } }
+
+/* Soft colour glows */
+.lq-glow { position: absolute; border-radius: 9999px; filter: blur(80px); pointer-events: none; opacity: 0.55; }
+
+.lq-card {
+  background: #fff; border: 1px solid var(--lq-line); border-radius: 24px;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 18px 40px -24px rgb(15 23 42 / 0.18);
+}
+.lq-glass {
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+}
+
+/* ---------- Buttons ---------- */
+.lq-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 24px; border-radius: 9999px;
+  font-family: var(--ff-heading), sans-serif; font-size: 15px; font-weight: 700; letter-spacing: -0.005em;
+  white-space: nowrap; cursor: pointer;
+  transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.lq-btn:active { transform: scale(0.97); }
+.lq-btn svg { width: 18px; height: 18px; transition: transform 200ms ease; }
+.lq-btn:hover svg.lq-arrow { transform: translateX(3px); }
+
+.lq-btn-primary {
+  color: #fff; background: linear-gradient(100deg, #4f46e5, #2563eb 60%, #0891b2);
+  box-shadow: 0 10px 30px -10px rgb(79 70 229 / 0.65), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.lq-btn-primary:hover { box-shadow: 0 16px 40px -12px rgb(79 70 229 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.25); transform: translateY(-1px); }
+
+.lq-btn-ghost { color: #fff; border: 1px solid rgb(255 255 255 / 0.28); background: rgb(255 255 255 / 0.06); backdrop-filter: blur(8px); }
+.lq-btn-ghost:hover { background: rgb(255 255 255 / 0.14); border-color: rgb(255 255 255 / 0.5); }
+
+.lq-btn-outline { color: var(--lq-ink); border: 1px solid #cbd5e1; background: #fff; }
+.lq-btn-outline:hover { border-color: var(--lq-ink); }
+
+.lq-btn-dark { color: #fff; background: var(--lq-ink); }
+.lq-btn-dark:hover { background: #1b2547; transform: translateY(-1px); }
+
+.lq-btn-sm { min-height: 40px; padding: 0 16px; font-size: 14px; }
+
+/* Text link with animated underline */
+.lq-link {
+  display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-family: var(--ff-heading), sans-serif;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 250ms ease;
+  padding-bottom: 2px;
+}
+.lq-link:hover { background-size: 100% 2px; }
+
+/* ---------- Chips ---------- */
+.lq-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 9999px;
+  font-size: 13px; font-weight: 600; line-height: 1.2;
+  background: #eef2ff; color: #3730a3; border: 1px solid #e0e7ff;
+}
+.lq-dark .lq-chip { background: rgb(255 255 255 / 0.07); color: #e2e8f0; border-color: rgb(255 255 255 / 0.12); }
+
+/* ---------- Marquee ---------- */
+.lq-marquee { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.lq-marquee-wrap:hover .lq-marquee { animation-play-state: paused; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Hide scrollbars on horizontal scrollers (still scrollable / swipeable) */
+.lq-noscroll { scrollbar-width: none; }
+.lq-noscroll::-webkit-scrollbar { display: none; }
+
+/* Partner carousel card: curves away from the centre (JS sets --d signed, --a absolute) */
+.lq-coverflow {
+  transform: perspective(1200px) rotateY(calc(var(--d) * -22deg)) scale(calc(1 - var(--a) * 0.09));
+  opacity: calc(1 - var(--a) * 0.28);
+  transition: box-shadow 500ms ease;
+  will-change: transform;
+}
+
+/* ---------- Motion safety ---------- */
+/* Above-the-fold entrances run in CSS so they play before hydration (no blank hero while JS loads). */
+@keyframes lq-word-up { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes lq-fade-up { from { opacity: 0; transform: translateY(var(--lq-y, 24px)); } to { opacity: 1; transform: none; } }
+.lq-anim-word { animation: lq-word-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.lq-anim-in { animation: lq-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .lq *, .lq *::before, .lq *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

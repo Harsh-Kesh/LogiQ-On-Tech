@@ -1,7 +1,7 @@
 import LoginView from "@/components/auth/LoginView";
 
 export const metadata = {
-  title: "Sign In — LogiQ-On Tech Platform",
+  title: "Sign In",
   description: "Unified multi-tenant login portal for Platform Owners, Vendors, and Warehouse Operators.",
 };
 

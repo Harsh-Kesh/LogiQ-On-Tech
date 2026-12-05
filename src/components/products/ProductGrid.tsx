@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { ArrowRight, Check, Package, PackageSearch, ShoppingCart } from 'lucide-react';
 import { getAssetPath } from '@/lib/nav';
 import { useCart } from '@/components/store/CartContext';
 import type { PublicProduct } from '@/lib/store-catalog';
@@ -41,6 +42,39 @@ interface ProductGridProps {
   hideTypeFilter?: boolean;
 }
 
+const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3';
+const CARD =
+  'group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_50px_-28px_rgba(15,23,42,0.35)]';
+const MEDIA = 'relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-slate-50 to-slate-100';
+const IMG = 'absolute inset-0 h-full w-full object-contain p-8 transition-transform duration-500 group-hover:scale-105';
+const KICKER = 'mb-2 block text-[13px] font-bold uppercase tracking-[0.12em] text-brand-600';
+
+/** Placeholder cards with the same footprint as the real grid, so nothing jumps when products load. */
+export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
+  return (
+    <div role="status" aria-live="polite">
+      <span className="sr-only">Loading products…</span>
+      <div className={GRID} aria-hidden="true">
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
+            <div className="aspect-[4/3] animate-pulse bg-slate-100" />
+            <div className="space-y-3 border-t border-slate-100 p-6">
+              <div className="h-3 w-24 animate-pulse rounded-full bg-slate-100" />
+              <div className="h-5 w-3/4 animate-pulse rounded-full bg-slate-200" />
+              <div className="h-4 w-full animate-pulse rounded-full bg-slate-100" />
+              <div className="h-4 w-2/3 animate-pulse rounded-full bg-slate-100" />
+              <div className="flex items-center justify-between pt-3">
+                <div className="h-6 w-24 animate-pulse rounded-full bg-slate-200" />
+                <div className="h-12 w-36 animate-pulse rounded-full bg-slate-200" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function ProductGrid({ products, supplementary = [], hideTypeFilter = false }: ProductGridProps) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const { addItem } = useCart();
@@ -72,16 +106,18 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
   return (
     <div>
       {!hideTypeFilter && categories.length > 1 && (
-        <div className="flex flex-wrap gap-2 mb-10">
+        <div className="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter by type">
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
-              className={
+              aria-pressed={cat === activeCategory}
+              className={`min-h-[44px] rounded-full px-5 text-sm font-semibold transition-colors ${
                 cat === activeCategory
-                  ? 'px-4 py-2 rounded-full text-label-sm font-bold bg-slate-950 text-white transition-colors'
-                  : 'px-4 py-2 rounded-full text-label-sm font-bold bg-white border border-outline-variant text-on-surface-variant hover:border-indigo-400 transition-colors'
-              }
+                  ? 'bg-ink text-white'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:border-brand-300 hover:text-brand-700'
+              }`}
             >
               {cat}
             </button>
@@ -89,90 +125,89 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className={GRID}>
         {filtered.map((product) => {
           const detailHref = `/products/shop/product/${encodeURIComponent(product.sku)}`;
+          const added = justAdded === product.sku;
           return (
-            <div key={product.sku} className="bg-white border border-outline-variant rounded-2xl overflow-hidden group hover:border-indigo-300 hover:shadow-lg transition-all flex flex-col">
-              <Link href={detailHref} className="relative h-52 bg-surface-container-low block">
+            <article key={product.sku} className={CARD}>
+              <Link href={detailHref} className={MEDIA} tabIndex={-1}>
                 {product.storeImages[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={resolveImageSrc(product.storeImages[0])}
-                    alt={product.itemName}
-                    className="absolute inset-0 w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-500"
-                  />
+                  <img src={resolveImageSrc(product.storeImages[0])} alt={product.itemName} loading="lazy" className={IMG} />
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-4xl text-slate-300">inventory_2</span>
+                    <Package className="h-12 w-12 text-slate-300" aria-hidden="true" />
                   </div>
                 )}
                 {product.quantityAvailable <= 0 && (
-                  <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wide bg-rose-50 text-rose-700 border border-rose-200 px-2 py-1 rounded-full">
+                  <span className="absolute right-4 top-4 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-[13px] font-semibold text-amber-800">
                     Enquire
                   </span>
                 )}
               </Link>
-              <div className="p-6 border-t border-outline-variant flex flex-col flex-1">
-                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest block mb-2">
+              <div className="flex flex-1 flex-col border-t border-slate-100 p-6">
+                <span className={KICKER}>
                   {product.attributes?.Brand || product.categoryName}
                   {product.attributes?.Type ? ` · ${product.attributes.Type}` : ''}
                 </span>
-                <Link href={detailHref}>
-                  <h3 className="text-headline-sm font-headline-sm text-on-background mb-2 hover:text-indigo-600 transition-colors">{product.itemName}</h3>
-                </Link>
-                <p className="text-body-sm text-on-surface-variant mb-4 leading-snug flex-1">{product.storeDescription}</p>
-                <div className="flex items-center justify-between gap-3 mt-auto">
-                  <div>
-                    <span className="text-lg font-extrabold text-slate-950">
-                      {product.currency} {product.sellingPrice.toFixed(2)}
-                    </span>
-                    <Link href={detailHref} className="block text-[10px] text-indigo-600 hover:underline mt-0.5">View details →</Link>
+                <h3 className="font-heading text-lg font-bold leading-snug text-ink">
+                  <Link href={detailHref} className="transition-colors hover:text-brand-700">
+                    {product.itemName}
+                  </Link>
+                </h3>
+                <p className="mb-5 mt-2 line-clamp-3 flex-1 text-[15px] leading-relaxed text-slate-600">{product.storeDescription}</p>
+                <div className="mt-auto flex items-end justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="font-heading text-xl font-extrabold tabular-nums text-ink">
+                      <span className="mr-1 text-sm font-semibold text-slate-500">{product.currency}</span>
+                      {product.sellingPrice.toFixed(2)}
+                    </p>
+                    <Link href={detailHref} className="lq-link mt-0.5 text-sm text-brand-700">
+                      View details <span className="sr-only">for {product.itemName}</span>
+                    </Link>
                   </div>
                   <button
+                    type="button"
                     onClick={() => handleAdd(product)}
-                    className={`px-4 py-2 rounded-full text-label-sm font-bold transition-colors whitespace-nowrap ${
-                      justAdded === product.sku ? 'bg-emerald-600 text-white' : 'bg-slate-950 text-white hover:bg-indigo-600'
-                    }`}
-                    style={{ color: '#ffffff' }}
+                    className={`lq-btn shrink-0 !px-5 ${added ? 'bg-emerald-600 text-white' : 'lq-btn-dark'}`}
                   >
-                    {justAdded === product.sku ? 'Added ✓' : product.quantityAvailable <= 0 ? 'Add Anyway' : 'Add to Cart'}
+                    {added ? <Check aria-hidden="true" /> : <ShoppingCart aria-hidden="true" />}
+                    {added ? 'Added' : product.quantityAvailable <= 0 ? 'Add anyway' : 'Add to cart'}
+                    <span className="sr-only">: {product.itemName}</span>
                   </button>
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
 
         {supplementary.map((item) => (
-          <div key={item.id} className="bg-white border border-outline-variant rounded-2xl overflow-hidden group hover:border-indigo-300 hover:shadow-lg transition-all flex flex-col">
-            <div className="relative h-52 bg-surface-container-low">
+          <article key={item.id} className={CARD}>
+            <div className={MEDIA}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={resolveImageSrc(item.image)}
-                alt={item.title}
-                className="absolute inset-0 w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-500"
-              />
+              <img src={resolveImageSrc(item.image)} alt={item.title} loading="lazy" className={IMG} />
             </div>
-            <div className="p-6 border-t border-outline-variant flex flex-col flex-1">
-              {item.brand && (
-                <span className="text-[10px] font-bold text-indigo-600 uppercase tracking-widest block mb-2">{item.brand}</span>
-              )}
-              <h3 className="text-headline-sm font-headline-sm text-on-background mb-2">{item.title}</h3>
-              <p className="text-body-sm text-on-surface-variant mb-4 leading-snug flex-1">{item.description}</p>
-              <Link
-                href={item.href}
-                className="text-label-sm font-bold text-indigo-600 flex items-center gap-1 w-fit hover:gap-2 transition-all mt-auto"
-              >
-                {item.ctaLabel ?? 'Learn More'} <span className="material-symbols-outlined text-sm">arrow_forward</span>
+            <div className="flex flex-1 flex-col border-t border-slate-100 p-6">
+              {item.brand && <span className={KICKER}>{item.brand}</span>}
+              <h3 className="font-heading text-lg font-bold leading-snug text-ink">{item.title}</h3>
+              <p className="mb-5 mt-2 flex-1 text-[15px] leading-relaxed text-slate-600">{item.description}</p>
+              <Link href={item.href} className="lq-link mt-auto w-fit text-[15px] text-brand-700">
+                {item.ctaLabel ?? 'Learn More'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
-          </div>
+          </article>
         ))}
       </div>
 
       {filtered.length === 0 && supplementary.length === 0 && (
-        <p className="text-center text-on-surface-variant py-16">No products are available in this category right now.</p>
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+          <PackageSearch className="mx-auto h-12 w-12 text-slate-300" aria-hidden="true" />
+          <p className="mt-4 font-heading text-lg font-bold text-ink">Nothing to show here yet</p>
+          <p className="mx-auto mt-1 max-w-md text-[15px] text-slate-600">
+            No products are available in this category right now.
+          </p>
+        </div>
       )}
     </div>
   );

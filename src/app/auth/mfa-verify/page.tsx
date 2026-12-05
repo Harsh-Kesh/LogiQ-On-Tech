@@ -2,9 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
+import Logo from "@/components/site/Logo";
 import Link from "next/link";
-import { getAssetPath } from "@/lib/nav";
 import { ShieldCheck } from "lucide-react";
 
 export default function MFAVerifyPage() {
@@ -112,14 +111,7 @@ export default function MFAVerifyPage() {
             </Link>
 
             <div>
-              <Image
-                src={getAssetPath("/images/logo.png")}
-                alt="LogiQ-On Logo"
-                width={140}
-                height={40}
-                style={{ height: 40, width: "auto", objectFit: "contain" }}
-                priority
-              />
+              <Logo />
             </div>
           </div>
 
@@ -150,7 +142,7 @@ export default function MFAVerifyPage() {
           </div>
 
           <div style={{ fontSize: 12, color: "#94a3b8" }}>
-            © 2026 LogiQ-On Ecosystem. All rights reserved.
+            © 2026 Logiqon. All rights reserved.
           </div>
         </div>
 
