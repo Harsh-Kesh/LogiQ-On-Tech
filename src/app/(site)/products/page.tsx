@@ -14,7 +14,7 @@ import { getPublishedCategories } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Products",
   description:
-    "Barcode scanners, rugged mobile computers, RFID, wireless networks, label printers and digital displays, supplied, installed and supported by Logiqon.",
+    "Barcode scanners, rugged mobile computers, RFID, wireless networks, label printers and digital displays, supplied, installed and supported by LogiQ-On Tech.",
 };
 
 // Store category slugs already covered by a card below, so a published item under one of

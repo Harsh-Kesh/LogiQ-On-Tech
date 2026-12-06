@@ -11,7 +11,7 @@ import SolutionsExplorer from "./SolutionsExplorer";
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Logiqon solutions: Zebra Intelligent Cabinets, stocktaking software, SOLUM electronic shelf labels, BLE and RTLS asset tracking, and gStore retail RFID, plus MDM and terminal emulation deployment.",
+    "LogiQ-On Tech solutions: Zebra Intelligent Cabinets, stocktaking software, SOLUM electronic shelf labels, BLE and RTLS asset tracking, and gStore retail RFID, plus MDM and terminal emulation deployment.",
 };
 
 const SERVICES = [
@@ -40,7 +40,7 @@ export default function SolutionsPage() {
         eyebrow="Solutions"
         title="Technology that fits"
         highlight="the way you work."
-        lede="Hardware, software and services from Logiqon, chosen for your operation and deployed by our own team: from smart device cabinets to item-level RFID in store."
+        lede="Hardware, software and services from LogiQ-On Tech, chosen for your operation and deployed by our own team: from smart device cabinets to item-level RFID in store."
         crumbs={[{ label: "Solutions" }]}
       >
         <a href="#explore" className="lq-btn lq-btn-primary">
@@ -71,7 +71,7 @@ export default function SolutionsPage() {
             eyebrow="Deployment services"
             title="Devices that arrive ready,"
             highlight="and stay that way."
-            lede="Hardware is only half the job. Logiqon deploys Mobile Device Management and Terminal Emulation so your fleet is secure, consistent and easy to use from day one."
+            lede="Hardware is only half the job. LogiQ-On Tech deploys Mobile Device Management and Terminal Emulation so your fleet is secure, consistent and easy to use from day one."
           />
           <Stagger className="grid gap-5 sm:grid-cols-2">
             {SERVICES.map((s) => (

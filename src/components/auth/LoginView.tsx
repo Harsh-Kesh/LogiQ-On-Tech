@@ -71,7 +71,7 @@ export default function LoginView() {
   }
 
   return (
-    <AuthShell title="Sign in" subtitle="Use your Logiqon console account.">
+    <AuthShell title="Sign in" subtitle="Use your LogiQ-On Tech console account.">
       {notice && !errorMsg && <AuthAlert tone="success">{notice}</AuthAlert>}
       {errorMsg && <AuthAlert tone="error">{errorMsg}</AuthAlert>}
       <form onSubmit={handleSubmit} noValidate className="space-y-5">

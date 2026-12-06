@@ -19,7 +19,7 @@ const inter = localFont({
   variable: '--ff-body',
 });
 
-// Public-site headings (Logiqon redesign). Loaded here so the logo renders the same in the dashboard.
+// Public-site headings (LogiQ-On Tech redesign). Loaded here so the logo renders the same in the dashboard.
 const plusJakarta = localFont({
   src: './fonts/PlusJakartaSans-latin.woff2',
   weight: '200 800',
@@ -36,8 +36,8 @@ const plexMono = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: 'Logiqon — Supply Chain, Warehouse & Retail Technology',
-    template: '%s — Logiqon',
+    default: 'LogiQ-On Tech — Supply Chain, Warehouse & Retail Technology',
+    template: '%s — LogiQ-On Tech',
   },
   description: "Bespoke barcode, RFID, wireless, and digital signage technology for warehouses, retail, and logistics operations across Australia.",
 };

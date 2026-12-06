@@ -33,12 +33,12 @@ export default function AuthShell({
           }}
         />
         <div className="relative">
-          <Link href="/" aria-label="Logiqon home" className="inline-flex">
-            <Logo tone="light" />
+          <Link href="/" aria-label="LogiQ-On Tech home" className="inline-flex">
+            <Logo className="h-16" />
           </Link>
         </div>
         <div className="relative max-w-md">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-signal-300">Logiqon console</p>
+          <p className="text-sm font-semibold text-signal-300">LogiQ-On Tech console</p>
           <h2 className="mt-3 font-heading text-4xl font-extrabold leading-tight tracking-tight text-white">
             Every order, from checkout to delivery.
           </h2>
@@ -53,14 +53,14 @@ export default function AuthShell({
             ))}
           </ul>
         </div>
-        <p className="relative text-sm text-white/50">© {new Date().getFullYear()} Logiqon</p>
+        <p className="relative text-sm text-white/50">© {new Date().getFullYear()} LogiQ-On Tech</p>
       </aside>
 
       {/* Form panel */}
       <main className="flex flex-col px-5 py-6 sm:px-10 lg:px-16">
         <div className="flex items-center justify-between">
-          <Link href="/" aria-label="Logiqon home" className="inline-flex lg:hidden">
-            <Logo />
+          <Link href="/" aria-label="LogiQ-On Tech home" className="inline-flex lg:hidden">
+            <Logo className="h-12" />
           </Link>
           <Link
             href="/"

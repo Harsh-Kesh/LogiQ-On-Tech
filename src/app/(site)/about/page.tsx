@@ -11,13 +11,13 @@ import { PARTNER_LOGOS } from "@/lib/data/partners";
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "Since 2020 Logiqon has delivered tailored barcode, RFID, wireless and mobile technology for supply chain, retail, logistics and warehousing businesses across Australia and New Zealand.",
+    "Since 2020 LogiQ-On Tech has delivered tailored barcode, RFID, wireless and mobile technology for supply chain, retail, logistics and warehousing businesses across Australia and New Zealand.",
 };
 
 const PILLARS = [
   {
     icon: Handshake,
-    title: "The Logiqon difference",
+    title: "The LogiQ-On Tech difference",
     body: "We respect our clients and partners, and we work as one team with hardware makers, solution specialists and software developers. The goal is simple: solutions that are efficient and productive from day one.",
     chips: ["Collaborative", "Partner-agnostic", "Productive from day one"],
   },
@@ -42,7 +42,7 @@ export default function AboutPage() {
         eyebrow="About Us"
         title="Tailored technology for"
         highlight="Australian supply chains."
-        lede={`Since ${COMPANY.since}, Logiqon has helped supply chain, retail, logistics and warehousing businesses run on technology built around the way they work.`}
+        lede={`Since ${COMPANY.since}, LogiQ-On Tech has helped supply chain, retail, logistics and warehousing businesses run on technology built around the way they work.`}
         image="/images/photos/about-team.jpg"
         imageAlt="Two colleagues talking through a plan on a warehouse floor"
         crumbs={[{ label: "About Us" }]}
@@ -78,7 +78,7 @@ export default function AboutPage() {
             />
             <Reveal delay={0.1}>
               <p className="mt-8 text-[17px] leading-relaxed text-slate-600">
-                Logiqon is a services and products provider for supply chain and logistics. We source, install and
+                LogiQ-On Tech is a services and products provider for supply chain and logistics. We source, install and
                 support barcode scanning, rugged mobile computers, RFID, label printing, digital displays and the
                 wireless networks that tie them together — and we measure ourselves by our clients&apos; success and
                 growth.

@@ -10,7 +10,7 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Digital Display Solutions",
   description:
-    "Interactive flat panels, wireless collaboration, digital signage and projectors for corporate, education and retail, with consulting and installation from Logiqon.",
+    "Interactive flat panels, wireless collaboration, digital signage and projectors for corporate, education and retail, with consulting and installation from LogiQ-On Tech.",
 };
 
 const RANGE: RangeItem[] = [

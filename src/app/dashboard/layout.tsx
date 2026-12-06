@@ -135,8 +135,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   const sidebar = (
     <div className="lqa-sidebar flex h-full flex-col text-white">
-      <div className="flex h-16 shrink-0 items-center gap-3 px-5">
-        <Brand tone="light" />
+      <div className="flex h-20 shrink-0 items-center gap-3 px-5">
+        <Brand className="h-14" />
       </div>
 
       <nav aria-label="Console" className="lqa-scroll flex-1 space-y-6 overflow-y-auto px-3 py-4">
@@ -247,7 +247,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             {/* Phones: logo instead of a squashed breadcrumb (each page has its own title). */}
             <div className="flex-1 sm:hidden">
-              <Brand />
+              <Brand className="h-12" />
             </div>
             <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 sm:block">
               <ol className="flex items-center gap-1.5 text-sm">

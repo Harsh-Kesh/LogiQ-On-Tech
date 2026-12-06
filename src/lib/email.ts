@@ -12,7 +12,7 @@ import { graph, graphConfigured, mailboxPath, senderMailbox, toRecipients } from
 const BRAND_GRADIENT = 'linear-gradient(90deg, #4C3AE3 0%, #06B6D4 100%)';
 // Same env var the Stripe checkout success_url already relies on — Railway sets
 // it to the real production domain, so this resolves correctly once deployed.
-const LOGO_URL = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/images/logo.png`;
+const LOGO_URL = `${process.env.NEXTAUTH_URL || 'http://localhost:3000'}/brand/logiq-on-tech-logo.png`;
 const INK = '#0f172a';
 const MUTED = '#64748b';
 const FAINT = '#94a3b8';
@@ -125,7 +125,7 @@ export function renderEmailShell(opts: {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 32px 4px">
           <tr>
             <td>
-              <img src="${LOGO_URL}" alt="LogiQ-On Tech" height="28" style="height:28px;width:auto;display:block" />
+              <img src="${LOGO_URL}" alt="LogiQ-On Tech" width="102" height="48" style="height:48px;width:auto;display:block" />
             </td>
             ${opts.eyebrow ? `<td style="text-align:right;font-size:10.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${FAINT}">${opts.eyebrow}</td>` : ''}
           </tr>

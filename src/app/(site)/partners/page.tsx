@@ -11,7 +11,7 @@ import PartnerDirectory from "./PartnerDirectory";
 export const metadata: Metadata = {
   title: "Partners",
   description:
-    "Logiqon works with leading hardware makers, solution specialists and software developers, including Zebra, Honeywell, GreyOrange, Impinj, SOLUM and SOTI, so clients get one accountable partner.",
+    "LogiQ-On Tech works with leading hardware makers, solution specialists and software developers, including Zebra, Honeywell, GreyOrange, Impinj, SOLUM and SOTI, so clients get one accountable partner.",
 };
 
 const logo = (name: string) => PARTNER_LOGOS.find((p) => p.name === name);
@@ -44,7 +44,7 @@ export default function PartnersPage() {
         eyebrow="Partners"
         title="Leading brands,"
         highlight="one accountable partner."
-        lede="Logiqon works with leading hardware makers, solution specialists and software developers, so you get the right technology for the job and one team that answers for all of it."
+        lede="LogiQ-On Tech works with leading hardware makers, solution specialists and software developers, so you get the right technology for the job and one team that answers for all of it."
         image="/images/pexels/partners-server-hardware.jpg"
         imageAlt="Network and server hardware in a data centre rack"
         crumbs={[{ label: "Partners" }]}

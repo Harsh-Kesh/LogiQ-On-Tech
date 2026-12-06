@@ -11,7 +11,7 @@ import { FeatureTabs, LoopVideo } from "./GstoreClient";
 export const metadata: Metadata = {
   title: "gStore by GreyOrange | Retail RFID",
   description:
-    "gStore by GreyOrange, delivered in Australia and New Zealand by Logiqon: RFID-powered, AI-driven store inventory with real-time visibility, smart replenishment and faster fulfilment.",
+    "gStore by GreyOrange, delivered in Australia and New Zealand by LogiQ-On Tech: RFID-powered, AI-driven store inventory with real-time visibility, smart replenishment and faster fulfilment.",
 };
 
 const AI_POINTS = [
@@ -86,7 +86,7 @@ const ENTERPRISE = [
   },
 ];
 
-// Logiqon Buzz articles on retail RFID (their intro images carry no old branding).
+// LogiQ-On Buzz articles on retail RFID (their intro images carry no old branding).
 const READING = BUZZ_POSTS.filter((p) => p.id === 510 || p.id === 501);
 
 const warmEyebrow = "font-heading text-[13px] font-bold uppercase tracking-[0.14em] text-ember-700";
@@ -98,7 +98,7 @@ export default function GstoreGreyOrangePage() {
         eyebrow="Retail RFID · gStore by GreyOrange"
         title="Your inventory is about to get way more"
         highlight="intelligent."
-        lede="gStore is the unified retail SaaS app that makes inventory self-aware and RFID-enabled stores autonomous. Logiqon partners with GreyOrange to bring it to retailers in Australia and New Zealand."
+        lede="gStore is the unified retail SaaS app that makes inventory self-aware and RFID-enabled stores autonomous. LogiQ-On Tech partners with GreyOrange to bring it to retailers in Australia and New Zealand."
         image="/scraped/images/gstore/Readyset_1.jpg"
         imageAlt="Store associate using gStore on a tablet, with product stock and locations shown on screen"
         crumbs={[{ label: "Solutions", href: "/solutions" }, { label: "gStore by GreyOrange" }]}
@@ -340,7 +340,7 @@ export default function GstoreGreyOrangePage() {
                       />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col py-2 pr-2">
-                      <span className="text-xs font-bold uppercase tracking-wider text-ember-700">Logiqon Buzz · {p.tag}</span>
+                      <span className="text-xs font-bold uppercase tracking-wider text-ember-700">LogiQ-On Buzz · {p.tag}</span>
                       <span className="mt-1.5 font-heading text-lg font-bold leading-snug text-ink">{p.title}</span>
                       <span className="mt-1.5 text-[15px] leading-relaxed text-slate-600">{p.teaser}</span>
                       <span className="mt-auto inline-flex items-center gap-1.5 pt-3 text-sm font-bold text-ink">

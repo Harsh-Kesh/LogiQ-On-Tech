@@ -58,11 +58,11 @@ export default function Footer() {
         </div>
       )}
 
-      <div className="lq-container relative pb-8 pt-16 md:pt-20">
+      <div className="lq-container relative pb-10 pt-16 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-[1.5fr_repeat(4,1fr)] lg:gap-8">
           <div className="max-w-sm">
-            <Link href="/" className="group inline-block" aria-label="Logiqon home">
-              <Logo tone="light" />
+            <Link href="/" className="inline-block" aria-label={`${COMPANY.name} home`}>
+              <Logo className="h-20" />
             </Link>
             <p className="mt-5 text-[15px] leading-relaxed text-slate-300">
               Bespoke supply chain, warehouse and retail technology — sourced, installed and supported across Australia
@@ -73,7 +73,7 @@ export default function Footer() {
 
           {[{ heading: "Company", links: COMPANY_LINKS }, ...FOOTER_COLUMNS].map((col) => (
             <nav key={col.heading} aria-label={col.heading}>
-              <h3 className="font-heading text-sm font-bold uppercase tracking-[0.14em] text-white">{col.heading}</h3>
+              <h3 className="font-heading text-base font-bold text-white">{col.heading}</h3>
               <ul className="mt-5 space-y-3">
                 {col.links.map((l) => (
                   <li key={l.href}>
@@ -116,30 +116,24 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* Oversized wordmark */}
-      <div aria-hidden="true" className="relative select-none">
-        <p className="lq-container bg-[image:var(--lq-grad)] bg-clip-text pb-[0.12em] pt-6 text-center font-heading text-[clamp(4rem,17vw,15rem)] font-extrabold leading-[1.05] tracking-[-0.05em] text-transparent">
-          logiqon
-        </p>
-      </div>
-
       <div className="relative border-t border-white/10">
         <div className="lq-container flex flex-col items-start justify-between gap-4 py-6 text-sm text-slate-400 sm:flex-row sm:items-center">
           <p>
-            &copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved. Prices in AUD · Australia-wide service.
+            &copy; {new Date().getFullYear()} {COMPANY.legalName} · ABN {COMPANY.abn}
+            <span className="block text-slate-500 sm:inline sm:before:mx-2 sm:before:content-['·']">Prices in AUD, GST extra</span>
           </p>
           <div className="flex flex-wrap items-center gap-x-6">
             {/* Customers check out as guests; this is the owner's way into the console. */}
             <Link href="/auth/login" className="inline-flex min-h-[44px] items-center font-semibold text-slate-300 hover:text-white">
               Staff sign-in
             </Link>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-slate-300 hover:text-white"
-          >
-            Back to top <ArrowUp className="h-4 w-4" />
-          </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="inline-flex min-h-[44px] items-center gap-2 font-semibold text-slate-300 hover:text-white"
+            >
+              Back to top <ArrowUp className="h-4 w-4" />
+            </button>
           </div>
         </div>
       </div>

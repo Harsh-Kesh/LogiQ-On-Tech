@@ -12,7 +12,7 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Wireless Solutions",
   description:
-    "Wireless site surveys plus Wi-Fi access points, antennas and PoE switching from Cambium Networks, RUCKUS and Extreme Networks, designed by Logiqon for warehousing, logistics and supply chain.",
+    "Wireless site surveys plus Wi-Fi access points, antennas and PoE switching from Cambium Networks, RUCKUS and Extreme Networks, designed by LogiQ-On Tech for warehousing, logistics and supply chain.",
 };
 
 const RANGE: RangeItem[] = [

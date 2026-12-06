@@ -10,7 +10,7 @@ export const NAV_LINKS: NavLink[] = [
   { key: "about", label: "About Us", href: "/about" },
   { key: "shop", label: "Shop", href: "/products/shop" },
   { key: "industries", label: "Industries", href: "/industries" },
-  { key: "buzz", label: "Logiqon Buzz", href: "/buzz" },
+  { key: "buzz", label: "LogiQ-On Buzz", href: "/buzz" },
   { key: "contact", label: "Contact Us", href: "/contact" },
 ];
 

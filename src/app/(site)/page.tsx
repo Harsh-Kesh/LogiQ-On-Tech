@@ -22,9 +22,9 @@ import { SectionHeading } from "@/components/site/ui";
 import { AutoVideo, Counter, Magnetic, Parallax, Reveal, SplitWords, Stagger, StaggerItem, TiltCard } from "@/components/site/motion";
 
 export const metadata: Metadata = {
-  title: { absolute: "Logiqon — Supply Chain, Warehouse & Retail Technology" },
+  title: { absolute: "LogiQ-On Tech — Supply Chain, Warehouse & Retail Technology" },
   description:
-    "Logiqon sources, installs and supports barcode, RFID, wireless, mobile computing, label printing and digital display technology for Australian warehouses, logistics and retail.",
+    "LogiQ-On Tech sources, installs and supports barcode, RFID, wireless, mobile computing, label printing and digital display technology for Australian warehouses, logistics and retail.",
 };
 
 const CAPABILITIES = [
@@ -99,7 +99,7 @@ export default function HomePage() {
           />
           <Reveal immediate delay={0.55}>
             <p className="lq-lead mt-6 max-w-2xl">
-              Logiqon sources, installs and supports the barcode, RFID, wireless and mobile technology that keeps
+              LogiQ-On Tech sources, installs and supports the barcode, RFID, wireless and mobile technology that keeps
               Australian warehouses, logistics and retail moving — from the first discovery session to go-live and beyond.
             </p>
           </Reveal>
@@ -181,7 +181,7 @@ export default function HomePage() {
         alt="Warehouse team moving through a wide pallet-racking aisle"
         eyebrow="How we work"
         title="Client-led development,"
-        highlight="delivered by Logiqon."
+        highlight="delivered by LogiQ-On Tech."
         body="You set the vision for your operation. We bring the hardware, software and wireless expertise to make it real — and stay with you long after go-live."
       />
 
@@ -196,7 +196,7 @@ export default function HomePage() {
             />
             <Reveal delay={0.2} className="mt-8">
               <Link href="/about" className="lq-link text-ink">
-                Why Logiqon <ArrowRight className="h-4 w-4" />
+                Why LogiQ-On Tech <ArrowRight className="h-4 w-4" />
               </Link>
             </Reveal>
           </div>
@@ -274,7 +274,7 @@ export default function HomePage() {
             <Reveal delay={0.2}>
               <p className="lq-lead mt-5 max-w-xl !text-slate-700">
                 gStore by GreyOrange is the unified retail app that makes inventory self-aware and RFID-enabled stores
-                autonomous — like Google Maps for your store inventory. Logiqon brings it to Australia and New Zealand.
+                autonomous — like Google Maps for your store inventory. LogiQ-On Tech brings it to Australia and New Zealand.
               </p>
             </Reveal>
             <Stagger className="mt-9 grid grid-cols-3 gap-3">
@@ -348,7 +348,7 @@ export default function HomePage() {
       <section className="lq-section bg-white">
         <div className="lq-container">
           <SectionHeading
-            eyebrow="Logiqon Buzz"
+            eyebrow="LogiQ-On Buzz"
             title="News, stories &"
             highlight="Talking Tech."
             action={

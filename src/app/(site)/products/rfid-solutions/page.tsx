@@ -14,7 +14,7 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "RFID Solutions",
   description:
-    "Mobile and fixed RFID readers, antennas, RFID printers and tags, retail RFID with gStore and BLE/RTLS asset tracking, supplied by Logiqon across Australia and New Zealand.",
+    "Mobile and fixed RFID readers, antennas, RFID printers and tags, retail RFID with gStore and BLE/RTLS asset tracking, supplied by LogiQ-On Tech across Australia and New Zealand.",
 };
 
 const GSTORE_HREF = "/solutions/retail-rfid-solutions/gstore-greyorange";

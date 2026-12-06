@@ -13,9 +13,9 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Desktop & Industrial Label Printers",
   description:
-    "Compact desktop label printers from Bixolon, Honeywell and Zebra in direct thermal and thermal transfer, plus industrial, rugged mobile, speciality and point-of-sale printers, supplied and installed by Logiqon.",
+    "Compact desktop label printers from Bixolon, Honeywell and Zebra in direct thermal and thermal transfer, plus industrial, rugged mobile, speciality and point-of-sale printers, supplied and installed by LogiQ-On Tech.",
   openGraph: {
-    title: "Desktop & Industrial Label Printers — Logiqon",
+    title: "Desktop & Industrial Label Printers — LogiQ-On Tech",
     description:
       "Compare desktop barcode and label printers from leading manufacturers, with direct thermal and thermal transfer options for Australian businesses.",
     url: "https://logiqon.com.au/products/label-printing/desktop-printers",

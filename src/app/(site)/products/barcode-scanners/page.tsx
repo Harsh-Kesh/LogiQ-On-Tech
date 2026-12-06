@@ -10,7 +10,7 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Barcode Scanners",
   description:
-    "General purpose, rugged, portable, wearable and fixed-mount barcode scanners that read 1D barcodes and 2D/QR codes, supplied and supported by Logiqon across Australia.",
+    "General purpose, rugged, portable, wearable and fixed-mount barcode scanners that read 1D barcodes and 2D/QR codes, supplied and supported by LogiQ-On Tech across Australia.",
 };
 
 const RANGE: RangeItem[] = [

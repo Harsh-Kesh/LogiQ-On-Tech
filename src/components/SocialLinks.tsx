@@ -31,7 +31,7 @@ export default function SocialLinks({ className = "", tone = "dark" }: { classNa
             href={social.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Logiqon on ${social.label} (opens in a new tab)`}
+            aria-label={`LogiQ-On Tech on ${social.label} (opens in a new tab)`}
             className={`grid h-11 w-11 place-items-center rounded-full border transition-all duration-200 hover:-translate-y-0.5 ${
               tone === "light"
                 ? "border-white/15 bg-white/5 text-slate-200 hover:border-transparent hover:bg-gradient-to-br hover:from-brand-500 hover:to-signal-500 hover:text-white"

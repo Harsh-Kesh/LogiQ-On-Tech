@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { loadDispatchNotes } from '@/lib/dispatch-notes';
 import { guardPermission } from '@/lib/api-auth';
+import { COMPANY } from '@/lib/data/site';
 
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -57,7 +58,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
   <div class="header">
     <div>
-      <div class="logo">LogiQ-On <span>Tech</span></div>
+      <img src="/brand/logiq-on-tech-logo.svg" alt="${COMPANY.name}" style="height:56px;width:auto;display:block;margin-bottom:6px" />
       <div style="font-size:11px;color:#64748b;margin-top:4px;">Supply Chain & Warehouse Technology</div>
     </div>
     <div style="text-align:right;">

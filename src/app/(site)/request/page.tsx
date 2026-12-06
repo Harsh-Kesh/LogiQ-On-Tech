@@ -5,7 +5,7 @@ import RequestView from "@/components/forms/RequestView";
 
 export const metadata: Metadata = {
   title: "Request a Demo or Quote",
-  description: "Book a live demo or get a scoped quote for Logiqon's barcode, RFID, wireless and retail technology.",
+  description: "Book a live demo or get a scoped quote for LogiQ-On Tech's barcode, RFID, wireless and retail technology.",
 };
 
 export default function RequestPage() {

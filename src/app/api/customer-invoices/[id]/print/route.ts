@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { loadCustomerInvoices, updateCustomerInvoice } from '@/lib/customer-invoices';
 import { guardPermission } from '@/lib/api-auth';
+import { COMPANY } from '@/lib/data/site';
 
 export async function GET(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -217,10 +218,10 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
 
   <div class="header">
     <div>
-      <div class="logo">LogiQ-On <span>Tech</span></div>
+      <img src="/brand/logiq-on-tech-logo.svg" alt="${COMPANY.name}" style="height:56px;width:auto;display:block;margin-bottom:6px" />
       <div style="font-size:11px;color:#64748b;margin-top:2px;">Enterprise Supply Chain & Logistics Platforms</div>
-      <div style="font-size:11px;color:#475569;margin-top:2px;"><strong>ABN:</strong> 45 992 108 340 · Sydney NSW 2000</div>
-      <div style="font-size:11px;color:#475569;"><strong>Email:</strong> billing@logiqon.com · <strong>Web:</strong> tech.logiqon.com</div>
+      <div style="font-size:11px;color:#475569;margin-top:2px;"><strong>${COMPANY.legalName}</strong> · <strong>ABN:</strong> ${COMPANY.abn} · ${COMPANY.locations[0].address.join(', ')}</div>
+      <div style="font-size:11px;color:#475569;"><strong>Email:</strong> ${COMPANY.email} · <strong>Phone:</strong> ${COMPANY.phone} · <strong>Web:</strong> logiqon.com.au</div>
     </div>
     <div style="text-align:right;">
       <div class="doc-title">TAX INVOICE</div>

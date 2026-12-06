@@ -10,7 +10,7 @@ import { getPublishedProducts } from "@/lib/store-catalog";
 export const metadata: Metadata = {
   title: "Rugged Mobile Computers",
   description:
-    "Rugged handheld, vehicle-mount, wearable and tablet computers, stocktake kits and accessories, configured and supported by Logiqon for warehouse, transport and field operations.",
+    "Rugged handheld, vehicle-mount, wearable and tablet computers, stocktake kits and accessories, configured and supported by LogiQ-On Tech for warehouse, transport and field operations.",
 };
 
 const RANGE: RangeItem[] = [

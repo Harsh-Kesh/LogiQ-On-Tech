@@ -8,7 +8,7 @@ import { COMPANY } from "@/lib/data/site";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Talk to Logiqon about barcode, RFID, wireless, mobile and retail technology. Offices in Melbourne and Adelaide. Call 1300 717 433.",
+    "Talk to LogiQ-On Tech about barcode, RFID, wireless, mobile and retail technology. Offices in Melbourne and Adelaide. Call 1300 717 433.",
 };
 
 export default function ContactPage() {
@@ -20,7 +20,7 @@ export default function ContactPage() {
         highlight="your operation."
         lede="Ask a question, book a site survey or start scoping a discovery session. A real person picks this up, not a queue."
         image="/images/pexels/contact-support-team.jpg"
-        imageAlt="Logiqon support team at work"
+        imageAlt="LogiQ-On Tech support team at work"
         crumbs={[{ label: "Contact Us" }]}
       />
 

@@ -118,7 +118,7 @@ export async function PATCH(req: Request) {
       const what = data.email ? `your sign-in email was changed to <strong>${escapeHtml(String(data.email))}</strong>` : 'your password was changed';
       await sendTransactionalEmail({
         to: user.email,
-        subject: 'Your Logiqon console account was changed',
+        subject: 'Your LogiQ-On Tech console account was changed',
         html: `<div style="font-family:Arial,sans-serif;color:#0b0a12;max-width:480px">
           <p>Hi ${escapeHtml(user.fullName)},</p>
           <p>On ${new Date().toLocaleString('en-AU', { timeZone: 'Australia/Melbourne' })} (Melbourne time), ${what}.</p>

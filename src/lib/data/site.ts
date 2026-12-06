@@ -2,7 +2,9 @@
 // One source for copy that appears in more than one place (home teasers, footer, pages).
 
 export const COMPANY = {
-  name: "Logiqon",
+  name: "LogiQ-On Tech",
+  legalName: "LogiQ-On Technology Group Pty Ltd",
+  abn: "87 641 792 770",
   since: 2020,
   phone: "1300 717 433",
   phoneHref: "tel:1300717433",
@@ -235,7 +237,7 @@ export const BUZZ_POSTS: BuzzPost[] = [
   },
   {
     id: 529,
-    title: "Logiqon powers Apex Steel to 99% next-day delivery confidence with Zebra Technologies",
+    title: "LogiQ-On Tech powers Apex Steel to 99% next-day delivery confidence with Zebra Technologies",
     tag: "Case Study",
     teaser: "How rugged Zebra mobile computers took Apex Steel from paper chaos to real-time visibility.",
     image: "/scraped/images/LogiQ-On_Buzz/2026/Apex Steel Group-2-intro.jpg",

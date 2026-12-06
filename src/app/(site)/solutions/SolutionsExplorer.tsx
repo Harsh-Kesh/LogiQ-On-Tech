@@ -68,7 +68,7 @@ const SOLUTIONS: Solution[] = [
     points: [
       "Instant, accurate price changes across every aisle",
       "Promotions start and finish exactly when planned",
-      "Supplied, installed and supported by Logiqon",
+      "Supplied, installed and supported by LogiQ-On Tech",
     ],
     cta: { label: "See retail store technology", href: "/retail-stores" },
     icon: Tag,

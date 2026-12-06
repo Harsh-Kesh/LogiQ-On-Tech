@@ -23,7 +23,7 @@ import { getAssetPath } from "@/lib/nav";
 export const metadata: Metadata = {
   title: "Retail Stores",
   description:
-    "Retail store technology from Logiqon: item-level RFID with gStore, SOLUM electronic shelf labels, digital signage, barcode scanners, mobile computers, point-of-sale printers and click & collect support.",
+    "Retail store technology from LogiQ-On Tech: item-level RFID with gStore, SOLUM electronic shelf labels, digital signage, barcode scanners, mobile computers, point-of-sale printers and click & collect support.",
 };
 
 const GSTORE = "/solutions/retail-rfid-solutions/gstore-greyorange";
@@ -176,7 +176,7 @@ export default function RetailStoresPage() {
         eyebrow="Retail stores"
         title="Store technology that keeps"
         highlight="shelves full and prices right."
-        lede="From item-level RFID to electronic shelf labels, signage, scanners and printers, Logiqon supplies, installs and supports the technology a modern store runs on."
+        lede="From item-level RFID to electronic shelf labels, signage, scanners and printers, LogiQ-On Tech supplies, installs and supports the technology a modern store runs on."
         image="/images/pexels/retail-store-aisle.jpg"
         imageAlt="Shopper walking down a stocked supermarket aisle"
         crumbs={[{ label: "Retail stores" }]}
@@ -254,7 +254,7 @@ export default function RetailStoresPage() {
                   <h2 className="lq-h2 mt-3 text-ink">Inventory that thinks for itself.</h2>
                   <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-700 sm:text-lg">
                     gStore by GreyOrange turns RFID data into live store inventory, with guided tasks that keep shelves full and
-                    orders on time. Logiqon brings it to retailers across Australia and New Zealand.
+                    orders on time. LogiQ-On Tech brings it to retailers across Australia and New Zealand.
                   </p>
                   <ul className="mt-6 grid gap-2.5">
                     {["Hybrid overhead and handheld RFID", "Stock located down to the aisle and shelf", "Go live in less than four weeks"].map(

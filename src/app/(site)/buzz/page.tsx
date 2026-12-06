@@ -8,9 +8,9 @@ import { BUZZ_ARTICLE_URL, BUZZ_POSTS } from "@/lib/data/site";
 import BuzzExplorer from "./BuzzExplorer";
 
 export const metadata: Metadata = {
-  title: "Logiqon Buzz",
+  title: "LogiQ-On Buzz",
   description:
-    "News, case studies and the Talking Tech podcast from Logiqon: RFID, retail, labelling, mobility and supply chain technology in Australia.",
+    "News, case studies and the Talking Tech podcast from LogiQ-On Tech: RFID, retail, labelling, mobility and supply chain technology in Australia.",
 };
 
 export default function BuzzPage() {
@@ -18,11 +18,11 @@ export default function BuzzPage() {
   return (
     <>
       <PageHero
-        eyebrow="Logiqon Buzz"
+        eyebrow="LogiQ-On Buzz"
         title="News, stories &"
         highlight="Talking Tech."
         lede="Case studies, product know-how and conversations from our Talking Tech podcast with the people building smarter supply chains."
-        crumbs={[{ label: "Logiqon Buzz" }]}
+        crumbs={[{ label: "LogiQ-On Buzz" }]}
       >
         <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-slate-200">
           <Mic className="h-4 w-4 text-signal-300" aria-hidden="true" />

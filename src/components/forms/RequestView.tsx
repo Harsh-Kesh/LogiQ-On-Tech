@@ -68,7 +68,7 @@ const DEMO_POINTS = [
   "30–45 minute session, in person or online",
   "Hardware and software matched to your areas of interest",
   "No obligation: a scoped quote only follows if you ask for one",
-  "A Logiqon specialist confirms your slot within one business day",
+  "A LogiQ-On Tech specialist confirms your slot within one business day",
 ];
 
 export default function RequestView() {
@@ -159,7 +159,7 @@ export default function RequestView() {
             <p className="mt-3 max-w-md text-base leading-relaxed text-slate-600">
               {isQuote
                 ? "A specialist will confirm scope and send a written quote, typically within 2 business days."
-                : "A Logiqon specialist will confirm your slot within one business day."}
+                : "A LogiQ-On Tech specialist will confirm your slot within one business day."}
             </p>
             <button type="button" className="lq-btn lq-btn-outline mt-8" onClick={() => setSubmitted(false)}>
               Submit another request

@@ -1,4 +1,4 @@
-/* Logiqon console (dashboard, vendor portal, auth) — see docs/design-system.md "Console".
+/* LogiQ-On Tech console (dashboard, vendor portal, auth) — see docs/design-system.md "Console".
    Scoped to .lq-app so the public site (.lq) and its styles are untouched. */
 
 .lq-app {
