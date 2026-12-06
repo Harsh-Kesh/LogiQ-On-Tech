@@ -269,7 +269,7 @@ export default function ShopOrderDetailPage() {
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Shop orders
           </Link>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-mono text-2xl font-extrabold tracking-tight text-ink">{order.orderNumber}</h1>
+            <h1 className="tabular-nums text-2xl font-extrabold tracking-tight text-ink">{order.orderNumber}</h1>
             <Badge variant={status.variant} size="md">{status.label}</Badge>
           </div>
           <p className="mt-1 text-sm text-slate-600">
@@ -397,7 +397,7 @@ export default function ShopOrderDetailPage() {
                     <tr key={item.id}>
                       <td className="px-5 py-3">
                         <div className="font-medium text-slate-900">{item.itemName}</div>
-                        <div className="font-mono text-xs text-slate-500">{item.itemCode}</div>
+                        <div className="tabular-nums text-xs text-slate-500">{item.itemCode}</div>
                       </td>
                       <td className="px-5 py-3 text-right tabular-nums text-slate-900">{item.quantity}</td>
                       <td className="px-5 py-3 text-right tabular-nums text-slate-700">{money(item.unitPrice)}</td>
@@ -420,7 +420,7 @@ export default function ShopOrderDetailPage() {
                 {(order.myobPoNumber || order.poEmailSentTo || (soNumber && soNumber !== order.orderNumber)) && (
                   <Group title="Purchase order">
                     {soNumber && soNumber !== order.orderNumber && (
-                      <Row label="Legacy sales order" value={<span className="font-mono">{soNumber}</span>} />
+                      <Row label="Legacy sales order" value={<span className="tabular-nums">{soNumber}</span>} />
                     )}
                     {order.myobPoNumber && <Row label="PO number" value={order.myobPoNumber} mono />}
                     {order.poEmailSentTo && (
@@ -472,8 +472,8 @@ export default function ShopOrderDetailPage() {
                     <Row
                       label="Tracking"
                       value={trackUrl
-                        ? <a href={trackUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-mono text-brand-700 hover:underline">{order.sektorTrackingNumber}<ExternalLink className="h-3.5 w-3.5" aria-label="(opens in a new tab)" /></a>
-                        : <span className="font-mono">{order.sektorTrackingNumber}</span>}
+                        ? <a href={trackUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 tabular-nums text-brand-700 hover:underline">{order.sektorTrackingNumber}<ExternalLink className="h-3.5 w-3.5" aria-label="(opens in a new tab)" /></a>
+                        : <span className="tabular-nums">{order.sektorTrackingNumber}</span>}
                     />
                     {order.dispatchedAt && <Row label="Dispatched" value={fmtDate(order.dispatchedAt)} />}
                     {order.estimatedDeliveryAt && order.status !== 'FULFILLED' && (
@@ -521,7 +521,7 @@ export default function ShopOrderDetailPage() {
             </div>
             <dl className="space-y-2">
               <Row label="Paid" value={fmtDate(order.paidAt)} />
-              {order.stripePaymentId && <Row label="Stripe" value={<span className="block max-w-[180px] truncate font-mono text-xs text-slate-600" title={order.stripePaymentId}>{order.stripePaymentId}</span>} />}
+              {order.stripePaymentId && <Row label="Stripe" value={<span className="block max-w-[180px] truncate tabular-nums text-xs text-slate-600" title={order.stripePaymentId}>{order.stripePaymentId}</span>} />}
             </dl>
             <dl className="mt-3 space-y-2 border-t border-slate-100 pt-3">
               <Row label="Subtotal (ex GST)" value={money(order.subtotal)} />
@@ -575,14 +575,14 @@ function Row({ label, value, mono, stack }: { label: string; value: React.ReactN
     return (
       <div>
         <dt className="text-sm text-slate-500">{label}</dt>
-        <dd className={`mt-0.5 break-all text-sm text-slate-900 ${mono ? 'font-mono' : 'font-medium'}`}>{value}</dd>
+        <dd className={`mt-0.5 break-all text-sm text-slate-900 ${mono ? 'tabular-nums' : 'font-medium'}`}>{value}</dd>
       </div>
     );
   }
   return (
     <div className="flex items-start justify-between gap-4">
       <dt className="shrink-0 text-sm text-slate-500">{label}</dt>
-      <dd className={`text-right text-sm text-slate-900 ${mono ? 'font-mono' : 'font-medium'}`}>{value}</dd>
+      <dd className={`text-right text-sm text-slate-900 ${mono ? 'tabular-nums' : 'font-medium'}`}>{value}</dd>
     </div>
   );
 }

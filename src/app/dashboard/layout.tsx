@@ -49,7 +49,6 @@ const NAV_GROUPS = [
     links: [
       { name: 'Audit logs', href: '/dashboard/owner/audit-logs', roles: OWNER_ONLY, icon: FileText },
       { name: 'My profile', href: '/dashboard/profile', roles: OWNER_ONLY, icon: UserRound },
-      { name: 'Two-step verification', href: '/dashboard/mfa-enrol', roles: OWNER_ONLY, icon: Lock },
     ],
   },
   { label: '', links: [{ name: 'Supplier portal', href: '/dashboard/vendor', roles: VENDOR_ONLY, icon: Store }] },
@@ -80,7 +79,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const mfaMandatory = role === 'PLATFORM_OWNER';
   const mustEnrol = mfaMandatory && !mfaEnabled;
   const mustVerify = mfaEnabled && !mfaVerified;
-  const onEnrolPage = pathname === '/dashboard/mfa-enrol';
+  const onEnrolPage = pathname === '/dashboard/profile';
   const onVerifyPage = pathname === '/auth/mfa-verify';
 
   useEffect(() => {
@@ -90,7 +89,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       return;
     }
     if (mustEnrol && !onEnrolPage) {
-      router.push('/dashboard/mfa-enrol?mandatory=1');
+      router.push('/dashboard/profile?mfa=required#two-step');
     }
   }, [status, mustVerify, mustEnrol, onVerifyPage, onEnrolPage, router]);
 
@@ -139,16 +138,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <div className="flex h-16 shrink-0 items-center gap-3 px-5">
         <Brand tone="light" />
       </div>
-
-      <button
-        type="button"
-        onClick={() => setPaletteOpen(true)}
-        className="mx-4 mb-2 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left text-sm text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
-      >
-        <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="flex-1">Jump to…</span>
-        <kbd className="rounded-md border border-white/15 px-1.5 text-[11px] font-semibold text-slate-400">Ctrl K</kbd>
-      </button>
 
       <nav aria-label="Console" className="lqa-scroll flex-1 space-y-6 overflow-y-auto px-3 py-4">
         {navGroups.map((group, gi) => (
@@ -291,14 +280,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               </ol>
             </nav>
 
-            <button
-              type="button"
-              onClick={() => setPaletteOpen(true)}
-              className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"
-              aria-label="Jump to a page"
-            >
-              <Search className="h-5 w-5" />
-            </button>
             <Link
               href="/"
               target="_blank"

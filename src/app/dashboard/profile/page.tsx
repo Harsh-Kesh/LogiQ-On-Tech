@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import { Check, KeyRound, Lock, ShieldCheck, ShieldAlert, UserRound } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
@@ -37,6 +37,8 @@ async function save(body: Record<string, string>) {
 
 export default function ProfilePage() {
   const { update } = useSession();
+  // The console sends owners without 2FA here with ?mfa=required.
+  const mfaRequired = useSearchParams()?.get('mfa') === 'required';
   const [profile, setProfile] = useState<Profile | null>(null);
   const [activity, setActivity] = useState<Activity[]>([]);
   const [loadError, setLoadError] = useState('');
@@ -214,18 +216,15 @@ export default function ProfilePage() {
           </div>
 
           <div className="min-w-0 space-y-6">
-            <Card
-              icon={profile.mfaEnabled ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
-              title="Two-step verification"
-              description={profile.mfaEnabled ? 'Your authenticator app is set up.' : 'Add a code from your phone as a second check on your account.'}
-            >
-              <div className="flex items-center justify-between gap-3">
-                <Badge variant={profile.mfaEnabled ? 'success' : 'warning'}>{profile.mfaEnabled ? 'On' : 'Off'}</Badge>
-                <Link href="/dashboard/mfa-enrol" className="inline-flex min-h-[40px] items-center rounded-xl px-3 text-sm font-semibold text-brand-700 hover:bg-brand-50">
-                  {profile.mfaEnabled ? 'Manage' : 'Set up'}
-                </Link>
-              </div>
-            </Card>
+            <TwoStepCard
+              enabled={profile.mfaEnabled}
+              required={mfaRequired}
+              onEnabled={async () => {
+                await update({ mfaVerified: true }); // mfaEnabled is re-read from the database
+                await load();
+                setToast({ message: 'Two-step verification is on.', type: 'success' });
+              }}
+            />
 
             <Card icon={<Lock className="h-5 w-5" />} title="Recent sign-ins" description="The last 10 attempts on your account. Anything you don’t recognise? Change your password.">
               {activity.length === 0 ? (
@@ -254,6 +253,122 @@ export default function ProfilePage() {
         </div>
       )}
     </div>
+  );
+}
+
+/** Turn on two-step verification with an authenticator app. Once on it stays locked, so a hijacked session can't swap it. */
+function TwoStepCard({ enabled, required, onEnabled }: { enabled: boolean; required: boolean; onEnabled: () => Promise<void> }) {
+  const [setup, setSetup] = useState<{ secret: string; qrCodeUrl: string } | null>(null);
+  const [code, setCode] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+
+  async function start() {
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/auth/mfa/setup', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Setup could not start. Try again.');
+      setSetup(data);
+    } catch (e: any) {
+      setError(e.message || 'Setup could not start. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function verify(e: FormEvent) {
+    e.preventDefault();
+    if (!setup) return;
+    if (!/^\d{6}$/.test(code)) {
+      setError('Enter the 6-digit code from your app.');
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const res = await fetch('/api/auth/mfa/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: code, secret: setup.secret }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'That code didn’t work. Try the newest code in your app.');
+      setSetup(null);
+      setCode('');
+      await onEnabled();
+    } catch (e: any) {
+      setError(e.message || 'That code didn’t work. Try the newest code in your app.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section id="two-step" className="scroll-mt-24">
+      <Card
+        icon={enabled ? <ShieldCheck className="h-5 w-5" /> : <ShieldAlert className="h-5 w-5" />}
+        title="Two-step verification"
+        description={enabled ? 'Your authenticator app is linked to this account.' : 'Link an authenticator app on your phone to this account.'}
+      >
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <Badge variant={enabled ? 'success' : 'warning'}>{enabled ? 'On' : 'Off'}</Badge>
+            {!enabled && !setup && (
+              <Button onClick={start} isLoading={busy}>Set up</Button>
+            )}
+          </div>
+
+          {required && !enabled && (
+            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              Owner accounts need two-step verification. Set it up to keep using the console.
+            </p>
+          )}
+          {enabled && (
+            <p className="text-sm text-slate-600">Moving it to a new phone needs a reset by your developer, so keep your phone’s app backed up.</p>
+          )}
+          {error && (
+            <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">{error}</p>
+          )}
+
+          {setup && (
+            <form onSubmit={verify} className="space-y-4">
+              <ol className="space-y-4 text-sm text-slate-700">
+                <li>
+                  <p className="font-semibold text-ink">1. Scan this code with your authenticator app</p>
+                  <p className="mt-0.5 text-slate-600">Google Authenticator, Microsoft Authenticator and Authy all work.</p>
+                  <div className="mt-3 flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- data: URL from the setup API */}
+                    <img src={setup.qrCodeUrl} alt="QR code for your authenticator app" width={144} height={144} className="h-36 w-36 rounded-xl border border-[var(--lqa-line)] bg-white p-2" />
+                    <p className="text-slate-600">
+                      Can’t scan it? Enter this key instead:
+                      <span className="mt-1 block break-all rounded-lg border border-[var(--lqa-line)] bg-slate-50 px-2 py-1 font-semibold tracking-wider text-ink select-all">{setup.secret}</span>
+                    </p>
+                  </div>
+                </li>
+                <li>
+                  <Input
+                    label="2. Enter the 6-digit code it shows"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="\d{6}"
+                    maxLength={6}
+                    required
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
+                  />
+                </li>
+              </ol>
+              <div className="flex justify-end gap-2">
+                <Button type="button" variant="ghost" onClick={() => { setSetup(null); setCode(''); setError(''); }} disabled={busy}>Cancel</Button>
+                <Button type="submit" isLoading={busy} disabled={code.length !== 6}>Turn on</Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </Card>
+    </section>
   );
 }
 

@@ -47,10 +47,10 @@ export default function HelpdeskFallbackPage() {
           </div>
           <div className="flex items-center gap-2" style={{ color: '#0f172a' }}>
             <Phone className="w-3.5 h-3.5" style={{ color: '#94a3b8' }} />
-            <span className="font-mono">+61 3 9000 0000</span>
+            <span className="tabular-nums">+61 3 9000 0000</span>
           </div>
           <p className="text-xs mt-2" style={{ color: '#94a3b8' }}>
-            Please include your organisation identifier <span className="font-mono font-bold" style={{ color: '#64748b' }}>logiqon-tech</span> and the source screen when contacting support.
+            Please include your organisation identifier <span className="tabular-nums font-bold" style={{ color: '#64748b' }}>logiqon-tech</span> and the source screen when contacting support.
           </p>
         </div>
       </div>

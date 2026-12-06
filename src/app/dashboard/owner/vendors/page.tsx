@@ -337,7 +337,7 @@ export default function AdminVendorsPage() {
             <Building className="w-4 h-4 shrink-0" style={{ color: '#94a3b8' }} />
             <span>{v.companyName || 'Pending Company Registration'}</span>
           </div>
-          <div className="text-xs font-mono pl-6" style={{ color: '#64748b' }}>
+          <div className="text-xs tabular-nums pl-6" style={{ color: '#64748b' }}>
             {v.abnAcn ? `ABN/ACN: ${v.abnAcn}` : 'ABN/ACN: Not Provided Yet'}
           </div>
         </div>
@@ -347,7 +347,7 @@ export default function AdminVendorsPage() {
       header: 'Primary Account Contact',
       accessorKey: 'user',
       cell: (v) => (
-        <div className="space-y-0.5 font-mono text-xs">
+        <div className="space-y-0.5 tabular-nums text-xs">
           <div className="font-bold" style={{ color: '#6B0DD6' }}>{v.user?.email}</div>
           <div style={{ color: '#64748b' }}>{v.user?.fullName}</div>
         </div>
@@ -379,7 +379,7 @@ export default function AdminVendorsPage() {
       header: 'Compliance Docs',
       accessorKey: 'docs',
       cell: (v) => (
-        <div className="text-xs font-mono font-bold" style={{ color: '#475569' }}>
+        <div className="text-xs tabular-nums font-bold" style={{ color: '#475569' }}>
           {v.docs?.length || 0} {(v.docs?.length || 0) === 1 ? 'File' : 'Files'} Uploaded
         </div>
       ),
@@ -494,7 +494,7 @@ export default function AdminVendorsPage() {
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>ABN / ACN Number:</span>
-                <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{selectedVendor.abnAcn || 'Not Provided'}</span>
+                <span className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{selectedVendor.abnAcn || 'Not Provided'}</span>
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>Business Registered Address:</span>
@@ -506,7 +506,7 @@ export default function AdminVendorsPage() {
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>Primary Account:</span>
-                <span className="font-mono font-bold" style={{ color: '#6B0DD6' }}>{selectedVendor.user?.email}</span>
+                <span className="tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{selectedVendor.user?.email}</span>
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>Current Lifecycle Status:</span>
@@ -564,13 +564,13 @@ export default function AdminVendorsPage() {
                     >
                       <div>
                         <div className="font-bold" style={{ color: '#0f172a' }}>{doc.docType}</div>
-                        <div className="text-xs font-mono" style={{ color: '#64748b' }}>
+                        <div className="text-xs tabular-nums" style={{ color: '#64748b' }}>
                           {doc.fileName} • {(doc.fileSize / (1024 * 1024)).toFixed(2)} MB
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span
-                          className="font-mono text-[11px] font-bold px-2 py-0.5 rounded border uppercase"
+                          className="tabular-nums text-[11px] font-bold px-2 py-0.5 rounded border uppercase"
                           style={{ background: docStatusStyle.bg, color: docStatusStyle.color, borderColor: docStatusStyle.border }}
                         >
                           {doc.status || 'PENDING'}
@@ -655,43 +655,43 @@ export default function AdminVendorsPage() {
 
               <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border" style={{ borderColor: '#e2e8f0' }}>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>PO Delivery Email</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.poEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">PO Delivery Email</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.poEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>AP / Remittance Email</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.apEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">AP / Remittance Email</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.apEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Payment Terms</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.paymentTerms || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">Payment Terms</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.paymentTerms || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Currency</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.currency || 'AUD'}</span>
+                  <span className="block text-sm text-slate-500">Currency</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.currency || 'AUD'}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank BSB</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankBsb || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">Bank BSB</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankBsb || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Number</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountNumber || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">Bank Account Number</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountNumber || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Name</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountName || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">Bank Account Name</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountName || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>MYOB Contact ID</span>
-                  <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.myobContactId || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
+                  <span className="block text-sm text-slate-500">MYOB Contact ID</span>
+                  <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.myobContactId || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
               </div>
             </div>
 
             {/* State Machine Transition Controls */}
             <div className="pt-4 border-t space-y-3" style={{ borderColor: '#e2e8f0' }}>
-              <h4 className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>
+              <h4 className="font-heading text-sm font-bold text-ink">
                 State Machine Controls (Allowed Transitions from {selectedVendor.status})
               </h4>
 
@@ -806,7 +806,7 @@ export default function AdminVendorsPage() {
             </p>
 
             <div className="p-4 rounded-2xl bg-slate-50 border space-y-4" style={{ borderColor: '#e2e8f0' }}>
-              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Contact Emails</div>
+              <div className="font-heading text-sm font-bold text-ink">Contact Emails</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="PO Delivery Email"
@@ -832,7 +832,7 @@ export default function AdminVendorsPage() {
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border space-y-4" style={{ borderColor: '#e2e8f0' }}>
-              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Payment Settings</div>
+              <div className="font-heading text-sm font-bold text-ink">Payment Settings</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Payment Terms"
@@ -862,7 +862,7 @@ export default function AdminVendorsPage() {
             </div>
 
             <div className="p-4 rounded-2xl space-y-4" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
-              <div className="text-xs font-bold uppercase tracking-wider flex items-center gap-2" style={{ color: '#6B0DD6' }}>
+              <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                 <Landmark className="w-3.5 h-3.5" /> Bank Account Details (Monoova NPP Transfer)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

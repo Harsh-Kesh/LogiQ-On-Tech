@@ -31,8 +31,8 @@ function Field({ label, value, mono }: { label: string; value?: string | null; m
   if (!value) return null;
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>{label}</p>
-      <p className={`text-xs leading-snug ${mono ? 'font-mono' : 'font-semibold'}`} style={{ color: '#0f172a' }}>{value}</p>
+      <p className="text-sm text-slate-500 mb-0.5">{label}</p>
+      <p className={`text-xs leading-snug ${mono ? 'tabular-nums' : 'font-semibold'}`} style={{ color: '#0f172a' }}>{value}</p>
     </div>
   );
 }
@@ -195,7 +195,7 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* SECTION 1: COMPANY IDENTITY */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
               <Building2 className="w-4 h-4 text-[#6B0DD6]" />
               <span>1. Company Identity</span>
             </div>
@@ -208,7 +208,7 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
 
           {/* SECTION 2: PROCUREMENT EMAILS */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
               <Mail className="w-4 h-4 text-[#6B0DD6]" />
               <span>2. Procurement Emails</span>
             </div>
@@ -239,7 +239,7 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
 
           {/* SECTION 3: BANK DETAILS FOR PAYMENT */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-            <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+            <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
               <CreditCard className="w-4 h-4 text-[#6B0DD6]" />
               <span>3. Bank Details for Payment</span>
             </div>
@@ -296,7 +296,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
             <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>{supplier.user.fullName}</p>
           )}
           {!supplier.abnAcn?.startsWith('PENDING-') && (
-            <p className="text-xs font-mono mt-1" style={{ color: '#94a3b8' }}>ABN/ACN: {supplier.abnAcn}</p>
+            <p className="text-xs tabular-nums mt-1" style={{ color: '#94a3b8' }}>ABN/ACN: {supplier.abnAcn}</p>
           )}
         </div>
         <button
@@ -312,7 +312,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
       <div className="px-5 pb-4 space-y-3 border-t pt-4" style={{ borderColor: '#f8fafc' }}>
         {/* PO Email */}
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>PO Email</p>
+          <p className="text-sm text-slate-500 mb-0.5">PO Email</p>
           {supplier.poEmail ? (
             <a href={`mailto:${supplier.poEmail}`} className="text-xs font-semibold hover:underline flex items-center gap-1" style={{ color: '#6B0DD6' }}>
               <Mail className="w-3 h-3" />
@@ -326,7 +326,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
         {/* AP Email */}
         {supplier.apEmail && supplier.apEmail !== supplier.poEmail && (
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>AP Email</p>
+            <p className="text-sm text-slate-500 mb-0.5">AP Email</p>
             <a href={`mailto:${supplier.apEmail}`} className="text-xs font-semibold hover:underline flex items-center gap-1" style={{ color: '#475569' }}>
               <Mail className="w-3 h-3" />
               {supplier.apEmail}
@@ -345,11 +345,11 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
         {/* Payment terms */}
         {supplier.paymentTerms && (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Terms</span>
+            <span className="text-sm text-slate-500">Terms</span>
             <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
               {supplier.paymentTerms}
             </span>
-            <span className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>{supplier.currency || 'AUD'}</span>
+            <span className="text-[11px] tabular-nums" style={{ color: '#94a3b8' }}>{supplier.currency || 'AUD'}</span>
           </div>
         )}
       </div>

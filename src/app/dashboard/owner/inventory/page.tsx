@@ -687,10 +687,10 @@ export default function OwnerInventoryPage() {
         <div className="space-y-1">
           <div className="font-extrabold text-sm" style={{ color: '#0f172a' }}>{item.itemName}</div>
           <div className="flex items-center gap-2">
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-md border" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }}>
+            <span className="tabular-nums text-xs font-bold px-2 py-0.5 rounded-md border" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }}>
               {item.sku}
             </span>
-            <span className="font-mono text-xs" style={{ color: '#64748b' }}>EAN: {item.barcode}</span>
+            <span className="tabular-nums text-xs" style={{ color: '#64748b' }}>EAN: {item.barcode}</span>
           </div>
         </div>
       ),
@@ -724,7 +724,7 @@ export default function OwnerInventoryPage() {
       accessorKey: 'quantityOnHand',
       cell: (item: StockOnHandItem) => (
         <div className="space-y-0.5">
-          <div className="font-black text-base font-mono" style={{ color: '#0f172a' }}>{item.quantityOnHand} units</div>
+          <div className="font-black text-base tabular-nums" style={{ color: '#0f172a' }}>{item.quantityOnHand} units</div>
           <div className="text-[11px] font-semibold" style={{ color: '#6B0DD6' }}>Available: {item.quantityAvailable} units</div>
         </div>
       ),
@@ -746,12 +746,12 @@ export default function OwnerInventoryPage() {
           <div className="space-y-1 text-xs">
             <div className="flex items-center gap-2">
               <span
-                className="font-black px-2 py-0.5 rounded text-xs font-mono border"
+                className="font-black px-2 py-0.5 rounded text-xs tabular-nums border"
                 style={movementStyle}
               >
                 {entry.movementType}
               </span>
-              <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{entry.referenceNumber}</span>
+              <span className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{entry.referenceNumber}</span>
             </div>
             <div className="text-xs" style={{ color: '#64748b' }}>{new Date(entry.createdAt).toLocaleString()}</div>
           </div>
@@ -764,7 +764,7 @@ export default function OwnerInventoryPage() {
       cell: (entry: StockLedgerEntry) => (
         <div className="text-xs">
           <div className="font-bold" style={{ color: '#0f172a' }}>{entry.itemName}</div>
-          <div className="font-mono text-xs" style={{ color: '#64748b' }}>SKU: {entry.sku}</div>
+          <div className="tabular-nums text-xs" style={{ color: '#64748b' }}>SKU: {entry.sku}</div>
         </div>
       ),
     },
@@ -772,7 +772,7 @@ export default function OwnerInventoryPage() {
       header: 'Warehouse',
       accessorKey: 'warehouseCode',
       cell: (entry: StockLedgerEntry) => (
-        <div className="text-xs font-mono font-semibold" style={{ color: '#475569' }}>
+        <div className="text-xs tabular-nums font-semibold" style={{ color: '#475569' }}>
           {entry.warehouseCode}
         </div>
       ),
@@ -783,7 +783,7 @@ export default function OwnerInventoryPage() {
       cell: (entry: StockLedgerEntry) => {
         const isPos = entry.quantityDelta > 0;
         return (
-          <span className="font-mono font-black text-sm" style={{ color: isPos ? '#166534' : '#991b1b' }}>
+          <span className="tabular-nums font-black text-sm" style={{ color: isPos ? '#166534' : '#991b1b' }}>
             {isPos ? `+${entry.quantityDelta}` : entry.quantityDelta} units
           </span>
         );
@@ -795,7 +795,7 @@ export default function OwnerInventoryPage() {
       cell: (entry: StockLedgerEntry) => (
         <div className="text-xs space-y-0.5">
           <div className="font-medium" style={{ color: '#334155' }}>{entry.reasonCode || 'System Transaction'}</div>
-          <div className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>By: {entry.createdByEmail}</div>
+          <div className="text-[11px] tabular-nums" style={{ color: '#94a3b8' }}>By: {entry.createdByEmail}</div>
         </div>
       ),
     },
@@ -806,7 +806,7 @@ export default function OwnerInventoryPage() {
   const renderItemPicker = () => (
     <div className="space-y-1.5">
       <label className="text-xs font-bold text-slate-700 block">
-        Select Product Item * {userRole === 'VENDOR' && <span className="font-mono" style={{ color: '#6B0DD6' }}>(Your Assigned Catalog Items)</span>}
+        Select Product Item * {userRole === 'VENDOR' && <span className="tabular-nums" style={{ color: '#6B0DD6' }}>(Your Assigned Catalog Items)</span>}
       </label>
       <div className="relative">
         <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -890,7 +890,7 @@ export default function OwnerInventoryPage() {
                 >
                   <div>
                     <div className="font-extrabold" style={{ color: '#0f172a' }}>{i.itemName}</div>
-                    <div className="flex items-center gap-2 mt-0.5 font-mono text-xs" style={{ color: '#64748b' }}>
+                    <div className="flex items-center gap-2 mt-0.5 tabular-nums text-xs" style={{ color: '#64748b' }}>
                       <span className="px-1.5 py-0.2 rounded font-bold border" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }}>{i.sku}</span>
                       <span>EAN: {i.barcode}</span>
                     </div>
@@ -916,13 +916,13 @@ export default function OwnerInventoryPage() {
       {/* Inventory Management Banner */}
       <div className="p-8 rounded-3xl bg-white border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6 font-sans" style={{ borderColor: '#e2e8f0' }}>
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold font-mono" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
+          <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold tabular-nums" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
             <Boxes className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> INVENTORY MANAGEMENT
           </div>
           <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight" style={{ color: '#0f172a' }}>
             Inventory Management
           </h1>
-          <p className="text-xs font-mono max-w-3xl" style={{ color: '#64748b' }}>
+          <p className="text-xs tabular-nums max-w-3xl" style={{ color: '#64748b' }}>
             Stock levels, movement ledger, and warehouse facilities across all locations.
           </p>
         </div>
@@ -946,7 +946,7 @@ export default function OwnerInventoryPage() {
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>
               Total Stock On Hand
             </p>
-            <h3 className="text-2xl font-black font-mono mt-1" style={{ color: '#0f172a' }}>
+            <h3 className="text-2xl font-black tabular-nums mt-1" style={{ color: '#0f172a' }}>
               {metricStockOnHand} <span className="text-xs font-normal" style={{ color: '#64748b' }}>units</span>
             </h3>
             <p className="text-xs font-semibold mt-1 flex items-center gap-1" style={{ color: '#6B0DD6' }}>
@@ -963,7 +963,7 @@ export default function OwnerInventoryPage() {
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>
               Total Inbound Receipts
             </p>
-            <h3 className="text-2xl font-black font-mono mt-1" style={{ color: '#166534' }}>
+            <h3 className="text-2xl font-black tabular-nums mt-1" style={{ color: '#166534' }}>
               +{metricTotalReceipts} <span className="text-xs font-normal" style={{ color: '#64748b' }}>units</span>
             </h3>
             <p className="text-xs font-medium mt-1" style={{ color: '#64748b' }}>From Goods Receipt Notes (GRN)</p>
@@ -978,7 +978,7 @@ export default function OwnerInventoryPage() {
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>
               Total Outbound Issues
             </p>
-            <h3 className="text-2xl font-black font-mono mt-1" style={{ color: '#991b1b' }}>
+            <h3 className="text-2xl font-black tabular-nums mt-1" style={{ color: '#991b1b' }}>
               -{metricTotalIssues} <span className="text-xs font-normal" style={{ color: '#64748b' }}>units</span>
             </h3>
             <p className="text-xs font-medium mt-1" style={{ color: '#64748b' }}>Dispatched order shipments</p>
@@ -993,7 +993,7 @@ export default function OwnerInventoryPage() {
             <p className="text-xs font-bold uppercase tracking-wider" style={{ color: '#94a3b8' }}>
               Immutable Ledger Audit
             </p>
-            <h3 className="text-2xl font-black font-mono mt-1" style={{ color: '#0f172a' }}>
+            <h3 className="text-2xl font-black tabular-nums mt-1" style={{ color: '#0f172a' }}>
               {metricLedgerRows} <span className="text-xs font-normal" style={{ color: '#64748b' }}>rows</span>
             </h3>
             <p className="text-xs font-bold mt-1 flex items-center gap-1" style={{ color: '#6B0DD6' }}>
@@ -1081,7 +1081,7 @@ export default function OwnerInventoryPage() {
                 { value: 'ALL', label: '🏬 All Warehouse Locations' },
                 ...warehouses.map((w) => ({ value: w.code, label: `${w.name} (${w.code})` })),
               ]}
-              className="text-xs font-mono font-bold"
+              className="text-xs tabular-nums font-bold"
             />
 
             {activeTab === 'ledger' && (
@@ -1122,7 +1122,7 @@ export default function OwnerInventoryPage() {
             <h2 className="text-base font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
               <History className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Immutable Movement Ledger Audit Log
             </h2>
-            <span className="text-xs text-slate-500 font-mono">Append-Only • Uneditable Historical Records</span>
+            <span className="text-xs text-slate-500 tabular-nums">Append-Only • Uneditable Historical Records</span>
           </div>
           <DataTable data={filteredLedger} columns={ledgerColumns} showSearch={false} />
         </div>
@@ -1141,7 +1141,7 @@ export default function OwnerInventoryPage() {
                   <h2 className="text-lg font-black" style={{ color: '#0f172a' }}>
                     GRN — Goods Receipt Note
                   </h2>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                  <p className="text-xs text-slate-500 tabular-nums mt-0.5">
                     Record an inbound batch of stock arriving into a warehouse bin.
                   </p>
                 </div>
@@ -1177,7 +1177,7 @@ export default function OwnerInventoryPage() {
                       value={adjQty}
                       onChange={(e) => setAdjQty(e.target.value)}
                       placeholder="25"
-                      className="text-xs font-mono font-bold"
+                      className="text-xs tabular-nums font-bold"
                       required
                     />
                   </div>
@@ -1197,7 +1197,7 @@ export default function OwnerInventoryPage() {
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                  <div className="text-xs text-slate-500 font-mono">
+                  <div className="text-xs text-slate-500 tabular-nums">
                     <span className="font-bold" style={{ color: '#6B0DD6' }}>Will increment available stock balance</span>
                   </div>
                   <Button type="submit" disabled={adjSubmitting} className="font-bold text-xs gap-2 text-white" style={{ background: '#8110FF' }}>
@@ -1218,7 +1218,7 @@ export default function OwnerInventoryPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-black" style={{ color: '#0f172a' }}>Bulk Import via Excel</h2>
-                  <p className="text-xs text-slate-500 font-mono mt-0.5">
+                  <p className="text-xs text-slate-500 tabular-nums mt-0.5">
                     Add a large batch of products in one go using the LogiQ-On GRN template.
                   </p>
                 </div>
@@ -1239,7 +1239,7 @@ export default function OwnerInventoryPage() {
                 </label>
               </div>
 
-              <p className="text-xs text-slate-500 font-mono">
+              <p className="text-xs text-slate-500 tabular-nums">
                 Template columns: SKU, Warehouse Code, Quantity, Reason, Reference Number (optional). {userRole === 'VENDOR' && 'Only your own assigned SKUs are accepted.'}
               </p>
 
@@ -1247,7 +1247,7 @@ export default function OwnerInventoryPage() {
                 <div className="space-y-3">
                   <div className="border border-slate-200 rounded-xl overflow-hidden">
                     <table className="w-full text-left text-xs border-collapse">
-                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                         <tr>
                           <th className="py-2 px-3 font-bold">#</th>
                           <th className="py-2 px-3 font-bold">SKU</th>
@@ -1259,10 +1259,10 @@ export default function OwnerInventoryPage() {
                       <tbody className="divide-y divide-slate-100">
                         {grnImportRows.map((r, idx) => (
                           <tr key={idx} style={r.error ? { background: '#fef2f2' } : undefined}>
-                            <td className="py-2 px-3 font-mono text-slate-500">{idx + 1}</td>
-                            <td className="py-2 px-3 font-mono font-bold text-slate-900">{r.sku || '—'}</td>
-                            <td className="py-2 px-3 font-mono text-slate-700">{r.warehouseCode || '—'}</td>
-                            <td className="py-2 px-3 text-right font-mono font-bold">{isNaN(r.quantity) ? '—' : r.quantity}</td>
+                            <td className="py-2 px-3 tabular-nums text-slate-500">{idx + 1}</td>
+                            <td className="py-2 px-3 tabular-nums font-bold text-slate-900">{r.sku || '—'}</td>
+                            <td className="py-2 px-3 tabular-nums text-slate-700">{r.warehouseCode || '—'}</td>
+                            <td className="py-2 px-3 text-right tabular-nums font-bold">{isNaN(r.quantity) ? '—' : r.quantity}</td>
                             <td className="py-2 px-3">
                               {r.error ? (
                                 <span className="font-semibold flex items-center gap-1" style={{ color: '#991b1b' }}><AlertTriangle className="w-3.5 h-3.5" /> {r.error}</span>
@@ -1277,7 +1277,7 @@ export default function OwnerInventoryPage() {
                   </div>
 
                   <div className="flex items-center justify-between pt-2">
-                    <div className="text-xs font-mono text-slate-500">
+                    <div className="text-xs tabular-nums text-slate-500">
                       {grnImportRows.filter((r) => !r.error).length} of {grnImportRows.length} rows ready to import
                       {grnImportRows.some((r) => r.error) && <span className="font-bold" style={{ color: '#991b1b' }}> — fix errors and re-upload</span>}
                     </div>
@@ -1316,7 +1316,7 @@ export default function OwnerInventoryPage() {
                 <h2 className="text-lg font-black" style={{ color: '#0f172a' }}>
                   Stock Adjustment
                 </h2>
-                <p className="text-xs text-slate-500 font-mono mt-0.5">
+                <p className="text-xs text-slate-500 tabular-nums mt-0.5">
                   Record an audited deduction for damage, scrap, or a cycle count variance.
                 </p>
               </div>
@@ -1352,7 +1352,7 @@ export default function OwnerInventoryPage() {
                     value={adjQty}
                     onChange={(e) => setAdjQty(e.target.value)}
                     placeholder="25"
-                    className="text-xs font-mono font-bold"
+                    className="text-xs tabular-nums font-bold"
                     required
                   />
                 </div>
@@ -1372,7 +1372,7 @@ export default function OwnerInventoryPage() {
               </div>
 
               <div className="pt-4 border-t border-slate-100 flex items-center justify-between">
-                <div className="text-xs text-slate-500 font-mono">
+                <div className="text-xs text-slate-500 tabular-nums">
                   <span className="font-bold" style={{ color: '#991b1b' }}>Will decrement available stock balance</span>
                 </div>
                 <Button type="submit" disabled={adjSubmitting} className="font-bold text-xs gap-2 text-white" style={{ background: '#991b1b' }}>
@@ -1401,9 +1401,9 @@ export default function OwnerInventoryPage() {
                 <div className="p-4 border-b border-slate-100 flex flex-row items-center justify-between bg-slate-50/50">
                   <div>
                     <h3 className="text-base font-black text-slate-900">{wh.name}</h3>
-                    <p className="text-xs text-slate-500 font-mono mt-0.5">Code: {wh.code} • {wh.address}</p>
+                    <p className="text-xs text-slate-500 tabular-nums mt-0.5">Code: {wh.code} • {wh.address}</p>
                   </div>
-                  <Badge variant="neutral" className="font-mono text-xs">{whStockQty} units</Badge>
+                  <Badge variant="neutral" className="tabular-nums text-xs">{whStockQty} units</Badge>
                 </div>
                 <div className="p-4 space-y-1 text-xs text-slate-600">
                   <p><span className="font-bold text-slate-800">{whItemCount}</span> distinct item{whItemCount === 1 ? '' : 's'} stocked</p>
@@ -1434,7 +1434,7 @@ export default function OwnerInventoryPage() {
                 placeholder="e.g. WH-ADL-05"
                 maxLength={20}
                 error={invErrors.whCode}
-                className="text-xs font-mono font-bold"
+                className="text-xs tabular-nums font-bold"
                 required
               />
             </div>

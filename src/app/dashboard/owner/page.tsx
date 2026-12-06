@@ -234,67 +234,48 @@ export default function PlatformOwnerDashboard() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Needs attention */}
-        <section className="rounded-2xl border border-[var(--lqa-line)] bg-white xl:col-span-2" aria-labelledby="ov-attention">
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
-            <h2 id="ov-attention" className="text-base font-bold text-slate-900">Needs attention</h2>
+      {/* Needs attention: only as tall as what's waiting */}
+      {loading ? (
+        <Skeleton className="h-16 w-full" />
+      ) : error ? null : stats.attention.length === 0 ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 px-5 py-3" role="status">
+          <PackageCheck className="h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+          <p className="text-sm text-emerald-900"><span className="font-semibold">You&apos;re all caught up.</span> No orders are waiting on you.</p>
+        </div>
+      ) : (
+        <section className="rounded-2xl border border-[var(--lqa-line)] bg-white p-4 sm:p-5" aria-labelledby="ov-attention">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 id="ov-attention" className="flex items-center gap-2 text-base font-bold text-slate-900">
+              Needs attention
+              <span className="grid h-6 min-w-6 place-items-center rounded-full bg-amber-100 px-2 text-xs font-bold tabular-nums text-amber-800">{stats.attention.length}</span>
+            </h2>
             <Link href="/dashboard/owner/shop-orders" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
               All orders <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          {loading ? (
-            <div className="space-y-3 p-5">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-12 w-full" />)}</div>
-          ) : stats.attention.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 px-5 py-12 text-center">
-              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-50 text-emerald-700"><PackageCheck className="h-6 w-6" aria-hidden="true" /></span>
-              <p className="text-sm font-semibold text-slate-900">You&apos;re all caught up</p>
-              <p className="text-sm text-slate-500">No orders are waiting on you right now.</p>
-            </div>
-          ) : (
-            <ul className="divide-y divide-slate-100">
-              {stats.attention.map(({ o, tone, text }) => (
-                <li key={o.id}>
-                  <Link href={`/dashboard/owner/shop-orders/${o.id}`} className="group flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-slate-50">
-                    <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone === 'danger' ? 'bg-rose-500' : tone === 'ready' ? 'bg-signal-500' : 'bg-amber-500'}`} aria-hidden="true" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-semibold text-slate-900">
-                        <span className="font-mono">{o.orderNumber}</span> · {o.customerName}
-                      </p>
-                      <p className="truncate text-sm text-slate-600">{text}</p>
-                    </div>
-                    <span className="hidden text-sm font-semibold tabular-nums text-slate-900 sm:block">{aud2.format(Number(o.totalAmount || 0))}</span>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        {/* Pipeline */}
-        <section className="rounded-2xl border border-[var(--lqa-line)] bg-white p-5" aria-labelledby="ov-pipeline">
-          <h2 id="ov-pipeline" className="text-base font-bold text-slate-900">Order pipeline</h2>
-          <p className="mt-0.5 text-sm text-slate-500">Where every paid order is right now.</p>
-          <ul className="mt-5 space-y-4">
-            {stats.stageCounts.map((s) => (
-              <li key={s.key}>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="font-medium text-slate-700">{s.label}</span>
-                  {loading ? <Skeleton className="h-4 w-6" /> : <span className="font-bold tabular-nums text-slate-900">{s.count}</span>}
-                </div>
-                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
-                  <div className={`h-full rounded-full ${s.color} transition-[width] duration-700`} style={{ width: loading ? '0%' : `${(s.count / stats.stageMax) * 100}%` }} />
-                </div>
+          <ul className="grid gap-2 lg:grid-cols-2">
+            {stats.attention.map(({ o, tone, text }) => (
+              <li key={o.id}>
+                <Link href={`/dashboard/owner/shop-orders/${o.id}`} className="group flex items-center gap-3 rounded-xl border border-slate-200 px-3.5 py-2.5 transition-colors hover:border-brand-200 hover:bg-brand-50/40">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${tone === 'danger' ? 'bg-rose-500' : tone === 'ready' ? 'bg-signal-500' : 'bg-amber-500'}`} aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold text-slate-900">
+                      <span className="tabular-nums">{o.orderNumber}</span> · {o.customerName}
+                    </p>
+                    <p className="truncate text-xs text-slate-600">{text}</p>
+                  </div>
+                  <span className="hidden text-sm font-semibold tabular-nums text-slate-900 sm:block">{aud2.format(Number(o.totalAmount || 0))}</span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600" aria-hidden="true" />
+                </Link>
               </li>
             ))}
           </ul>
         </section>
-      </div>
+      )}
 
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3">
         {/* Recent orders */}
-        <section className="overflow-hidden rounded-2xl border border-[var(--lqa-line)] bg-white xl:col-span-2" aria-labelledby="ov-recent">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-[var(--lqa-line)] bg-white xl:col-span-2" aria-labelledby="ov-recent">
           <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
             <h2 id="ov-recent" className="text-base font-bold text-slate-900">Latest orders</h2>
             <Link href="/dashboard/owner/shop-orders" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:text-brand-800">
@@ -324,7 +305,7 @@ export default function PlatformOwnerDashboard() {
                   return (
                     <tr key={o.id} className="group relative transition-colors hover:bg-slate-50">
                       <td className="px-5 py-3">
-                        <Link href={`/dashboard/owner/shop-orders/${o.id}`} className="font-mono font-semibold text-brand-700 after:absolute after:inset-0 group-hover:text-brand-800">
+                        <Link href={`/dashboard/owner/shop-orders/${o.id}`} className="tabular-nums font-semibold text-brand-700 after:absolute after:inset-0 group-hover:text-brand-800">
                           {o.orderNumber}
                         </Link>
                       </td>
@@ -342,6 +323,25 @@ export default function PlatformOwnerDashboard() {
           </div>
         </section>
 
+        <div className="min-w-0 space-y-6">
+        {/* Pipeline */}
+        <section className="rounded-2xl border border-[var(--lqa-line)] bg-white p-5" aria-labelledby="ov-pipeline">
+          <h2 id="ov-pipeline" className="text-base font-bold text-slate-900">Order pipeline</h2>
+          <p className="mt-0.5 text-sm text-slate-500">Where every paid order is right now.</p>
+          <ul className="mt-5 space-y-4">
+            {stats.stageCounts.map((s) => (
+              <li key={s.key}>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="font-medium text-slate-700">{s.label}</span>
+                  {loading ? <Skeleton className="h-4 w-6" /> : <span className="font-bold tabular-nums text-slate-900">{s.count}</span>}
+                </div>
+                <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                  <div className={`h-full rounded-full ${s.color} transition-[width] duration-700`} style={{ width: loading ? '0%' : `${(s.count / stats.stageMax) * 100}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
         {/* Catalogue + shortcuts */}
         <section className="rounded-2xl border border-[var(--lqa-line)] bg-white p-5" aria-labelledby="ov-shortcuts">
           <h2 id="ov-shortcuts" className="text-base font-bold text-slate-900">Catalogue</h2>
@@ -376,6 +376,7 @@ export default function PlatformOwnerDashboard() {
             })}
           </ul>
         </section>
+        </div>
       </div>
     </div>
   );

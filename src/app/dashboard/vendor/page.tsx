@@ -635,21 +635,21 @@ export default function VendorDashboardPage() {
             <Building className="w-8 h-8" style={{ color: '#6B0DD6' }} />
           </div>
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold font-mono" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold tabular-nums" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
               <ShieldCheck className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} />
               VENDOR PORTAL • ATO COMPLIANCE & CATALOG
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight" style={{ color: '#0f172a' }}>
               Vendor Operations Portal
             </h1>
-            <p className="text-xs font-mono" style={{ color: '#64748b' }}>
+            <p className="text-xs tabular-nums" style={{ color: '#64748b' }}>
               Manage statutory registration, upload compliance documents, and publish products.
             </p>
           </div>
         </div>
 
         {vendor && (
-          <div className="flex items-center gap-2 font-mono shrink-0">
+          <div className="flex items-center gap-2 tabular-nums shrink-0">
             <span className="text-xs font-bold" style={{ color: '#64748b' }}>Account Status:</span>
             <StatusBadge status={vendor.status} />
           </div>
@@ -666,7 +666,7 @@ export default function VendorDashboardPage() {
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center font-mono" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
+              <div className="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center tabular-nums" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
                 1
               </div>
               <h3 className="text-lg font-bold" style={{ color: '#0f172a' }}>Company Registration Details</h3>
@@ -741,7 +741,7 @@ export default function VendorDashboardPage() {
                 Save &amp; Submit for Review
               </Button>
             ) : (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-mono flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 tabular-nums flex items-center gap-2">
                 <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>Details Locked: Registration details can't be changed once approved. Contact Platform Support for changes.</span>
               </div>
@@ -753,7 +753,7 @@ export default function VendorDashboardPage() {
         <div className="p-6 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <div className="flex items-center gap-2">
-              <div className="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center font-mono" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
+              <div className="w-6 h-6 rounded-full font-bold text-xs flex items-center justify-center tabular-nums" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
                 2
               </div>
               <h3 className="text-lg font-bold text-slate-900">Upload Compliance Documents</h3>
@@ -786,14 +786,14 @@ export default function VendorDashboardPage() {
             />
 
             {isLockedForType ? (
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 font-mono flex items-center gap-2">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 tabular-nums flex items-center gap-2">
                 <Lock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                 <span>Already submitted for this type — status: {existingDocOfType?.status}. {existingDocOfType?.status === 'PENDING' ? 'Awaiting Owner review.' : 'Locked, no further changes possible.'}</span>
               </div>
             ) : (
               <>
                 <div className="space-y-1.5 font-sans">
-                  <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                  <label className="block text-sm font-medium text-slate-700">
                     Select Compliance File (PDF, PNG, JPG, DOC, DOCX • Max 5MB)
                   </label>
                   <input
@@ -821,20 +821,20 @@ export default function VendorDashboardPage() {
             <FileText className="w-5 h-5" style={{ color: '#6B0DD6' }} />
             <h3 className="text-lg font-bold text-slate-900">Compliance Document Repository</h3>
           </div>
-          <span className="text-xs font-mono text-slate-500 font-bold">
+          <span className="text-xs tabular-nums text-slate-500 font-bold">
             {vendor?.docs?.length || 0} {(vendor?.docs?.length || 0) === 1 ? 'File' : 'Files'} Submitted
           </span>
         </div>
 
         {!vendor?.docs || vendor.docs.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500 font-mono">
+          <div className="py-8 text-center text-xs text-slate-500 tabular-nums">
             No compliance documents uploaded yet. Select a file above to submit your ATO certificates.
           </div>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-slate-100">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                   <th className="py-3.5 px-4 font-bold">Document Type</th>
                   <th className="py-3.5 px-4 font-bold">File Name</th>
                   <th className="py-3.5 px-4 font-bold">Size</th>
@@ -842,7 +842,7 @@ export default function VendorDashboardPage() {
                   <th className="py-3.5 px-4 font-bold">Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono text-xs">
+              <tbody className="divide-y divide-slate-100 tabular-nums text-xs">
                 {vendor.docs.map((doc) => (
                   <tr key={doc.id} className="hover:bg-slate-50/80 transition-colors">
                     <td className="py-3.5 px-4 font-bold text-slate-900">{doc.docType}</td>
@@ -873,7 +873,7 @@ export default function VendorDashboardPage() {
             <Package className="w-5 h-5" style={{ color: '#6B0DD6' }} />
             <div>
               <h3 className="text-lg font-bold text-slate-900">Product Catalog (Assigned to Your Vendor Account)</h3>
-              <p className="text-xs text-slate-500 font-mono">Read-only view of the products the Platform Owner has assigned to you, with pricing and taxonomy details.</p>
+              <p className="text-xs text-slate-500 tabular-nums">Read-only view of the products the Platform Owner has assigned to you, with pricing and taxonomy details.</p>
             </div>
           </div>
         </div>
@@ -893,23 +893,23 @@ export default function VendorDashboardPage() {
               maxLength={100}
               value={productSearch}
               onChange={(e) => setProductSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#6B0DD6] font-mono"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:border-[#6B0DD6] tabular-nums"
             />
           </div>
         </div>
 
         {/* Products Table */}
         {productsLoading ? (
-          <div className="py-8 text-center text-xs text-slate-500 font-mono">Loading product catalog...</div>
+          <div className="py-8 text-center text-xs text-slate-500 tabular-nums">Loading product catalog...</div>
         ) : filteredProducts.length === 0 ? (
-          <div className="py-10 text-center text-xs text-slate-500 font-mono border border-dashed border-slate-200 rounded-2xl">
+          <div className="py-10 text-center text-xs text-slate-500 tabular-nums border border-dashed border-slate-200 rounded-2xl">
             No products found in your catalog. Contact your account manager to have products added to your account.
           </div>
         ) : (
           <div className="overflow-x-auto rounded-2xl border border-slate-100">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+                <tr className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                   <th className="py-3.5 px-4 font-bold">Item Name &amp; SKU</th>
                   <th className="py-3.5 px-4 font-bold">Category &amp; UOM</th>
                   <th className="py-3.5 px-4 font-bold">Retail Price</th>
@@ -926,14 +926,14 @@ export default function VendorDashboardPage() {
                       <div className="space-y-0.5">
                         <div className="font-extrabold text-slate-900 text-xs">{p.itemName}</div>
                         <div className="flex items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded" style={{ color: '#6B0DD6', background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
+                          <span className="tabular-nums text-[11px] font-bold px-1.5 py-0.5 rounded" style={{ color: '#6B0DD6', background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
                             {p.sku}
                           </span>
-                          <span className="font-mono text-[11px] text-slate-500">EAN: {p.barcode}</span>
+                          <span className="tabular-nums text-[11px] text-slate-500">EAN: {p.barcode}</span>
                         </div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs">
+                    <td className="py-3.5 px-4 tabular-nums text-xs">
                       <div className="space-y-0.5">
                         <span className="inline-block text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
                           {p.categoryName || 'General Hardware'}
@@ -941,16 +941,16 @@ export default function VendorDashboardPage() {
                         <div className="text-[11px] text-slate-500">{p.uomCode || 'PCS'}</div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs">
+                    <td className="py-3.5 px-4 tabular-nums text-xs">
                       <div className="font-bold text-slate-900">${Number(p.sellingPrice).toFixed(2)}</div>
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs font-bold text-slate-800">
+                    <td className="py-3.5 px-4 tabular-nums text-xs font-bold text-slate-800">
                       {p.moq || 1} units
                     </td>
                     <td className="py-3.5 px-4">
                       <StatusBadge status={p.status} />
                     </td>
-                    <td className="py-3.5 px-4 font-mono text-xs font-bold text-slate-700">
+                    <td className="py-3.5 px-4 tabular-nums text-xs font-bold text-slate-700">
                       ${Number(p.costPrice || 0).toFixed(2)}
                     </td>
                     <td className="py-3.5 px-4 text-right">
@@ -981,7 +981,7 @@ export default function VendorDashboardPage() {
         >
           <div className="space-y-6 text-xs font-sans">
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-700 text-center uppercase tracking-widest font-mono">
+              <div className="text-xs font-bold text-slate-700 text-center uppercase tracking-widest tabular-nums">
                 Scannable GS1 Barcode Label
               </div>
               <BarcodeRenderer value={selectedProduct.barcode} height={80} />
@@ -1000,7 +1000,7 @@ export default function VendorDashboardPage() {
 
               {selectedProduct.description && <div className="text-xs text-slate-600 leading-relaxed">{selectedProduct.description}</div>}
 
-              <div className="grid grid-cols-2 gap-4 text-xs font-mono border-t border-slate-200 pt-3">
+              <div className="grid grid-cols-2 gap-4 text-xs tabular-nums border-t border-slate-200 pt-3">
                 <div>
                   <span className="text-slate-400 block">SKU Code:</span>
                   <span className="font-bold" style={{ color: '#6B0DD6' }}>{selectedProduct.sku}</span>
@@ -1051,9 +1051,9 @@ export default function VendorDashboardPage() {
                       <div className="absolute -left-[21px] top-1.5 w-2.5 h-2.5 rounded-full border-2 border-white" style={{ background: '#8110FF' }} />
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-slate-900">{sh.from} ➔ {sh.to}</span>
-                        <span className="text-[11px] text-slate-400 font-mono">{new Date(sh.changedAt).toLocaleString()}</span>
+                        <span className="text-[11px] text-slate-400 tabular-nums">{new Date(sh.changedAt).toLocaleString()}</span>
                       </div>
-                      <div className="text-xs text-slate-600 font-mono">
+                      <div className="text-xs text-slate-600 tabular-nums">
                         Changed by <span className="font-bold">{sh.changedBy}</span> {sh.reason ? `• "${sh.reason}"` : ''}
                       </div>
                     </div>
@@ -1077,7 +1077,7 @@ export default function VendorDashboardPage() {
       {vendor && vendor.status === 'APPROVED' && (
         <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
           <div className="border-b border-slate-100 pb-5">
-            <div className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+            <div className="text-xs tabular-nums font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
               <ClipboardList className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Procurement
             </div>
             <h3 className="text-lg font-bold text-slate-900">Purchase Orders</h3>
@@ -1085,7 +1085,7 @@ export default function VendorDashboardPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">PO No.</th>
                   <th className="py-3 px-4 text-left font-bold">Linked SO</th>
@@ -1110,16 +1110,16 @@ export default function VendorDashboardPage() {
                   const pendingTc = transportCosts.some((t) => t.status === 'PENDING_APPROVAL' && t.relatedPoNumbers.includes(p.poNumber));
                   return (
                   <tr key={p.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold" style={{ color: '#6B0DD6' }}>{p.poNumber}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{p.poNumber}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
                     <td className="py-3 px-4">
                       {(p.lines || []).map((l: any, i: number) => (
                         <div key={i} className="text-xs">
-                          <span className="font-mono font-bold" style={{ color: '#6B0DD6' }}>{l.itemCode}</span> × {l.quantity}
+                          <span className="tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{l.itemCode}</span> × {l.quantity}
                         </div>
                       ))}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-xs">
+                    <td className="py-3 px-4 text-right tabular-nums text-xs">
                       {p.transportCost ? (
                         <span className="text-slate-600">{p.currency} {p.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                       ) : pendingTc ? (
@@ -1128,7 +1128,7 @@ export default function VendorDashboardPage() {
                         <span className="text-slate-300">—</span>
                       )}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{p.currency} {p.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{p.currency} {p.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4 text-xs">{p.paymentTerms}</td>
                     <td className="py-3 px-4">
                       <StatusBadge status={p.status} />
@@ -1175,11 +1175,11 @@ export default function VendorDashboardPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Linked Sales Order</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Linked Sales Order</div>
                 <div className="font-extrabold text-slate-900">{viewPoModal.linkedSalesOrderNumber || '—'}</div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5">
                   <StatusBadge status={viewPoModal.status} />
                 </div>
@@ -1189,7 +1189,7 @@ export default function VendorDashboardPage() {
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3 text-right">Qty</th>
@@ -1201,12 +1201,12 @@ export default function VendorDashboardPage() {
                   {(viewPoModal.lines || []).map((l: any, i: number) => (
                     <tr key={i}>
                       <td className="py-2 px-3">
-                        <div className="font-mono font-bold text-slate-900">{l.itemCode}</div>
+                        <div className="tabular-nums font-bold text-slate-900">{l.itemCode}</div>
                         <div className="text-xs text-slate-500">{l.itemName}</div>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{l.quantity}</td>
-                      <td className="py-2 px-3 text-right font-mono">{viewPoModal.currency} {l.unitCost.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{viewPoModal.currency} {l.lineTotal.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{l.quantity}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{viewPoModal.currency} {l.unitCost.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{viewPoModal.currency} {l.lineTotal.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1216,12 +1216,12 @@ export default function VendorDashboardPage() {
             {viewPoModal.transportCost > 0 && (
               <div className="flex items-center justify-between p-3 rounded-xl" style={{ background: '#fefce8', border: '1px solid #fde68a', color: '#854d0e' }}>
                 <span className="font-bold flex items-center gap-1.5"><Route className="w-3.5 h-3.5" /> Approved Transport Cost (included in total)</span>
-                <span className="font-mono font-bold">{viewPoModal.currency} {viewPoModal.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                <span className="tabular-nums font-bold">{viewPoModal.currency} {viewPoModal.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
               </div>
             )}
 
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-              <div className="mr-auto text-sm font-black font-mono" style={{ color: '#6B0DD6' }}>
+              <div className="mr-auto text-sm font-black tabular-nums" style={{ color: '#6B0DD6' }}>
                 Total: {viewPoModal.currency} {viewPoModal.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
               <Button type="button" variant="outline" onClick={() => setViewPoModal(null)}>Close</Button>
@@ -1243,7 +1243,7 @@ export default function VendorDashboardPage() {
         <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
           <div className="border-b border-slate-100 pb-5 flex items-center justify-between">
             <div>
-              <div className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <div className="text-xs tabular-nums font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                 <Route className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Freight
               </div>
               <h3 className="text-lg font-bold text-slate-900">Transport Costs</h3>
@@ -1253,7 +1253,7 @@ export default function VendorDashboardPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Claim No.</th>
                   <th className="py-3 px-4 text-left font-bold">Warehouse</th>
@@ -1266,11 +1266,11 @@ export default function VendorDashboardPage() {
               <tbody className="divide-y divide-slate-100">
                 {transportCosts.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold" style={{ color: '#6B0DD6' }}>{t.transportCostNumber}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.warehouseCode}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.trackingNumber}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600">{(t.relatedPoNumbers || []).join(', ')}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{t.currency} {t.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{t.transportCostNumber}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-700">{t.warehouseCode}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-700">{t.trackingNumber}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-600">{(t.relatedPoNumbers || []).join(', ')}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{t.currency} {t.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4">
                       <StatusBadge status={t.status} />
                       {t.status === 'REJECTED' && t.rejectionReason && (
@@ -1313,7 +1313,7 @@ export default function VendorDashboardPage() {
                     {dnsForSelectedWarehouse.map((d) => (
                       <label key={d.dispatchNumber} className="flex items-center gap-2 px-3 py-2 text-xs cursor-pointer hover:bg-slate-50">
                         <input type="checkbox" checked={tcForm.dnNumbers.includes(d.dispatchNumber)} onChange={() => toggleTcDn(d.dispatchNumber)} className="rounded border-slate-300" />
-                        <span className="font-mono font-bold text-slate-900">{d.dispatchNumber}</span>
+                        <span className="tabular-nums font-bold text-slate-900">{d.dispatchNumber}</span>
                         <span className="text-slate-500">{d.salesOrderNumber}</span>
                       </label>
                     ))}
@@ -1340,7 +1340,7 @@ export default function VendorDashboardPage() {
                   <div className="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-slate-50">
                     {tcRelatedPoPreview.map((p) => (
                       <div key={p.poNumber} className="flex items-center justify-between px-3 py-2 text-xs">
-                        <span className="font-mono font-bold text-slate-900">{p.poNumber}</span>
+                        <span className="tabular-nums font-bold text-slate-900">{p.poNumber}</span>
                         <span className="font-bold" style={{ color: '#6B0DD6' }}>≈ {vendorPOs[0]?.currency || 'AUD'} {p.amount.toFixed(2)}</span>
                       </div>
                     ))}
@@ -1370,7 +1370,7 @@ export default function VendorDashboardPage() {
         <div className="p-8 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-6">
           <div className="border-b border-slate-100 pb-5 flex items-center justify-between">
             <div>
-              <div className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
+              <div className="text-xs tabular-nums font-bold text-slate-400 uppercase tracking-wider flex items-center gap-2">
                 <FileText className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Invoicing
               </div>
               <h3 className="text-lg font-bold text-slate-900">Invoice Submission</h3>
@@ -1380,7 +1380,7 @@ export default function VendorDashboardPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Invoice No.</th>
                   <th className="py-3 px-4 text-left font-bold">Linked PO</th>
@@ -1396,14 +1396,14 @@ export default function VendorDashboardPage() {
                   const lastPayment = v.payments && v.payments.length > 0 ? v.payments[v.payments.length - 1] : null;
                   return (
                   <tr key={v.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold" style={{ color: '#6B0DD6' }}>{v.vendorInvoiceNumber}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-600">{v.linkedPoNumber}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{v.currency} {v.invoiceAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{v.vendorInvoiceNumber}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-600">{v.linkedPoNumber}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{v.currency} {v.invoiceAmount?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4 text-xs">{v.dueDate ? new Date(v.dueDate).toLocaleDateString() : '—'}</td>
                     <td className="py-3 px-4">
                       <StatusBadge status={v.status} />
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold" style={{ color: '#6B0DD6' }}>{v.currency} {(v.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{v.currency} {(v.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4">
                       {lastPayment?.receiptAttachment?.fileUrl ? (
                         <a

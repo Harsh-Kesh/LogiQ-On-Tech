@@ -1188,7 +1188,7 @@ export default function B2BOwnerOrdersPage() {
               <Icon className="w-3.5 h-3.5" />
               {t.label}
               {typeof t.count === 'number' && (
-                <span className={`text-[11px] font-mono px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>{t.count}</span>
+                <span className={`text-[11px] tabular-nums px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>{t.count}</span>
               )}
             </button>
           );
@@ -1241,7 +1241,7 @@ export default function B2BOwnerOrdersPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">SO No.</th>
                   <th className="py-3 px-4 text-left font-bold">Customer / PO</th>
@@ -1303,7 +1303,7 @@ export default function B2BOwnerOrdersPage() {
                   return (
                     <tr key={s.id} className="hover:bg-slate-50/80">
                       <td className="py-3 px-4">
-                        <div className="font-mono font-bold text-[#6B0DD6]">{s.salesOrderNumber}</div>
+                        <div className="tabular-nums font-bold text-[#6B0DD6]">{s.salesOrderNumber}</div>
                         {s.source === 'ONLINE_STORE' && (
                           <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                             🛒 Online Store
@@ -1312,16 +1312,16 @@ export default function B2BOwnerOrdersPage() {
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-900">{s.customerName}</div>
-                        <div className="text-[11px] font-mono text-slate-500">{s.customerPoReference || '—'}</div>
+                        <div className="text-[11px] tabular-nums text-slate-500">{s.customerPoReference || '—'}</div>
                       </td>
                       <td className="py-3 px-4">
                         {s.lines.map((l: any) => (
                           <div key={l.id} className="text-xs">
-                            <span className="font-mono text-[#6B0DD6] font-bold">{l.itemCode}</span> × {l.quantity}
+                            <span className="tabular-nums text-[#6B0DD6] font-bold">{l.itemCode}</span> × {l.quantity}
                           </div>
                         ))}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">{s.currency} {s.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 text-right tabular-nums font-bold text-slate-900">{s.currency} {s.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4"><StatusPill status={s.status} /></td>
                       <td className="py-3 px-4">
                         {nextAction.action ? (
@@ -1383,26 +1383,26 @@ export default function B2BOwnerOrdersPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl bg-white border border-slate-200">
-              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Total</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Total</div>
               <div className="text-xl font-black text-slate-900">{dispatchNotes.length}</div>
             </div>
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-              <div className="text-[11px] font-mono font-bold text-amber-700 uppercase">In Picking/Packing</div>
+              <div className="text-[11px] tabular-nums font-bold text-amber-700 uppercase">In Picking/Packing</div>
               <div className="text-xl font-black text-amber-900">{dispatchNotes.filter((d) => ['PICKING', 'PICKED', 'PACKING', 'PACKED'].includes(d.status)).length}</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
-              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Dispatched / In Transit</div>
+              <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#6B0DD6' }}>Dispatched / In Transit</div>
               <div className="text-xl font-black" style={{ color: '#6B0DD6' }}>{dispatchNotes.filter((d) => ['DISPATCHED', 'IN_TRANSIT', 'READY_FOR_DISPATCH'].includes(d.status)).length}</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Delivered</div>
+              <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#166534' }}>Delivered</div>
               <div className="text-xl font-black" style={{ color: '#166534' }}>{dispatchNotes.filter((d) => d.status === 'DELIVERED').length}</div>
             </div>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Dispatch No.</th>
                   <th className="py-3 px-4 text-left font-bold">Sales Order</th>
@@ -1418,16 +1418,16 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {dispatchNotes.map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{d.dispatchNumber}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-slate-800">{d.salesOrderNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">{d.dispatchNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-slate-800">{d.salesOrderNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{d.customerName}</td>
-                    <td className="py-3 px-4 text-xs font-mono text-slate-600">{d.warehouseCode}</td>
+                    <td className="py-3 px-4 text-xs tabular-nums text-slate-600">{d.warehouseCode}</td>
                     <td className="py-3 px-4">
                       {d.lines?.map((l: any, i: number) => (
-                        <div key={i}><span className="font-mono text-[#6B0DD6] font-bold text-xs">{l.itemCode}</span> · {l.itemName}</div>
+                        <div key={i}><span className="tabular-nums text-[#6B0DD6] font-bold text-xs">{l.itemCode}</span> · {l.itemName}</div>
                       ))}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">
                       {d.lines?.reduce((sum: number, l: any) => sum + l.dispatchQty, 0)}
                     </td>
                     <td className="py-3 px-4"><StatusPill status={d.status} /></td>
@@ -1510,23 +1510,23 @@ export default function B2BOwnerOrdersPage() {
           {/* Metric Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Total Invoices</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Total Invoices</div>
               <div className="text-lg font-black text-slate-900 mt-0.5">{customerInvoices.length}</div>
             </div>
             <div className="p-3 rounded-2xl" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #DCC2FC' }}>
-              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Draft / Approved</div>
+              <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#6B0DD6' }}>Draft / Approved</div>
               <div className="text-lg font-black mt-0.5" style={{ color: '#6B0DD6' }}>{customerInvoices.filter((c) => ['DRAFT', 'APPROVED'].includes(c.status)).length}</div>
             </div>
             <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200">
-              <div className="text-[11px] font-mono font-bold text-sky-700 uppercase">Sent / Viewed</div>
+              <div className="text-[11px] tabular-nums font-bold text-sky-700 uppercase">Sent / Viewed</div>
               <div className="text-lg font-black text-sky-900 mt-0.5">{customerInvoices.filter((c) => ['SENT', 'VIEWED'].includes(c.status)).length}</div>
             </div>
             <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200">
-              <div className="text-[11px] font-mono font-bold text-rose-700 uppercase">Overdue</div>
+              <div className="text-[11px] tabular-nums font-bold text-rose-700 uppercase">Overdue</div>
               <div className="text-lg font-black text-rose-900 mt-0.5">{customerInvoices.filter((c) => c.status === 'OVERDUE').length}</div>
             </div>
             <div className="p-3 rounded-2xl" style={{ background: 'rgba(240,253,244,0.7)', border: '1px solid #bbf7d0' }}>
-              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Paid</div>
+              <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#166534' }}>Paid</div>
               <div className="text-lg font-black mt-0.5" style={{ color: '#166534' }}>{customerInvoices.filter((c) => c.status === 'PAID').length}</div>
             </div>
           </div>
@@ -1534,7 +1534,7 @@ export default function B2BOwnerOrdersPage() {
           {/* Unified Invoice Register Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Invoice No.</th>
                   <th className="py-3 px-4 text-left font-bold">SO / Dispatch</th>
@@ -1551,28 +1551,28 @@ export default function B2BOwnerOrdersPage() {
                   const balance = Math.max(0, c.totalValue - (c.amountPaid || 0));
                   return (
                     <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">
+                      <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">
                         {c.invoiceNumber}
                       </td>
-                      <td className="py-3 px-4 text-xs font-mono">
+                      <td className="py-3 px-4 text-xs tabular-nums">
                         <div className="font-bold text-slate-800">{c.salesOrderNumber}</div>
                         <div className="text-slate-500 text-[11px]">{c.dispatchNumber || '—'}</div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-900">{c.customerName}</div>
-                        <div className="text-[11px] text-slate-500 font-mono truncate max-w-[160px]">{c.customerEmail || 'No email registered'}</div>
+                        <div className="text-[11px] text-slate-500 tabular-nums truncate max-w-[160px]">{c.customerEmail || 'No email registered'}</div>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
+                      <td className="py-3 px-4 text-right tabular-nums font-bold text-slate-900">
                         {c.currency} {c.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-xs">
+                      <td className="py-3 px-4 text-right tabular-nums text-xs">
                         <div className="text-[#6B0DD6] font-bold">{c.currency} {(c.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
                         {balance > 0 && <div className="text-rose-600 text-[11px] font-semibold">Balance: {c.currency} {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>}
                       </td>
                       <td className="py-3 px-4">
                         <StatusPill status={c.status} />
                       </td>
-                      <td className="py-3 px-4 text-xs text-slate-600 font-mono">
+                      <td className="py-3 px-4 text-xs text-slate-600 tabular-nums">
                         {new Date(c.dueDate).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -1677,7 +1677,7 @@ export default function B2BOwnerOrdersPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">PO No.</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1697,10 +1697,10 @@ export default function B2BOwnerOrdersPage() {
                   const pendingTc = transportCosts.some((t) => t.status === 'PENDING_APPROVAL' && t.relatedPoNumbers.includes(p.poNumber));
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{p.poNumber}</td>
+                      <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">{p.poNumber}</td>
                       <td className="py-3 px-4 font-bold text-slate-900">{p.vendorName}</td>
-                      <td className="py-3 px-4 font-mono text-xs text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
-                      <td className="py-3 px-4 text-right font-mono text-xs">
+                      <td className="py-3 px-4 tabular-nums text-xs text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
+                      <td className="py-3 px-4 text-right tabular-nums text-xs">
                         {p.transportCost ? (
                           <span className="text-slate-600" title="Included in Total">{p.currency} {p.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                         ) : pendingTc ? (
@@ -1709,7 +1709,7 @@ export default function B2BOwnerOrdersPage() {
                           <span className="text-slate-300">—</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold">{p.currency} {p.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 text-right tabular-nums font-bold">{p.currency} {p.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4"><StatusPill status={p.status} /></td>
                       <td className="py-3 px-4 text-xs">{p.paymentTerms}</td>
                       <td className="py-3 px-4 text-right">
@@ -1773,7 +1773,7 @@ export default function B2BOwnerOrdersPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Vendor Invoice No.</th>
                   <th className="py-3 px-4 text-left font-bold">PO</th>
@@ -1787,10 +1787,10 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {vendorInvoices.map((v) => (
                   <tr key={v.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-slate-800">{v.linkedPoNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-slate-800">{v.linkedPoNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{v.vendorName}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4">
                       {v.attachment?.fileUrl ? (
                         <a
@@ -1841,7 +1841,7 @@ export default function B2BOwnerOrdersPage() {
           <p className="text-xs text-slate-500">Payment lifecycle: Approved → Partially Paid → Paid.</p>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Vendor Invoice</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1865,15 +1865,15 @@ export default function B2BOwnerOrdersPage() {
                   const variance = poAmount !== undefined ? v.invoiceAmount - poAmount : undefined;
                   return (
                   <tr key={v.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{v.vendorName}</td>
-                    <td className="py-3 px-4 text-right font-mono text-slate-600">{poAmount !== undefined ? `${v.currency} ${poAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : '—'}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td className={`py-3 px-4 text-right font-mono font-bold ${variance === undefined ? 'text-slate-400' : Math.abs(variance) < 0.005 ? 'text-slate-500' : variance > 0 ? 'text-rose-700' : 'text-teal-700'}`}>
+                    <td className="py-3 px-4 text-right tabular-nums text-slate-600">{poAmount !== undefined ? `${v.currency} ${poAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : '—'}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className={`py-3 px-4 text-right tabular-nums font-bold ${variance === undefined ? 'text-slate-400' : Math.abs(variance) < 0.005 ? 'text-slate-500' : variance > 0 ? 'text-rose-700' : 'text-teal-700'}`}>
                       {variance === undefined ? '—' : `${variance > 0 ? '+' : ''}${variance.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-[#6B0DD6] font-bold">{v.currency} {v.amountPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td className="py-3 px-4 text-right font-mono text-rose-700 font-bold">{v.currency} {(v.invoiceAmount - v.amountPaid).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right tabular-nums text-[#6B0DD6] font-bold">{v.currency} {v.amountPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right tabular-nums text-rose-700 font-bold">{v.currency} {(v.invoiceAmount - v.amountPaid).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4"><StatusPill status={v.status} /></td>
                     <td className="py-3 px-4">
                       {lastPayment?.receiptAttachment?.fileUrl ? (
@@ -1908,7 +1908,7 @@ export default function B2BOwnerOrdersPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Claim No.</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1924,19 +1924,19 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {transportCosts.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{t.transportCostNumber}</td>
+                    <td className="py-3 px-4 tabular-nums font-bold text-[#6B0DD6]">{t.transportCostNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{t.vendorName}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.warehouseCode}</td>
-                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.trackingNumber}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-700">{t.warehouseCode}</td>
+                    <td className="py-3 px-4 tabular-nums text-xs text-slate-700">{t.trackingNumber}</td>
                     <td className="py-3 px-4">
                       {(t.allocations || []).map((a: any, i: number) => (
-                        <div key={i} className="text-xs font-mono">
+                        <div key={i} className="text-xs tabular-nums">
                           <span className="font-bold text-slate-800">{a.poNumber}</span> <span className="text-slate-500">→ {t.currency} {a.allocatedAmount.toFixed(2)}</span>
                         </div>
                       ))}
                     </td>
-                    <td className="py-3 px-4 text-xs font-mono text-slate-600">{(t.relatedDnNumbers || []).join(', ') || '—'}</td>
-                    <td className="py-3 px-4 text-right font-mono font-bold">{t.currency} {t.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-xs tabular-nums text-slate-600">{(t.relatedDnNumbers || []).join(', ') || '—'}</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-bold">{t.currency} {t.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4">
                       <StatusPill status={t.status} />
                       {t.status === 'REJECTED' && t.rejectionReason && (
@@ -1982,18 +1982,18 @@ export default function B2BOwnerOrdersPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Outstanding Receivable</div>
-              <div className="text-xl font-black text-[#6B0DD6] font-mono mt-1">AUD {outstandingTotals.receivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-400 uppercase">Outstanding Receivable</div>
+              <div className="text-xl font-black text-[#6B0DD6] tabular-nums mt-1">AUD {outstandingTotals.receivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
               <p className="text-xs text-slate-500 mt-1">Owed to LogiQ-On by customers</p>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Outstanding Payable</div>
-              <div className="text-xl font-black text-rose-700 font-mono mt-1">AUD {outstandingTotals.payable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-400 uppercase">Outstanding Payable</div>
+              <div className="text-xl font-black text-rose-700 tabular-nums mt-1">AUD {outstandingTotals.payable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
               <p className="text-xs text-slate-500 mt-1">Owed by LogiQ-On to vendors</p>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Overdue Items</div>
-              <div className={`text-xl font-black font-mono mt-1 ${outstandingTotals.overdueCount > 0 ? 'text-rose-700' : 'text-slate-900'}`}>{outstandingTotals.overdueCount}</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-400 uppercase">Overdue Items</div>
+              <div className={`text-xl font-black tabular-nums mt-1 ${outstandingTotals.overdueCount > 0 ? 'text-rose-700' : 'text-slate-900'}`}>{outstandingTotals.overdueCount}</div>
               <p className="text-xs text-slate-500 mt-1">Past their due date</p>
             </div>
           </div>
@@ -2036,7 +2036,7 @@ export default function B2BOwnerOrdersPage() {
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] tabular-nums">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Type</th>
                   <th className="py-3 px-4 text-left font-bold">Document No.</th>
@@ -2058,16 +2058,16 @@ export default function B2BOwnerOrdersPage() {
                           {r.type === 'RECEIVABLE' ? 'RECEIVABLE' : 'PAYABLE'}
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-900">{r.docNumber}</td>
+                      <td className="py-3 px-4 tabular-nums font-bold text-slate-900">{r.docNumber}</td>
                       <td className="py-3 px-4 font-bold text-slate-800">{r.counterparty}</td>
                       <td className="py-3 px-4">
                         <span className={isOverdue ? 'text-rose-700 font-bold flex items-center gap-1' : 'text-slate-700'}>
                           {isOverdue && <AlertTriangle className="w-3 h-3" />} {new Date(r.dueDate).toLocaleDateString('en-AU')}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-mono">{r.currency} {r.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className="py-3 px-4 text-right font-mono text-slate-500">{r.currency} {r.paid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className={`py-3 px-4 text-right font-mono font-black ${r.type === 'RECEIVABLE' ? 'text-[#6B0DD6]' : 'text-rose-700'}`}>{r.currency} {r.outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 text-right tabular-nums">{r.currency} {r.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="py-3 px-4 text-right tabular-nums text-slate-500">{r.currency} {r.paid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className={`py-3 px-4 text-right tabular-nums font-black ${r.type === 'RECEIVABLE' ? 'text-[#6B0DD6]' : 'text-rose-700'}`}>{r.currency} {r.outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4"><StatusPill status={r.status} /></td>
                     </tr>
                   );
@@ -2267,14 +2267,14 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Vendor</div>
                 <div className="font-extrabold text-slate-900">{viewPoModal.vendorName}</div>
                 {viewPoModal.linkedSalesOrderNumber && (
-                  <div className="text-xs text-slate-500 mt-0.5">Linked SO: <span className="font-mono">{viewPoModal.linkedSalesOrderNumber}</span></div>
+                  <div className="text-xs text-slate-500 mt-0.5">Linked SO: <span className="tabular-nums">{viewPoModal.linkedSalesOrderNumber}</span></div>
                 )}
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewPoModal.status} /></div>
                 <div className="text-xs text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewPoModal.paymentTerms}</span></div>
               </div>
@@ -2287,7 +2287,7 @@ export default function B2BOwnerOrdersPage() {
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3 text-right">Qty</th>
@@ -2299,12 +2299,12 @@ export default function B2BOwnerOrdersPage() {
                   {(viewPoModal.lines || []).map((l: any, i: number) => (
                     <tr key={i}>
                       <td className="py-2 px-3">
-                        <div className="font-mono font-bold text-slate-900">{l.itemCode}</div>
+                        <div className="tabular-nums font-bold text-slate-900">{l.itemCode}</div>
                         <div className="text-xs text-slate-500">{l.itemName}</div>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{l.quantity}</td>
-                      <td className="py-2 px-3 text-right font-mono">{viewPoModal.currency} {l.unitCost.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{viewPoModal.currency} {l.lineTotal.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{l.quantity}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{viewPoModal.currency} {l.unitCost.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{viewPoModal.currency} {l.lineTotal.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2312,22 +2312,22 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div className="grid grid-cols-4 gap-3 text-xs p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 font-mono">{viewPoModal.currency} {(viewPoModal.subtotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-              <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 font-mono">{viewPoModal.currency} {(viewPoModal.taxTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 tabular-nums">{viewPoModal.currency} {(viewPoModal.subtotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 tabular-nums">{viewPoModal.currency} {(viewPoModal.taxTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               <div>
                 <span className="text-slate-500 block">Transport Cost</span>
                 {viewPoModal.transportCost > 0 ? (
-                  <span className="font-bold text-amber-700 font-mono">{viewPoModal.currency} {viewPoModal.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  <span className="font-bold text-amber-700 tabular-nums">{viewPoModal.currency} {viewPoModal.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 ) : (
-                  <span className="text-slate-400 font-mono">—</span>
+                  <span className="text-slate-400 tabular-nums">—</span>
                 )}
               </div>
-              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] font-mono">{viewPoModal.currency} {viewPoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] tabular-nums">{viewPoModal.currency} {viewPoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
             </div>
 
             {viewPoModal.notes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Notes</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1">Notes</div>
                 <div className="text-slate-700">{viewPoModal.notes}</div>
               </div>
             )}
@@ -2353,12 +2353,12 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Customer</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Customer</div>
                 <div className="font-extrabold text-slate-900">{viewSoModal.customerName}</div>
                 {viewSoModal.customerEmail && <div className="text-xs text-slate-500 mt-0.5">{viewSoModal.customerEmail}</div>}
                 {viewSoModal.customerPhone && <div className="text-xs text-slate-500">{viewSoModal.customerPhone}</div>}
                 {viewSoModal.customerPoReference && (
-                  <div className="text-xs text-slate-500 mt-0.5">Customer PO: <span className="font-mono">{viewSoModal.customerPoReference}</span></div>
+                  <div className="text-xs text-slate-500 mt-0.5">Customer PO: <span className="tabular-nums">{viewSoModal.customerPoReference}</span></div>
                 )}
                 {viewSoModal.source === 'ONLINE_STORE' && (
                   <span className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
@@ -2367,7 +2367,7 @@ export default function B2BOwnerOrdersPage() {
                 )}
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewSoModal.status} /></div>
                 <div className="text-xs text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewSoModal.paymentTerms}</span></div>
                 {viewSoModal.incoterms && <div className="text-xs text-slate-500">Incoterms: <span className="font-bold text-slate-700">{viewSoModal.incoterms}</span></div>}
@@ -2375,7 +2375,7 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Delivery Address</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1">Delivery Address</div>
               <div className="text-slate-700">{viewSoModal.deliveryLocation}</div>
             </div>
 
@@ -2386,7 +2386,7 @@ export default function B2BOwnerOrdersPage() {
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3 text-right">Qty</th>
@@ -2399,13 +2399,13 @@ export default function B2BOwnerOrdersPage() {
                   {(viewSoModal.lines || []).map((l: any, i: number) => (
                     <tr key={i}>
                       <td className="py-2 px-3">
-                        <div className="font-mono font-bold text-slate-900">{l.itemCode}</div>
+                        <div className="tabular-nums font-bold text-slate-900">{l.itemCode}</div>
                         <div className="text-xs text-slate-500">{l.itemName}</div>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{l.quantity}</td>
-                      <td className="py-2 px-3 text-right font-mono">{viewSoModal.currency} {l.sellingPrice.toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right font-mono text-slate-500">{l.taxPercent}%</td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{viewSoModal.currency} {l.lineTotal.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{l.quantity}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{viewSoModal.currency} {l.sellingPrice.toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums text-slate-500">{l.taxPercent}%</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{viewSoModal.currency} {l.lineTotal.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -2413,9 +2413,9 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-3 text-xs p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 font-mono">{viewSoModal.currency} {viewSoModal.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-              <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 font-mono">{viewSoModal.currency} {viewSoModal.taxTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] font-mono">{viewSoModal.currency} {viewSoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 tabular-nums">{viewSoModal.currency} {viewSoModal.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 tabular-nums">{viewSoModal.currency} {viewSoModal.taxTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] tabular-nums">{viewSoModal.currency} {viewSoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
             </div>
 
             {(() => {
@@ -2425,22 +2425,22 @@ export default function B2BOwnerOrdersPage() {
               if (relatedPos.length === 0 && relatedDns.length === 0 && !relatedInvoice) return null;
               return (
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                  <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Linked Documents</div>
+                  <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1">Linked Documents</div>
                   {relatedPos.map((p) => (
                     <div key={p.id} className="text-xs flex items-center justify-between">
-                      <span>Purchase Order <span className="font-mono font-bold text-[#6B0DD6]">{p.poNumber}</span> ({p.vendorName})</span>
+                      <span>Purchase Order <span className="tabular-nums font-bold text-[#6B0DD6]">{p.poNumber}</span> ({p.vendorName})</span>
                       <StatusPill status={p.status} />
                     </div>
                   ))}
                   {relatedDns.map((d) => (
                     <div key={d.id} className="text-xs flex items-center justify-between">
-                      <span>Dispatch Note <span className="font-mono font-bold text-[#6B0DD6]">{d.dispatchNumber}</span></span>
+                      <span>Dispatch Note <span className="tabular-nums font-bold text-[#6B0DD6]">{d.dispatchNumber}</span></span>
                       <StatusPill status={d.status} />
                     </div>
                   ))}
                   {relatedInvoice && (
                     <div className="text-xs flex items-center justify-between">
-                      <span>Sales Invoice <span className="font-mono font-bold text-[#6B0DD6]">{relatedInvoice.invoiceNumber}</span></span>
+                      <span>Sales Invoice <span className="tabular-nums font-bold text-[#6B0DD6]">{relatedInvoice.invoiceNumber}</span></span>
                       <StatusPill status={relatedInvoice.status} />
                     </div>
                   )}
@@ -2450,7 +2450,7 @@ export default function B2BOwnerOrdersPage() {
 
             {viewSoModal.internalNotes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Internal Notes</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1">Internal Notes</div>
                 <div className="text-slate-700">{viewSoModal.internalNotes}</div>
               </div>
             )}
@@ -2498,13 +2498,13 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Vendor</div>
                 <div className="font-extrabold text-slate-900">{viewTcModal.vendorName}</div>
-                <div className="text-xs text-slate-500 mt-0.5">Warehouse: <span className="font-mono font-bold text-slate-700">{viewTcModal.warehouseCode}</span>{viewTcModal.warehouseName ? ` — ${viewTcModal.warehouseName}` : ''}</div>
-                <div className="text-xs text-slate-500 mt-0.5">Tracking Number: <span className="font-mono font-bold text-slate-700">{viewTcModal.trackingNumber}</span></div>
+                <div className="text-xs text-slate-500 mt-0.5">Warehouse: <span className="tabular-nums font-bold text-slate-700">{viewTcModal.warehouseCode}</span>{viewTcModal.warehouseName ? ` — ${viewTcModal.warehouseName}` : ''}</div>
+                <div className="text-xs text-slate-500 mt-0.5">Tracking Number: <span className="tabular-nums font-bold text-slate-700">{viewTcModal.trackingNumber}</span></div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewTcModal.status} /></div>
                 {viewTcModal.status === 'REJECTED' && viewTcModal.rejectionReason && (
                   <div className="text-xs text-rose-600 mt-1">Reason: {viewTcModal.rejectionReason}</div>
@@ -2519,14 +2519,14 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div>
-              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1.5">Dispatch Notes in This Shipment</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1.5">Dispatch Notes in This Shipment</div>
               <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
                 {(viewTcModal.relatedDnNumbers || []).map((dnNum: string) => {
                   const dn = dispatchNotes.find((d) => d.dispatchNumber === dnNum);
                   return (
                     <div key={dnNum} className="flex items-center justify-between px-3 py-2">
                       <div>
-                        <span className="font-mono font-bold text-slate-900">{dnNum}</span>
+                        <span className="tabular-nums font-bold text-slate-900">{dnNum}</span>
                         {dn && <span className="text-slate-500 ml-2">{dn.salesOrderNumber} · {dn.customerName}</span>}
                       </div>
                       {dn ? <StatusPill status={dn.status} /> : <span className="text-rose-500 text-[11px] font-bold">Not found</span>}
@@ -2540,10 +2540,10 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div>
-              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1.5">Cost Allocation Across Purchase Orders</div>
+              <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1.5">Cost Allocation Across Purchase Orders</div>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                     <tr>
                       <th className="py-2 px-3">Purchase Order</th>
                       <th className="py-2 px-3">PO Status</th>
@@ -2556,10 +2556,10 @@ export default function B2BOwnerOrdersPage() {
                       const po = purchaseOrders.find((p) => p.poNumber === a.poNumber);
                       return (
                         <tr key={i}>
-                          <td className="py-2 px-3 font-mono font-bold text-[#6B0DD6]">{a.poNumber}</td>
+                          <td className="py-2 px-3 tabular-nums font-bold text-[#6B0DD6]">{a.poNumber}</td>
                           <td className="py-2 px-3">{po ? <StatusPill status={po.status} /> : <span className="text-rose-500 text-[11px] font-bold">Not found</span>}</td>
-                          <td className="py-2 px-3 text-right font-mono">{viewTcModal.currency} {a.poTotalValueAtClaim.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                          <td className="py-2 px-3 text-right font-mono font-bold">{viewTcModal.currency} {a.allocatedAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                          <td className="py-2 px-3 text-right tabular-nums">{viewTcModal.currency} {a.poTotalValueAtClaim.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                          <td className="py-2 px-3 text-right tabular-nums font-bold">{viewTcModal.currency} {a.allocatedAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         </tr>
                       );
                     })}
@@ -2570,13 +2570,13 @@ export default function B2BOwnerOrdersPage() {
 
             {viewTcModal.notes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Vendor Notes</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase mb-1">Vendor Notes</div>
                 <div className="text-slate-700">{viewTcModal.notes}</div>
               </div>
             )}
 
             <div className="flex justify-between items-center pt-3 border-t border-slate-100">
-              <div className="text-sm font-black text-[#6B0DD6] font-mono">
+              <div className="text-sm font-black text-[#6B0DD6] tabular-nums">
                 Total Claimed: {viewTcModal.currency} {viewTcModal.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
               <div className="flex gap-2">
@@ -2821,7 +2821,7 @@ export default function B2BOwnerOrdersPage() {
         {payTarget && (
           <form onSubmit={submitVpay} className="space-y-4 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[11px] font-mono text-slate-500 uppercase">Vendor Invoice</div>
+              <div className="text-[11px] tabular-nums text-slate-500 uppercase">Vendor Invoice</div>
               <div className="font-bold text-slate-900">{payTarget.vendorInvoiceNumber} — {payTarget.vendorName}</div>
               <div className="text-xs text-slate-500">Outstanding: {payTarget.currency} {(payTarget.invoiceAmount - payTarget.amountPaid).toFixed(2)}</div>
             </div>
@@ -2866,16 +2866,16 @@ export default function B2BOwnerOrdersPage() {
               <div className="p-3.5 rounded-2xl space-y-2" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Customer Invoice</div>
+                    <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#6B0DD6' }}>Customer Invoice</div>
                     <div className="font-extrabold text-slate-900 text-sm">{cpTarget.invoiceNumber}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Billed Customer</div>
+                    <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#6B0DD6' }}>Billed Customer</div>
                     <div className="font-bold text-slate-900">{cpTarget.customerName}</div>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 pt-2 text-center font-mono" style={{ borderTop: '1px solid rgba(191,219,254,0.6)' }}>
+                <div className="grid grid-cols-3 gap-2 pt-2 text-center tabular-nums" style={{ borderTop: '1px solid rgba(191,219,254,0.6)' }}>
                   <div className="bg-white/70 p-2 rounded-xl" style={{ border: '1px solid #dbeafe' }}>
                     <div className="text-[11px] text-slate-500 uppercase font-bold">Total Invoiced</div>
                     <div className="font-bold text-slate-800 text-xs">{cpTarget.currency} {cpTarget.totalValue.toFixed(2)}</div>
@@ -2910,7 +2910,7 @@ export default function B2BOwnerOrdersPage() {
                     onChange={(e) => setCpForm({ ...cpForm, amount: e.target.value })}
                     required
                     error={fe['cp.amount']}
-                    className="font-mono font-bold"
+                    className="tabular-nums font-bold"
                   />
                 </div>
                 <div>
@@ -3008,12 +3008,12 @@ export default function B2BOwnerOrdersPage() {
             <div className="space-y-4 text-xs">
               <div className="p-3.5 rounded-2xl flex items-center justify-between" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #DCC2FC' }}>
                 <div>
-                  <div className="text-[11px] font-mono uppercase font-bold" style={{ color: '#6B0DD6' }}>Invoice Settlement Summary</div>
+                  <div className="text-[11px] tabular-nums uppercase font-bold" style={{ color: '#6B0DD6' }}>Invoice Settlement Summary</div>
                   <div className="font-extrabold text-slate-900 text-sm">{paymentHistoryModalCi.invoiceNumber} · {paymentHistoryModalCi.customerName}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[11px] font-mono uppercase text-slate-500 font-bold">Total Paid to Date</div>
-                  <div className="font-mono font-black text-[#6B0DD6] text-sm">
+                  <div className="text-[11px] tabular-nums uppercase text-slate-500 font-bold">Total Paid to Date</div>
+                  <div className="tabular-nums font-black text-[#6B0DD6] text-sm">
                     {paymentHistoryModalCi.currency} {(paymentHistoryModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} / {paymentHistoryModalCi.currency} {paymentHistoryModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </div>
                 </div>
@@ -3021,7 +3021,7 @@ export default function B2BOwnerOrdersPage() {
 
               <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                     <tr>
                       <th className="py-2.5 px-3 font-bold">Payment No.</th>
                       <th className="py-2.5 px-3 font-bold">Payment Date</th>
@@ -3033,13 +3033,13 @@ export default function B2BOwnerOrdersPage() {
                   <tbody className="divide-y divide-slate-100">
                     {matchedPayments.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50/60">
-                        <td className="py-2.5 px-3 font-mono font-bold text-[#6B0DD6]">{p.paymentNumber}</td>
+                        <td className="py-2.5 px-3 tabular-nums font-bold text-[#6B0DD6]">{p.paymentNumber}</td>
                         <td className="py-2.5 px-3 text-slate-700">{new Date(p.paymentDate).toLocaleDateString()}</td>
                         <td className="py-2.5 px-3">
                           <div className="font-bold text-slate-800">{p.paymentMethod}</div>
-                          <div className="font-mono text-[11px] text-slate-500">{p.bankReference}</div>
+                          <div className="tabular-nums text-[11px] text-slate-500">{p.bankReference}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#6B0DD6]">
+                        <td className="py-2.5 px-3 text-right tabular-nums font-bold text-[#6B0DD6]">
                           {p.currency} {p.amount.toFixed(2)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
@@ -3051,7 +3051,7 @@ export default function B2BOwnerOrdersPage() {
                               <Paperclip className="w-3 h-3" /> View Slip
                             </button>
                           ) : (
-                            <span className="text-slate-400 text-[11px] font-mono">No slip</span>
+                            <span className="text-slate-400 text-[11px] tabular-nums">No slip</span>
                           )}
                         </td>
                       </tr>
@@ -3085,13 +3085,13 @@ export default function B2BOwnerOrdersPage() {
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Payment Receipt</div>
+                  <div className="text-[11px] tabular-nums font-bold uppercase" style={{ color: '#6B0DD6' }}>Payment Receipt</div>
                   <div className="font-black text-slate-900 text-sm">{receiptViewerCp.paymentNumber} · {receiptViewerCp.currency} {receiptViewerCp.amount?.toFixed(2)}</div>
                 </div>
               </div>
               <div className="text-right text-xs">
-                <div className="text-slate-500 font-mono text-[11px]">Reference</div>
-                <div className="font-mono font-bold text-slate-900">{receiptViewerCp.bankReference}</div>
+                <div className="text-slate-500 tabular-nums text-[11px]">Reference</div>
+                <div className="tabular-nums font-bold text-slate-900">{receiptViewerCp.bankReference}</div>
               </div>
             </div>
 
@@ -3147,7 +3147,7 @@ export default function B2BOwnerOrdersPage() {
         {createDnModalSo && (
           <form onSubmit={handleDispatchSubmit} className="space-y-4 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[11px] font-mono text-slate-500 uppercase">Customer details</div>
+              <div className="text-[11px] tabular-nums text-slate-500 uppercase">Customer details</div>
               <div className="font-bold text-slate-900">{createDnModalSo.customerName}</div>
               <div className="text-[11px] text-slate-500 mt-1">Delivery Address: {createDnModalSo.deliveryLocation}</div>
             </div>
@@ -3176,7 +3176,7 @@ export default function B2BOwnerOrdersPage() {
             {createDnForm.warehouseCode && (
               <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 tabular-nums uppercase">
                     <tr>
                       <th className="py-2 px-3">Item Code</th>
                       <th className="py-2 px-3">Item Name</th>
@@ -3189,7 +3189,7 @@ export default function B2BOwnerOrdersPage() {
                       const allocQty = l.allocatedWarehouses.find((w: any) => w.warehouseCode === createDnForm.warehouseCode)?.qty || 0;
                       return (
                         <tr key={l.id}>
-                          <td className="py-2 px-3 font-mono font-bold text-slate-900">{l.itemCode}</td>
+                          <td className="py-2 px-3 tabular-nums font-bold text-slate-900">{l.itemCode}</td>
                           <td className="py-2 px-3 text-slate-700 truncate max-w-[200px]">{l.itemName}</td>
                           <td className="py-2 px-3">{l.quantity}</td>
                           <td className="py-2 px-3 font-bold text-[#6B0DD6]">{allocQty}</td>
@@ -3225,18 +3225,18 @@ export default function B2BOwnerOrdersPage() {
             {/* Header Summary Banner */}
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Sales Order Reference</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Sales Order Reference</div>
                 <div className="font-extrabold text-slate-900 text-sm">{deliveryModalDn.salesOrderNumber}</div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Carrier</div>
-                <div className="font-bold text-sky-800 font-mono text-xs">{deliveryModalDn.carrier || 'Not recorded'}</div>
+                <div className="text-[11px] tabular-nums font-bold text-slate-500 uppercase">Carrier</div>
+                <div className="font-bold text-sky-800 tabular-nums text-xs">{deliveryModalDn.carrier || 'Not recorded'}</div>
               </div>
             </div>
 
             {/* Destination Card */}
             <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-1">
-              <div className="text-[11px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
+              <div className="text-[11px] tabular-nums font-bold text-sky-800 uppercase flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-sky-600" /> Delivery Address
               </div>
               <div className="font-bold text-slate-900">{deliveryModalDn.customerName}</div>
@@ -3272,13 +3272,13 @@ export default function B2BOwnerOrdersPage() {
 
             {/* Line Items Delivery Acceptance */}
             <div className="space-y-2">
-              <div className="text-[11px] font-mono font-bold text-slate-700 uppercase flex items-center justify-between">
+              <div className="text-[11px] tabular-nums font-bold text-slate-700 uppercase flex items-center justify-between">
                 <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5 text-[#6B0DD6]" /> Delivered Items Verification</span>
                 <span className="text-slate-500 font-normal">Confirm accepted quantities & condition</span>
               </div>
               <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] tabular-nums uppercase">
                     <tr>
                       <th className="py-2.5 px-3 font-bold">Item SKU & Name</th>
                       <th className="py-2.5 px-3 font-bold text-center">Dispatched</th>
@@ -3290,10 +3290,10 @@ export default function B2BOwnerOrdersPage() {
                     {(deliveryForm.lines || []).map((line: any, idx: number) => (
                       <tr key={idx} className="hover:bg-slate-50/60">
                         <td className="py-2.5 px-3">
-                          <div className="font-mono font-bold text-slate-900">{line.itemCode}</div>
+                          <div className="tabular-nums font-bold text-slate-900">{line.itemCode}</div>
                           <div className="text-xs text-slate-500 truncate max-w-[180px]">{line.itemName}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-700">
+                        <td className="py-2.5 px-3 text-center tabular-nums font-bold text-slate-700">
                           {line.dispatchQty || line.orderedQty || 1}
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -3425,12 +3425,12 @@ export default function B2BOwnerOrdersPage() {
           <form onSubmit={submitSendInvoice} className="space-y-4 text-xs">
             <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-mono uppercase text-sky-700 font-bold">Invoice Summary</div>
+                <div className="text-[11px] tabular-nums uppercase text-sky-700 font-bold">Invoice Summary</div>
                 <div className="font-extrabold text-slate-900">{sendInvoiceModalCi.invoiceNumber} · {sendInvoiceModalCi.customerName}</div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-mono uppercase text-sky-700 font-bold">Total Amount</div>
-                <div className="font-mono font-black text-sky-900 text-sm">{sendInvoiceModalCi.currency} {sendInvoiceModalCi.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                <div className="text-[11px] tabular-nums uppercase text-sky-700 font-bold">Total Amount</div>
+                <div className="tabular-nums font-black text-sky-900 text-sm">{sendInvoiceModalCi.currency} {sendInvoiceModalCi.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
               </div>
             </div>
 
@@ -3526,26 +3526,26 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <div className="text-[11px] font-mono uppercase text-slate-500">Invoice No.</div>
-                <div className="font-mono font-black text-[#6B0DD6]">{viewInvoiceModalCi.invoiceNumber}</div>
+                <div className="text-[11px] tabular-nums uppercase text-slate-500">Invoice No.</div>
+                <div className="tabular-nums font-black text-[#6B0DD6]">{viewInvoiceModalCi.invoiceNumber}</div>
               </div>
               <div>
-                <div className="text-[11px] font-mono uppercase text-slate-500">Sales Order</div>
-                <div className="font-mono font-bold text-slate-800">{viewInvoiceModalCi.salesOrderNumber}</div>
+                <div className="text-[11px] tabular-nums uppercase text-slate-500">Sales Order</div>
+                <div className="tabular-nums font-bold text-slate-800">{viewInvoiceModalCi.salesOrderNumber}</div>
               </div>
               <div>
-                <div className="text-[11px] font-mono uppercase text-slate-500">Customer</div>
+                <div className="text-[11px] tabular-nums uppercase text-slate-500">Customer</div>
                 <div className="font-bold text-slate-900 truncate">{viewInvoiceModalCi.customerName}</div>
               </div>
               <div>
-                <div className="text-[11px] font-mono uppercase text-slate-500">Status</div>
+                <div className="text-[11px] tabular-nums uppercase text-slate-500">Status</div>
                 <div><StatusPill status={viewInvoiceModalCi.status} /></div>
               </div>
             </div>
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-[11px] font-mono text-slate-500 uppercase">
+                <thead className="bg-slate-50 text-[11px] tabular-nums text-slate-500 uppercase">
                   <tr>
                     <th className="py-2.5 px-3">Item Code</th>
                     <th className="py-2.5 px-3">Description</th>
@@ -3557,11 +3557,11 @@ export default function B2BOwnerOrdersPage() {
                 <tbody className="divide-y divide-slate-100">
                   {(viewInvoiceModalCi.lines || []).map((l: any, idx: number) => (
                     <tr key={idx}>
-                      <td className="py-2 px-3 font-mono font-bold text-slate-900">{l.itemCode}</td>
+                      <td className="py-2 px-3 tabular-nums font-bold text-slate-900">{l.itemCode}</td>
                       <td className="py-2 px-3 text-slate-600">{l.itemName}</td>
                       <td className="py-2 px-3 text-right font-bold">{l.quantity}</td>
-                      <td className="py-2 px-3 text-right font-mono">{viewInvoiceModalCi.currency} {(l.unitPrice || 0).toFixed(2)}</td>
-                      <td className="py-2 px-3 text-right font-mono font-bold">{viewInvoiceModalCi.currency} {(l.lineTotal || 0).toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums">{viewInvoiceModalCi.currency} {(l.unitPrice || 0).toFixed(2)}</td>
+                      <td className="py-2 px-3 text-right tabular-nums font-bold">{viewInvoiceModalCi.currency} {(l.lineTotal || 0).toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -3576,9 +3576,9 @@ export default function B2BOwnerOrdersPage() {
                 {viewInvoiceModalCi.viewedAt && <div><strong>Customer Viewed:</strong> {new Date(viewInvoiceModalCi.viewedAt).toLocaleString()}</div>}
               </div>
               <div className="text-right space-y-1">
-                <div className="text-slate-500 text-xs">Total Invoice: <span className="font-mono font-bold text-slate-900">{viewInvoiceModalCi.currency} {viewInvoiceModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                <div className="text-[#6B0DD6] font-bold text-xs">Paid: <span className="font-mono">{viewInvoiceModalCi.currency} {(viewInvoiceModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                <div className="text-rose-600 font-black text-sm">Balance: <span className="font-mono">{viewInvoiceModalCi.currency} {Math.max(0, viewInvoiceModalCi.totalValue - (viewInvoiceModalCi.amountPaid || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                <div className="text-slate-500 text-xs">Total Invoice: <span className="tabular-nums font-bold text-slate-900">{viewInvoiceModalCi.currency} {viewInvoiceModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                <div className="text-[#6B0DD6] font-bold text-xs">Paid: <span className="tabular-nums">{viewInvoiceModalCi.currency} {(viewInvoiceModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                <div className="text-rose-600 font-black text-sm">Balance: <span className="tabular-nums">{viewInvoiceModalCi.currency} {Math.max(0, viewInvoiceModalCi.totalValue - (viewInvoiceModalCi.amountPaid || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               </div>
             </div>
 
@@ -3609,35 +3609,35 @@ export default function B2BOwnerOrdersPage() {
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                     ✓ VERIFIED PROOF OF DELIVERY (POD)
                   </div>
                   <h3 className="text-base font-black text-slate-900 mt-0.5">Delivery Confirmation</h3>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[11px] font-mono text-slate-500 uppercase font-bold">Delivered Date</div>
-                <div className="font-extrabold text-slate-900 font-mono text-xs">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleDateString() : 'Confirmed'}</div>
+                <div className="text-[11px] tabular-nums text-slate-500 uppercase font-bold">Delivered Date</div>
+                <div className="font-extrabold text-slate-900 tabular-nums text-xs">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleDateString() : 'Confirmed'}</div>
               </div>
             </div>
 
             {/* Delivery Metadata Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
               <div>
-                <span className="text-slate-500 block text-[11px] font-mono uppercase">Sales Order</span>
-                <span className="font-extrabold text-slate-900 font-mono">{podViewerDn.salesOrderNumber}</span>
+                <span className="text-slate-500 block text-[11px] tabular-nums uppercase">Sales Order</span>
+                <span className="font-extrabold text-slate-900 tabular-nums">{podViewerDn.salesOrderNumber}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px] font-mono uppercase">Customer</span>
+                <span className="text-slate-500 block text-[11px] tabular-nums uppercase">Customer</span>
                 <span className="font-bold text-slate-900 truncate block">{podViewerDn.customerName}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px] font-mono uppercase">Received By</span>
+                <span className="text-slate-500 block text-[11px] tabular-nums uppercase">Received By</span>
                 <span className="font-bold text-[#6B0DD6]">{podViewerDn.receiverName || 'Not recorded'}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[11px] font-mono uppercase">Carrier</span>
-                <span className="font-mono font-bold text-slate-900">{podViewerDn.carrier || 'Not recorded'}</span>
+                <span className="text-slate-500 block text-[11px] tabular-nums uppercase">Carrier</span>
+                <span className="tabular-nums font-bold text-slate-900">{podViewerDn.carrier || 'Not recorded'}</span>
               </div>
             </div>
 
@@ -3676,7 +3676,7 @@ export default function B2BOwnerOrdersPage() {
             ) : (
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <div className="font-mono font-bold text-slate-700 text-xs">DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
+                  <div className="tabular-nums font-bold text-slate-700 text-xs">DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
                   <span className="px-2 py-0.5 rounded-full bg-[#F7F1FF] text-[#6B0DD6] border border-[#DCC2FC] text-[11px] font-bold">DIGITALLY SIGNED</span>
                 </div>
 
@@ -3688,7 +3688,7 @@ export default function B2BOwnerOrdersPage() {
 
                 <div className="border border-slate-100 rounded-xl overflow-hidden">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase">
+                    <thead className="bg-slate-50 text-slate-500 tabular-nums text-[11px] uppercase">
                       <tr>
                         <th className="py-2 px-3">Item Code</th>
                         <th className="py-2 px-3">Item Description</th>
@@ -3698,7 +3698,7 @@ export default function B2BOwnerOrdersPage() {
                     <tbody className="divide-y divide-slate-100">
                       {(podViewerDn.lines || []).map((l: any, i: number) => (
                         <tr key={i}>
-                          <td className="py-2 px-3 font-mono font-bold text-slate-900">{l.itemCode}</td>
+                          <td className="py-2 px-3 tabular-nums font-bold text-slate-900">{l.itemCode}</td>
                           <td className="py-2 px-3 text-slate-600">{l.itemName}</td>
                           <td className="py-2 px-3 font-bold text-right text-[#6B0DD6]">{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
                         </tr>
@@ -3709,12 +3709,12 @@ export default function B2BOwnerOrdersPage() {
 
                 <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-slate-500 block text-[11px] font-mono">Signatory Acceptance:</span>
+                    <span className="text-slate-500 block text-[11px] tabular-nums">Signatory Acceptance:</span>
                     <span className="font-bold text-slate-900">{podViewerDn.receiverName || 'Not recorded'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-slate-500 block text-[11px] font-mono">Handover Timestamp:</span>
-                    <span className="font-mono font-bold text-slate-900">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
+                    <span className="text-slate-500 block text-[11px] tabular-nums">Handover Timestamp:</span>
+                    <span className="tabular-nums font-bold text-slate-900">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -3735,7 +3735,7 @@ export default function B2BOwnerOrdersPage() {
           <form onSubmit={handleAllocationSubmit} className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[11px] font-mono text-slate-500 uppercase">Customer</div>
+                <div className="text-[11px] tabular-nums text-slate-500 uppercase">Customer</div>
                 <div className="font-bold text-slate-900">{allocModalSo.customerName}</div>
                 <div className="text-[11px] text-slate-500 mt-1">Delivery: {allocModalSo.deliveryLocation}</div>
               </div>
@@ -3758,7 +3758,7 @@ export default function B2BOwnerOrdersPage() {
 
             <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 tabular-nums uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3">Ordered</th>
@@ -3782,7 +3782,7 @@ export default function B2BOwnerOrdersPage() {
                         <td className="py-2 px-3 text-slate-500">{prevAlloc}</td>
                         <td className="py-2 px-3">
                           {allocWhCode ? (
-                            <span className={`font-mono font-bold ${atp >= remaining ? 'text-[#166534]' : 'text-rose-600'}`}>{atp}</span>
+                            <span className={`tabular-nums font-bold ${atp >= remaining ? 'text-[#166534]' : 'text-rose-600'}`}>{atp}</span>
                           ) : '-'}
                         </td>
                         <td className="py-2 px-3">

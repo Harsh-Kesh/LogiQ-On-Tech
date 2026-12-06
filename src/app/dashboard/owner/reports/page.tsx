@@ -152,7 +152,7 @@ function KPI({ label, value, sub, color = '#0f172a' }: { label: string; value: R
   return (
     <div className="bg-white rounded-2xl border px-4 py-4" style={{ borderColor: '#e2e8f0' }}>
       <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>{label}</div>
-      <div className="text-xl font-black font-mono" style={{ color }}>{value}</div>
+      <div className="text-xl font-black tabular-nums" style={{ color }}>{value}</div>
       {sub && <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>{sub}</div>}
     </div>
   );
@@ -197,7 +197,7 @@ function OrderFulfilmentTab({ data }: { data: ReportsData['orderFulfilment'] }) 
                     style={{ width: `${Math.max(pct, 1)}%`, background: '#8110FF' }}
                   />
                 </div>
-                <span className="text-xs font-mono w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
+                <span className="text-xs tabular-nums w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
                 <span className="text-xs w-24 text-right" style={{ color: '#94a3b8' }}>{aud(s.value)}</span>
               </div>
             );
@@ -248,7 +248,7 @@ function OrderFulfilmentTab({ data }: { data: ReportsData['orderFulfilment'] }) 
             <tbody>
               {data.recentOrders.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
+                  <td className="py-2 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{o.customerName}</td>
                   <td className="py-2"><StatusBadge status={o.status} /></td>
                   <td className="py-2 text-right font-bold" style={{ color: '#0f172a' }}>{aud(o.totalAmount)}</td>
@@ -315,12 +315,12 @@ function ProcurementTab({ data }: { data: ReportsData['procurement'] }) {
             <tbody>
               {data.orders.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
+                  <td className="py-2 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{o.customerName}</td>
-                  <td className="py-2 font-mono" style={{ color: '#64748b' }}>{o.myobPoNumber || '—'}</td>
+                  <td className="py-2 tabular-nums" style={{ color: '#64748b' }}>{o.myobPoNumber || '—'}</td>
                   <td className="py-2"><StatusBadge status={o.status} /></td>
                   <td className="py-2 text-right font-bold" style={{ color: '#0f172a' }}>{aud(o.totalAmount)}</td>
-                  <td className="py-2 text-right font-mono font-bold" style={{ color: o.ageDays && o.ageDays > 14 ? '#991b1b' : '#64748b' }}>
+                  <td className="py-2 text-right tabular-nums font-bold" style={{ color: o.ageDays && o.ageDays > 14 ? '#991b1b' : '#64748b' }}>
                     {o.ageDays !== null ? `${o.ageDays}d` : '—'}
                   </td>
                 </tr>
@@ -430,7 +430,7 @@ function PayablesTab({ data }: { data: ReportsData['payables'] }) {
                   style={{ width: `${data.totalInvoiceCount > 0 ? Math.max((s.count / data.totalInvoiceCount) * 100, 1) : 0}%`, background: '#8110FF' }}
                 />
               </div>
-              <span className="text-xs font-mono w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
+              <span className="text-xs tabular-nums w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
               <span className="text-xs w-28 text-right" style={{ color: '#94a3b8' }}>{aud(s.value)}</span>
             </div>
           ))}
@@ -455,9 +455,9 @@ function PayablesTab({ data }: { data: ReportsData['payables'] }) {
             <tbody>
               {data.invoices.map((i) => (
                 <tr key={i.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#0f172a' }}>{i.vendorInvoiceNumber}</td>
+                  <td className="py-2 tabular-nums font-bold" style={{ color: '#0f172a' }}>{i.vendorInvoiceNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{i.vendorName}</td>
-                  <td className="py-2 font-mono" style={{ color: '#64748b' }}>{i.linkedPoNumber || '—'}</td>
+                  <td className="py-2 tabular-nums" style={{ color: '#64748b' }}>{i.linkedPoNumber || '—'}</td>
                   <td className="py-2">
                     <span className="px-2 py-0.5 rounded text-[11px] font-bold" style={NEUTRAL}>
                       {i.status.replace(/_/g, ' ')}
@@ -530,7 +530,7 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
               <div key={e.id} className="flex items-start gap-3 p-3 rounded-lg border" style={{ background: '#fef2f2', borderColor: '#fecaca' }}>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{e.orderNumber}</span>
+                    <span className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>{e.orderNumber}</span>
                     <span className="text-xs font-semibold" style={{ color: '#991b1b' }}>{aud(e.totalAmount)}</span>
                   </div>
                   <div className="text-xs" style={{ color: '#64748b' }}>{e.customerName}</div>
@@ -561,7 +561,7 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
             <tbody>
               {data.stuckAtPaid.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#854d0e' }}>{o.orderNumber}</td>
+                  <td className="py-2 tabular-nums font-bold" style={{ color: '#854d0e' }}>{o.orderNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{o.customerName}</td>
                   <td className="py-2 text-right font-bold" style={{ color: '#0f172a' }}>{aud(o.totalAmount)}</td>
                   <td className="py-2 text-right font-bold" style={{ color: '#854d0e' }}>{o.ageDays}d</td>
@@ -589,7 +589,7 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
             <tbody>
               {data.pendingWarranties.map((w) => (
                 <tr key={w.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#0f172a' }}>{w.warrantyNumber}</td>
+                  <td className="py-2 tabular-nums font-bold" style={{ color: '#0f172a' }}>{w.warrantyNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{w.partNumber}</td>
                   <td className="py-2" style={{ color: '#64748b' }}>{w.customerName || '—'}</td>
                   <td className="py-2 text-right" style={{ color: '#94a3b8' }}>{fmt(w.createdAt)}</td>

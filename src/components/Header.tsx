@@ -117,6 +117,12 @@ export default function Header() {
                 </span>
               )}
             </Link>
+            {/* Main conversion for a B2B integrator: a quote. Also balances the cart icon. */}
+            <span className="hidden sm:block">
+              <Link href="/request-quote" className="lq-btn lq-btn-primary lq-btn-sm">
+                Get a quote
+              </Link>
+            </span>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -186,7 +192,10 @@ export default function Header() {
 
               <div className="mt-auto space-y-5 pt-10">
                 <div className="flex flex-wrap gap-3">
-                  <a href={COMPANY.phoneHref} className="lq-btn lq-btn-primary">
+                  <Link href="/request-quote" className="lq-btn lq-btn-primary">
+                    Get a quote
+                  </Link>
+                  <a href={COMPANY.phoneHref} className="lq-btn lq-btn-ghost">
                     Call {COMPANY.phone}
                   </a>
                 </div>

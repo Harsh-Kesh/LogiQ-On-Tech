@@ -672,19 +672,19 @@ export default function MasterDataItemsPage() {
             )}
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <span className="font-mono text-xs font-bold border px-2 py-0.5 rounded-md" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }} title="LogiQ-On internal SKU">
+            <span className="tabular-nums text-xs font-bold border px-2 py-0.5 rounded-md" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }} title="LogiQ-On internal SKU">
               LogiQ: {item.sku}
             </span>
             {item.supplierItemCode ? (
-              <span className="font-mono text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md" title="Supplier's catalog code — used on PO emails">
+              <span className="tabular-nums text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md" title="Supplier's catalog code — used on PO emails">
                 Supplier: {item.supplierItemCode}
               </span>
             ) : item.vendorId ? (
-              <span className="font-mono text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md" title="Supplier item code not set — PO email will show 'Not configured'">
+              <span className="tabular-nums text-xs text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-md" title="Supplier item code not set — PO email will show 'Not configured'">
                 ⚠ Supplier code not set
               </span>
             ) : null}
-            {item.barcode && <span className="font-mono text-xs text-slate-500">EAN: {item.barcode}</span>}
+            {item.barcode && <span className="tabular-nums text-xs text-slate-500">EAN: {item.barcode}</span>}
           </div>
         </div>
       ),
@@ -702,7 +702,7 @@ export default function MasterDataItemsPage() {
       header: 'UOM',
       accessorKey: 'uomCode',
       cell: (item) => (
-        <span className="font-mono text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 py-1 rounded">
+        <span className="tabular-nums text-xs font-bold text-slate-800 bg-slate-100 border border-slate-300 px-2 py-1 rounded">
           {item.uomCode || 'PCS'}
         </span>
       ),
@@ -713,7 +713,7 @@ export default function MasterDataItemsPage() {
       cell: (item) => {
         const margin = item.sellingPrice > 0 ? (((item.sellingPrice - item.costPrice) / item.sellingPrice) * 100).toFixed(1) : '0';
         return (
-          <div className="space-y-0.5 text-xs font-mono">
+          <div className="space-y-0.5 text-xs tabular-nums">
             <div className="font-bold text-slate-900">${Number(item.sellingPrice).toFixed(2)}</div>
             <div className="text-[11px] text-slate-500">Cost: ${Number(item.costPrice).toFixed(2)}</div>
             <div className="text-[11px] font-bold" style={{ color: '#6B0DD6' }}>Margin: {margin}%</div>
@@ -1049,7 +1049,7 @@ export default function MasterDataItemsPage() {
             {uoms.map((u) => (
               <div key={u.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-mono font-extrabold px-2.5 py-0.5 rounded border" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }}>
+                  <span className="text-sm tabular-nums font-extrabold px-2.5 py-0.5 rounded border" style={{ color: '#6B0DD6', background: '#F7F1FF', borderColor: '#DCC2FC' }}>
                     {u.code}
                   </span>
                   <div className="flex items-center gap-1">
@@ -1103,7 +1103,7 @@ export default function MasterDataItemsPage() {
           <form onSubmit={handleSaveItem} className="space-y-6">
             {/* SECTION 1: ITEM IDENTIFICATION & NAME */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                 <Package className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span>1. Basic Identification & Codes</span>
               </div>
@@ -1154,7 +1154,7 @@ export default function MasterDataItemsPage() {
 
             {/* SECTION 2: SYSTEM TAXONOMY & UOM */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                 <FolderTree className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span>2. System Taxonomy & Unit of Measure</span>
               </div>
@@ -1183,7 +1183,7 @@ export default function MasterDataItemsPage() {
 
             {/* SECTION 3: VENDOR ALLOCATION & PRICING ENGINE */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                 <DollarSign className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span>3. Vendor Allocation & Pricing Engine</span>
               </div>
@@ -1225,7 +1225,7 @@ export default function MasterDataItemsPage() {
 
               {additionalVendors.length > 0 && (
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-slate-700">Additional Vendors</label>
+                  <label className="text-sm font-medium text-slate-700">Additional Vendors</label>
                   {additionalVendors.map((row, idx) => (
                     <div key={idx} className="p-3 rounded-xl bg-white border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between gap-2">
@@ -1282,7 +1282,7 @@ export default function MasterDataItemsPage() {
 
               <div className="pt-2 border-t border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-slate-700">Retail Selling Price ($ AUD) *</label>
+                  <label className="text-sm font-medium text-slate-700">Retail Selling Price ($ AUD) *</label>
                   <div className="flex rounded-lg border border-slate-200 overflow-hidden text-xs font-bold">
                     {(['price', 'margin', 'markup'] as const).map((mode) => (
                       <button
@@ -1404,7 +1404,7 @@ export default function MasterDataItemsPage() {
             {/* SECTION 4: TECHNICAL SPECIFICATIONS & DYNAMIC ATTRIBUTES */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
               <div className="flex items-center justify-between">
-                <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                   <Tag className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                   <span>4. Technical Specifications & Dynamic Key-Value Attributes</span>
                 </div>
@@ -1460,7 +1460,7 @@ export default function MasterDataItemsPage() {
 
             {/* SECTION 5: SUPPLY CHAIN & WARRANTY */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
-              <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+              <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                 <Shield className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span>5. Supply Chain Codes & Warranty</span>
               </div>
@@ -1475,7 +1475,7 @@ export default function MasterDataItemsPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <Input label="Warranty Period (months)" type="number" min="0" max="120" step="1" error={itemErrors.warrantyPeriodMonths} value={warrantyPeriodMonths} onChange={(e) => setWarrantyPeriodMonths(e.target.value)} placeholder="12" />
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Warranty Start Rule</label>
+                  <label className="block text-sm font-medium text-slate-700 mb-1.5">Warranty Start Rule</label>
                   <select value={warrantyStartRule} onChange={(e) => setWarrantyStartRule(e.target.value)} className="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-[#6B0DD6]">
                     <option value="DELIVERY_DATE">Delivery Date</option>
                     <option value="INVOICE_DATE">Supplier Invoice Date</option>
@@ -1497,7 +1497,7 @@ export default function MasterDataItemsPage() {
 
             {/* SECTION 6: DESCRIPTION */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2">
-              <label className="block text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <label className="block text-sm font-medium text-slate-800">
                 6. Product Description & Packaging Notes
               </label>
               <textarea
@@ -1514,7 +1514,7 @@ export default function MasterDataItemsPage() {
             {/* SECTION 6: PUBLIC STOREFRONT LISTING */}
             <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
               <div className="flex items-center justify-between gap-3">
-                <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
+                <div className="font-heading text-sm font-bold text-ink flex items-center gap-2">
                   <Store className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                   <span>6. Public Storefront Listing</span>
                 </div>
@@ -1538,7 +1538,7 @@ export default function MasterDataItemsPage() {
               {publishToStore && (
                 <div className="space-y-4 pt-2 border-t border-slate-200">
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-600 font-mono uppercase tracking-wider">Public Store Description *</label>
+                    <label className="text-sm font-medium text-slate-600 tabular-nums">Public Store Description *</label>
                     <textarea
                       value={storeDescription}
                       onChange={(e) => setStoreDescription(e.target.value)}
@@ -1551,7 +1551,7 @@ export default function MasterDataItemsPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-slate-600 font-mono uppercase tracking-wider">Store Images * (up to 4)</label>
+                    <label className="text-sm font-medium text-slate-600 tabular-nums">Store Images * (up to 4)</label>
                     {storeImages.length > 0 && (
                       <div className="flex flex-wrap gap-3 mb-2">
                         {storeImages.map((img, idx) => (
@@ -1608,7 +1608,7 @@ export default function MasterDataItemsPage() {
           <div className="space-y-6 text-xs font-sans">
             {/* Visual Barcode Renderer Box */}
             <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-700 text-center uppercase tracking-widest font-mono">
+              <div className="text-sm font-semibold text-slate-700 text-center">
                 Scannable GS1 Barcode Label
               </div>
               <BarcodeRenderer value={selectedItem.barcode} height={80} />
@@ -1630,7 +1630,7 @@ export default function MasterDataItemsPage() {
 
               {selectedItem.description && <div className="text-xs text-slate-600 leading-relaxed">{selectedItem.description}</div>}
 
-              <div className="grid grid-cols-2 gap-4 text-xs font-mono border-t border-slate-200 pt-3">
+              <div className="grid grid-cols-2 gap-4 text-xs tabular-nums border-t border-slate-200 pt-3">
                 <div>
                   <span className="text-slate-400 block">SKU Code:</span>
                   <span className="font-bold" style={{ color: '#6B0DD6' }}>{selectedItem.sku}</span>
@@ -1673,7 +1673,7 @@ export default function MasterDataItemsPage() {
                 if (!vendor && !poEmail) return null;
                 return (
                   <div className="border-t border-slate-200 pt-3 space-y-2">
-                    <span className="font-bold text-slate-700 uppercase tracking-wider text-xs block flex items-center gap-1.5">
+                    <span className="font-heading text-sm font-bold text-ink block flex items-center gap-1.5">
                       <Building2 className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Linked Supplier Details
                     </span>
                     <div className="grid grid-cols-2 gap-3 text-xs">
@@ -1687,7 +1687,7 @@ export default function MasterDataItemsPage() {
                         <div><span className="text-slate-400 block font-sans">AP Email:</span><a href={`mailto:${apEmail}`} className="font-bold hover:underline" style={{ color: '#6B0DD6' }}>{apEmail}</a></div>
                       )}
                       {selectedItem.supplierItemCode && (
-                        <div><span className="text-slate-400 block font-sans">Supplier Code:</span><span className="font-mono font-bold text-emerald-700">{selectedItem.supplierItemCode}</span></div>
+                        <div><span className="text-slate-400 block font-sans">Supplier Code:</span><span className="tabular-nums font-bold text-emerald-700">{selectedItem.supplierItemCode}</span></div>
                       )}
                     </div>
                   </div>
@@ -1697,7 +1697,7 @@ export default function MasterDataItemsPage() {
               {/* Technical Specifications Badges */}
               {selectedItem.attributes && Object.keys(selectedItem.attributes).length > 0 && (
                 <div className="space-y-2 border-t border-slate-200 pt-3">
-                  <span className="font-bold text-slate-700 uppercase tracking-wider text-xs block">
+                  <span className="font-heading text-sm font-bold text-ink block">
                     Technical Specifications:
                   </span>
                   <div className="flex flex-wrap gap-2">
@@ -1713,7 +1713,7 @@ export default function MasterDataItemsPage() {
 
             {/* Lifecycle Status History Timeline */}
             <div className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-800 uppercase tracking-wider">
+              <div className="flex items-center gap-2 font-heading text-sm font-bold text-ink">
                 <Clock className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span>Lifecycle Status Change Audit History</span>
               </div>
@@ -1727,11 +1727,11 @@ export default function MasterDataItemsPage() {
                         <span className="font-bold text-slate-900">
                           {sh.from} ➔ {sh.to}
                         </span>
-                        <span className="text-[11px] text-slate-400 font-mono">
+                        <span className="text-[11px] text-slate-400 tabular-nums">
                           {new Date(sh.changedAt).toLocaleString()}
                         </span>
                       </div>
-                      <div className="text-xs text-slate-600 font-mono">
+                      <div className="text-xs text-slate-600 tabular-nums">
                         Changed by <span className="font-bold">{sh.changedBy}</span> {sh.reason ? `• "${sh.reason}"` : ''}
                       </div>
                     </div>
@@ -1755,8 +1755,8 @@ export default function MasterDataItemsPage() {
       <Modal isOpen={isCsvModalOpen} onClose={() => setIsCsvModalOpen(false)} title="CSV Bulk Import Item Masters">
         <div className="space-y-4">
           <p className="text-xs text-slate-600 leading-relaxed">
-            Upload a <span className="font-mono font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded">.csv</span> file containing headers:
-            <span className="font-mono block mt-1" style={{ color: '#6B0DD6' }}>
+            Upload a <span className="tabular-nums font-bold text-slate-900 bg-slate-100 px-1.5 py-0.5 rounded">.csv</span> file containing headers:
+            <span className="tabular-nums block mt-1" style={{ color: '#6B0DD6' }}>
               itemName, sku, barcode, costPrice, sellingPrice, category, uom
             </span>
           </p>

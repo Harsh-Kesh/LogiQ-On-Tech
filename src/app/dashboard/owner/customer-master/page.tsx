@@ -107,8 +107,8 @@ export default function CustomerMasterDataPage() {
                   <Icon className="w-5 h-5" style={{ color: s.color }} />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{s.label}</p>
-                  <p className="text-xl font-black font-mono mt-0.5" style={{ color: '#0f172a' }}>{s.value}</p>
+                  <p className="text-sm font-medium text-slate-500">{s.label}</p>
+                  <p className="text-xl font-black tabular-nums mt-0.5" style={{ color: '#0f172a' }}>{s.value}</p>
                 </div>
               </div>
             );
@@ -151,7 +151,7 @@ export default function CustomerMasterDataPage() {
             <thead>
               <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                 {['Customer', 'Email', 'Location', 'Orders', 'Total Spend', 'Last Order'].map((h) => (
-                  <th key={h} className="py-3 px-4 text-left text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{h}</th>
+                  <th key={h} scope="col" className="py-3 px-4 text-left text-xs font-semibold text-slate-600">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -183,10 +183,10 @@ export default function CustomerMasterDataPage() {
                     ) : <span className="text-xs" style={{ color: '#94a3b8' }}>—</span>}
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="text-xs font-bold font-mono" style={{ color: '#0f172a' }}>{c.orderCount}</span>
+                    <span className="text-xs font-bold tabular-nums" style={{ color: '#0f172a' }}>{c.orderCount}</span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="text-xs font-bold font-mono" style={{ color: '#6B0DD6' }}>
+                    <span className="text-xs font-bold tabular-nums" style={{ color: '#6B0DD6' }}>
                       {c.currency} {c.totalSpend.toLocaleString('en-AU', { minimumFractionDigits: 2 })}
                     </span>
                   </td>

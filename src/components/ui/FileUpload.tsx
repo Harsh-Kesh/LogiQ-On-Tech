@@ -51,7 +51,7 @@ export function FileUpload({
   return (
     <div className="w-full space-y-1.5">
       {label && (
-        <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
+        <label className="block text-sm font-medium text-slate-600">
           {label}
         </label>
       )}
@@ -84,7 +84,7 @@ export function FileUpload({
             </div>
             <div>
               <p className="text-xs font-bold text-slate-900">Click to upload or drag & drop</p>
-              <p className="text-xs text-slate-500 mt-0.5 font-mono">
+              <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                 {accept.toUpperCase().replace(/\./g, '')} (Max {maxSizeMB}MB)
               </p>
             </div>
@@ -98,7 +98,7 @@ export function FileUpload({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-900 truncate">{selectedFile.name}</p>
-              <p className="text-[11px] text-emerald-600 font-mono flex items-center gap-1 mt-0.5">
+              <p className="text-[11px] text-emerald-600 tabular-nums flex items-center gap-1 mt-0.5">
                 <CheckCircle2 className="w-3 h-3" /> {(selectedFile.size / (1024 * 1024)).toFixed(2)} MB • Ready
               </p>
             </div>

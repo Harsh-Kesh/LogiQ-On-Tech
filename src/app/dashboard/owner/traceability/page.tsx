@@ -281,7 +281,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
           <div className="text-sm mt-0.5" style={{ color: '#64748b' }}>{sfOrder.customerName} · {sfOrder.customerEmail}</div>
         </div>
         <div className="text-right shrink-0">
-          <div className="text-lg font-black font-mono" style={{ color: NAVY }}>
+          <div className="text-lg font-black tabular-nums" style={{ color: NAVY }}>
             {sfOrder.currency} {sfOrder.totalAmount.toFixed(2)}
           </div>
           <div className="text-xs" style={{ color: '#94a3b8' }}>{fmt(sfOrder.createdAt)}</div>
@@ -307,9 +307,9 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
                     <div className="font-semibold" style={{ color: '#0f172a' }}>{item.itemCode}</div>
                     <div style={{ color: '#64748b' }}>{item.itemName}</div>
                   </td>
-                  <td className="py-2 pr-3 text-right font-mono" style={{ color: '#0f172a' }}>{item.quantity}</td>
-                  <td className="py-2 pr-3 text-right font-mono" style={{ color: '#0f172a' }}>{sfOrder.currency} {item.unitPrice.toFixed(2)}</td>
-                  <td className="py-2 text-right font-mono font-semibold" style={{ color: '#0f172a' }}>{sfOrder.currency} {item.lineTotal.toFixed(2)}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums" style={{ color: '#0f172a' }}>{item.quantity}</td>
+                  <td className="py-2 pr-3 text-right tabular-nums" style={{ color: '#0f172a' }}>{sfOrder.currency} {item.unitPrice.toFixed(2)}</td>
+                  <td className="py-2 text-right tabular-nums font-semibold" style={{ color: '#0f172a' }}>{sfOrder.currency} {item.lineTotal.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -442,8 +442,8 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
               </div>
               <Row label="Part Number" value={w.partNumber} />
               {w.partDescription && <Row label="Description" value={w.partDescription} />}
-              {w.serialNumber && <Row label="Serial Number" value={<span className="font-mono">{w.serialNumber}</span>} />}
-              {w.batchNumber && <Row label="Batch Number" value={<span className="font-mono">{w.batchNumber}</span>} />}
+              {w.serialNumber && <Row label="Serial Number" value={<span className="tabular-nums">{w.serialNumber}</span>} />}
+              {w.batchNumber && <Row label="Batch Number" value={<span className="tabular-nums">{w.batchNumber}</span>} />}
               <Row label="Vendor" value={w.vendorName} />
               <Row label="Delivery Date" value={fmt(w.deliveryDate)} />
               <Row label="Warranty Start" value={fmt(w.warrantyStartDate)} />

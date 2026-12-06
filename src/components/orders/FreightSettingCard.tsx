@@ -43,7 +43,7 @@ export default function FreightSettingCard() {
         <input
           type="number" min="0" step="0.01" value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-24 px-2 py-1.5 rounded-lg border text-sm font-mono" style={{ borderColor: '#e2e8f0', color: '#0f172a' }}
+          className="w-24 px-2 py-1.5 rounded-lg border text-sm tabular-nums" style={{ borderColor: '#e2e8f0', color: '#0f172a' }}
         />
         ex GST per order
       </label>

@@ -56,7 +56,7 @@ export function CategoryTree({ categories, selectedCategoryId, onSelectCategory 
                 <Folder className="w-4 h-4" style={{ color: '#6B0DD6' }} />
                 <span className="font-semibold">{parent.name}</span>
               </div>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-bold">
+              <span className="text-[11px] tabular-nums px-2 py-0.5 rounded bg-slate-100 text-slate-500 font-bold">
                 {children.length > 0 ? `${children.length} Sub` : 'Category'}
               </span>
             </div>
@@ -80,7 +80,7 @@ export function CategoryTree({ categories, selectedCategoryId, onSelectCategory 
                         <Tag className="w-3.5 h-3.5" style={{ color: isChildSelected ? '#fff' : '#6B0DD6' }} />
                         <span>{child.name}</span>
                       </div>
-                      <span className={`text-[11px] font-mono ${isChildSelected ? 'text-blue-100' : 'text-slate-400'}`}>
+                      <span className={`text-[11px] tabular-nums ${isChildSelected ? 'text-blue-100' : 'text-slate-400'}`}>
                         {child.slug}
                       </span>
                     </div>

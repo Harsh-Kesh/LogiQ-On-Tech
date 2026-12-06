@@ -80,7 +80,7 @@ export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
             starts from this date and the customer gets a delivery confirmation.
           </p>
           <div>
-            <label htmlFor="dl-date" className="block text-xs font-bold uppercase tracking-wider mb-1.5" style={{ color: '#374151' }}>Delivery Date</label>
+            <label htmlFor="dl-date" className="block text-sm font-medium mb-1.5" style={{ color: '#374151' }}>Delivery Date</label>
             <input id="dl-date" type="date" required value={deliveredDate} min={todayIso(-365)} max={todayIso()} onChange={(e) => setDeliveredDate(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style={{ borderColor: touched && dateErr ? '#fb7185' : '#e2e8f0', color: '#0f172a' }} />
             {touched && dateErr && <p className={errCls}>{dateErr}</p>}
@@ -173,7 +173,7 @@ export default function DispatchModal({ orderId, orderNumber, onClose, onDispatc
                 <label htmlFor="d-tracking" className={labelCls} style={{ color: '#374151' }}>Tracking Number</label>
                 <input id="d-tracking" required minLength={3} maxLength={60} value={trackingNumber} onChange={(e) => setTrackingNumber(e.target.value)}
                   autoComplete="off" spellCheck={false}
-                  className="w-full px-4 py-2.5 rounded-xl border text-sm font-mono focus:outline-none" style={fe.trackingNumber ? { ...inputStyle, borderColor: '#fb7185' } : inputStyle} />
+                  className="w-full px-4 py-2.5 rounded-xl border text-sm tabular-nums focus:outline-none" style={fe.trackingNumber ? { ...inputStyle, borderColor: '#fb7185' } : inputStyle} />
                 {fe.trackingNumber && <p className={errCls}>{fe.trackingNumber}</p>}
               </div>
               <div>

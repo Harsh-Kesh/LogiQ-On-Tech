@@ -354,7 +354,7 @@ export default function ShopOrdersPage() {
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <Link href={`/dashboard/owner/shop-orders/${order.id}`} className="font-mono text-[15px] font-bold text-slate-900 hover:text-brand-700 hover:underline">
+                      <Link href={`/dashboard/owner/shop-orders/${order.id}`} className="tabular-nums text-[15px] font-bold text-slate-900 hover:text-brand-700 hover:underline">
                         {order.orderNumber}
                       </Link>
                       <Badge variant={st.variant} size="md">{st.label}</Badge>
@@ -367,7 +367,7 @@ export default function ShopOrdersPage() {
                     <div className="text-sm text-slate-600">
                       {order.customerName} · {order.customerEmail}
                     </div>
-                    {soNumber && <div className="text-xs text-slate-400">SO: <span className="font-mono text-slate-600">{soNumber}</span></div>}
+                    {soNumber && <div className="text-xs text-slate-400">SO: <span className="tabular-nums text-slate-600">{soNumber}</span></div>}
                   </div>
                   <div className="flex items-center gap-3 flex-wrap">
                     <span className="mr-1 text-[15px] font-bold tabular-nums text-slate-900">

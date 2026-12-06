@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { useEffect, useState, useCallback, useRef } from 'react';
-import { ShieldCheck, AlertTriangle, Clock, RefreshCw, Download, X, Calendar, XCircle, Paperclip, Trash2, Upload } from 'lucide-react';
+import { ShieldCheck, AlertTriangle, Clock, RefreshCw, Download, X, Calendar, XCircle, Paperclip, Trash2, Upload, Search } from 'lucide-react';
 import { cleanText, textError } from '@/lib/validation';
 
 const NAVY = '#6B0DD6';
@@ -89,6 +89,7 @@ export default function WarrantiesPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [filter, setFilter] = useState('ALL');
+  const [search, setSearch] = useState('');
 
   // Close modal state
   const [closingRecord, setClosingRecord] = useState<WarrantyRecord | null>(null);
@@ -128,7 +129,17 @@ export default function WarrantiesPage() {
 
   useEffect(() => { fetchRecords(); }, [fetchRecords]);
 
-  const displayed = filter === 'ALL' ? records : records.filter((r) => r.status === filter);
+  // Every word must match one of: warranty #, part, description, serial, batch, customer, order, supplier.
+  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+  const matchesSearch = (r: WarrantyRecord) => {
+    if (!words.length) return true;
+    const hay = [r.warrantyNumber, r.partNumber, r.partDescription, r.serialNumber, r.batchNumber, r.customerName, r.salesOrderNumber, r.vendorName]
+      .filter(Boolean).join(' ').toLowerCase();
+    return words.every((w) => hay.includes(w));
+  };
+  const searched = records.filter(matchesSearch);
+  const displayed = filter === 'ALL' ? searched : searched.filter((r) => r.status === filter);
+  const countFor = (s: string) => (s === 'ALL' ? searched.length : searched.filter((r) => r.status === s).length);
   const statuses = ['ALL', 'ACTIVE', 'FINAL_SIX_MONTHS', 'EXPIRING_SOON', 'EXPIRED', 'CLOSED', 'PENDING_DATA'];
 
   const expiringCount = records.filter((r) => r.remainingDays !== null && r.remainingDays >= 0 && r.remainingDays <= 30).length;
@@ -334,17 +345,32 @@ export default function WarrantiesPage() {
         )}
       </div>
 
-      {/* Filter pills */}
-      <div className="flex flex-wrap gap-2">
-        {statuses.map((s) => (
-          <button key={s} onClick={() => setFilter(s)}
-            className="px-3 py-1 rounded-full text-xs font-semibold border transition"
-            style={filter === s
-              ? { background: NAVY, color: '#fff', borderColor: NAVY }
-              : { background: '#fff', color: '#64748b', borderColor: '#e2e8f0' }}>
-            {s === 'ALL' ? 'All' : (STATUS_CONFIG[s]?.label || s)}
-          </button>
-        ))}
+      {/* Search and status filter */}
+      <div className="space-y-3 rounded-2xl border border-[var(--lqa-line)] bg-white p-3">
+        <label className="relative flex items-center">
+          <span className="sr-only">Search warranties</span>
+          <Search className="pointer-events-none absolute left-3 h-4 w-4 text-slate-400" aria-hidden="true" />
+          <input
+            type="search"
+            maxLength={100}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by warranty #, order, customer, part, serial or supplier"
+            className="min-h-[40px] w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+          />
+        </label>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+          {statuses.map((s) => (
+            <button key={s} type="button" onClick={() => setFilter(s)} aria-pressed={filter === s}
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition"
+              style={filter === s
+                ? { background: NAVY, color: '#fff', borderColor: NAVY }
+                : { background: '#fff', color: '#64748b', borderColor: '#e2e8f0' }}>
+              {s === 'ALL' ? 'All' : (STATUS_CONFIG[s]?.label || s)}
+              <span className="tabular-nums opacity-70">{countFor(s)}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Table */}
@@ -358,7 +384,14 @@ export default function WarrantiesPage() {
       ) : loadError ? null : displayed.length === 0 ? (
         <div className="text-center py-20 bg-white rounded-2xl border" style={{ borderColor: '#e2e8f0' }}>
           <ShieldCheck className="w-8 h-8 mx-auto mb-3" style={{ color: '#cbd5e1' }} />
-          <p className="text-sm font-semibold" style={{ color: '#475569' }}>No warranty records found</p>
+          <p className="text-sm font-semibold" style={{ color: '#475569' }}>
+            {records.length === 0 ? 'No warranty records yet' : 'No warranties match this search or filter'}
+          </p>
+          {(search || filter !== 'ALL') && records.length > 0 && (
+            <button type="button" onClick={() => { setSearch(''); setFilter('ALL'); }} className="mt-3 text-sm font-semibold text-brand-700 hover:underline">
+              Clear search and filter
+            </button>
+          )}
         </div>
       ) : (
         <div className="bg-white rounded-2xl border overflow-hidden" style={{ borderColor: '#e2e8f0' }}>
@@ -367,7 +400,7 @@ export default function WarrantiesPage() {
             <thead>
               <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
                 {['Warranty #', 'Part', 'Customer', 'Vendor', 'Period', 'Start Date', 'Expiry', 'Remaining', 'Status', 'Actions'].map((h) => (
-                  <th key={h} className="text-left px-4 py-3 text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>{h}</th>
+                  <th key={h} scope="col" className="text-left px-4 py-3 text-xs font-semibold text-slate-600">{h}</th>
                 ))}
               </tr>
             </thead>
@@ -378,12 +411,12 @@ export default function WarrantiesPage() {
                 const canAct = !isClosed;
                 return (
                   <tr key={rec.id} className={`hover:bg-slate-50 transition-colors ${isClosed ? 'opacity-60' : ''}`} style={{ borderColor: '#f1f5f9' }}>
-                    <td className="px-4 py-3 font-mono text-xs font-bold whitespace-nowrap" style={{ color: NAVY }}>{rec.warrantyNumber}</td>
+                    <td className="px-4 py-3 tabular-nums text-xs font-bold whitespace-nowrap" style={{ color: NAVY }}>{rec.warrantyNumber}</td>
                     <td className="px-4 py-3">
                       <div className="font-semibold" style={{ color: '#0f172a' }}>{rec.partNumber}</div>
                       {rec.partDescription && <div className="text-xs mt-0.5" style={{ color: '#94a3b8' }}>{rec.partDescription}</div>}
-                      {rec.serialNumber && <div className="text-xs font-mono mt-0.5" style={{ color: '#64748b' }}>S/N: {rec.serialNumber}</div>}
-                      {rec.batchNumber && <div className="text-xs font-mono mt-0.5" style={{ color: '#64748b' }}>Batch: {rec.batchNumber}</div>}
+                      {rec.serialNumber && <div className="text-xs tabular-nums mt-0.5" style={{ color: '#64748b' }}>S/N: {rec.serialNumber}</div>}
+                      {rec.batchNumber && <div className="text-xs tabular-nums mt-0.5" style={{ color: '#64748b' }}>Batch: {rec.batchNumber}</div>}
                     </td>
                     <td className="px-4 py-3">
                       <div style={{ color: '#0f172a' }}>{rec.customerName || '—'}</div>

@@ -612,18 +612,18 @@ export default function WarehouseDispatchNoteListPage() {
             ) : (
               filtered.map((r) => (
                 <tr key={r.id} className="border-b transition-colors hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-3 px-4 font-mono font-bold" style={{ color: '#0f172a' }}>{r.salesOrderNumber}</td>
-                  <td className="py-3 px-4 font-mono font-bold" style={{ color: '#6B0DD6' }}>{r.dispatchNumber}</td>
+                  <td className="py-3 px-4 tabular-nums font-bold" style={{ color: '#0f172a' }}>{r.salesOrderNumber}</td>
+                  <td className="py-3 px-4 tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{r.dispatchNumber}</td>
                   <td className="py-3 px-4 font-semibold" style={{ color: '#0f172a' }}>{r.customerName}</td>
                   <td className="py-3 px-4">
                     {r.lines?.map((l: any, i: number) => (
                       <div key={i}>
-                        <span className="font-mono font-bold text-xs" style={{ color: '#6B0DD6' }}>{l.itemCode}</span>
+                        <span className="tabular-nums font-bold text-xs" style={{ color: '#6B0DD6' }}>{l.itemCode}</span>
                         <span className="text-xs ml-1" style={{ color: '#64748b' }}>{l.itemName}</span>
                       </div>
                     ))}
                   </td>
-                  <td className="py-3 px-4 text-right font-mono font-bold" style={{ color: '#0f172a' }}>{r.lines?.reduce((sum: number, l: any) => sum + l.dispatchQty, 0)}</td>
+                  <td className="py-3 px-4 text-right tabular-nums font-bold" style={{ color: '#0f172a' }}>{r.lines?.reduce((sum: number, l: any) => sum + l.dispatchQty, 0)}</td>
                   <td className="py-3 px-4">
                     <span
                       className="px-2.5 py-0.5 rounded-full text-xs font-bold border"
@@ -799,8 +799,8 @@ export default function WarehouseDispatchNoteListPage() {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div><span style={{ color: '#64748b' }}>Customer:</span> <span className="font-bold" style={{ color: '#0f172a' }}>{createForm.customerName || '—'}</span></div>
               <div><span style={{ color: '#64748b' }}>Delivery:</span> <span className="font-bold" style={{ color: '#0f172a' }}>{createForm.customerAddress || '—'}</span></div>
-              <div><span style={{ color: '#64748b' }}>Item:</span> <span className="font-mono font-bold" style={{ color: '#6B0DD6' }}>{createForm.lines?.[0]?.itemCode || '—'}</span> {createForm.lines?.[0]?.itemName}</div>
-              <div><span style={{ color: '#64748b' }}>Ordered Qty:</span> <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{createForm.lines?.[0]?.orderedQty}</span></div>
+              <div><span style={{ color: '#64748b' }}>Item:</span> <span className="tabular-nums font-bold" style={{ color: '#6B0DD6' }}>{createForm.lines?.[0]?.itemCode || '—'}</span> {createForm.lines?.[0]?.itemName}</div>
+              <div><span style={{ color: '#64748b' }}>Ordered Qty:</span> <span className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{createForm.lines?.[0]?.orderedQty}</span></div>
             </div>
           </div>
 
@@ -840,13 +840,13 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div className="text-right">
                 <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Carrier & Consignment</div>
-                <div className="font-bold text-sky-800 font-mono text-xs">{deliveryModalDn.carrier || 'Standard Freight'}</div>
+                <div className="font-bold text-sky-800 tabular-nums text-xs">{deliveryModalDn.carrier || 'Standard Freight'}</div>
               </div>
             </div>
 
             {/* Destination Verification Card */}
             <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-1">
-              <div className="text-[11px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
+              <div className="text-[11px] tabular-nums font-bold text-sky-800 uppercase flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-sky-600" /> Delivered Customer Facility
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{deliveryModalDn.customerName}</div>
@@ -901,10 +901,10 @@ export default function WarehouseDispatchNoteListPage() {
                     {(deliveryForm.lines || []).map((line: any, idx: number) => (
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
-                          <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
+                          <div className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
                           <div className="text-xs truncate max-w-[180px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
+                        <td className="py-2.5 px-3 text-center tabular-nums font-bold" style={{ color: '#0f172a' }}>
                           {line.dispatchQty || line.orderedQty || 1}
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -1059,7 +1059,7 @@ export default function WarehouseDispatchNoteListPage() {
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                     ✓ VERIFIED PROOF OF DELIVERY (POD)
                   </div>
                   <h3 className="text-base font-black mt-0.5" style={{ color: '#0f172a' }}>Commercial Delivery Certificate</h3>
@@ -1067,7 +1067,7 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div className="text-right">
                 <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Delivered Date</div>
-                <div className="font-extrabold font-mono text-xs" style={{ color: '#0f172a' }}>{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleDateString() : 'Confirmed'}</div>
+                <div className="font-extrabold tabular-nums text-xs" style={{ color: '#0f172a' }}>{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleDateString() : 'Confirmed'}</div>
               </div>
             </div>
 
@@ -1075,7 +1075,7 @@ export default function WarehouseDispatchNoteListPage() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border text-xs" style={{ borderColor: '#e2e8f0' }}>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Sales Order</span>
-                <span className="font-extrabold font-mono" style={{ color: '#0f172a' }}>{podViewerDn.salesOrderNumber}</span>
+                <span className="font-extrabold tabular-nums" style={{ color: '#0f172a' }}>{podViewerDn.salesOrderNumber}</span>
               </div>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Customer</span>
@@ -1087,7 +1087,7 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Carrier</span>
-                <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{podViewerDn.carrier || 'Standard Freight'}</span>
+                <span className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{podViewerDn.carrier || 'Standard Freight'}</span>
               </div>
             </div>
 
@@ -1128,7 +1128,7 @@ export default function WarehouseDispatchNoteListPage() {
               /* High-fidelity Digital Proof of Delivery Certificate */
               <div className="p-4 rounded-2xl bg-white border shadow-sm space-y-3" style={{ borderColor: '#e2e8f0' }}>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
-                  <div className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
+                  <div className="tabular-nums font-bold text-xs" style={{ color: '#0f172a' }}>DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
                   <span className="px-2 py-0.5 rounded-full border text-[11px] font-bold" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>DIGITALLY SIGNED</span>
                 </div>
 
@@ -1150,7 +1150,7 @@ export default function WarehouseDispatchNoteListPage() {
                     <tbody className="divide-y divide-slate-100">
                       {(podViewerDn.lines || []).map((l: any, i: number) => (
                         <tr key={i}>
-                          <td className="py-2 px-3 font-mono font-bold" style={{ color: '#0f172a' }}>{l.itemCode}</td>
+                          <td className="py-2 px-3 tabular-nums font-bold" style={{ color: '#0f172a' }}>{l.itemCode}</td>
                           <td className="py-2 px-3" style={{ color: '#64748b' }}>{l.itemName}</td>
                           <td className="py-2 px-3 font-bold text-right" style={{ color: '#6B0DD6' }}>{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
                         </tr>
@@ -1161,12 +1161,12 @@ export default function WarehouseDispatchNoteListPage() {
 
                 <div className="p-3 bg-slate-50 rounded-xl border flex items-center justify-between text-xs" style={{ borderColor: '#e2e8f0' }}>
                   <div>
-                    <span className="block text-[11px] font-mono" style={{ color: '#94a3b8' }}>Signatory Acceptance:</span>
+                    <span className="block text-[11px] tabular-nums" style={{ color: '#94a3b8' }}>Signatory Acceptance:</span>
                     <span className="font-bold" style={{ color: '#0f172a' }}>{podViewerDn.receiverName || 'Authorized Dock Supervisor'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="block text-[11px] font-mono" style={{ color: '#94a3b8' }}>Handover Timestamp:</span>
-                    <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
+                    <span className="block text-[11px] tabular-nums" style={{ color: '#94a3b8' }}>Handover Timestamp:</span>
+                    <span className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -1194,13 +1194,13 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div className="text-right">
                 <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Warehouse Facility</div>
-                <div className="font-bold text-amber-800 font-mono text-xs">{pickModalDn.warehouseCode} {pickModalDn.warehouseName ? `• ${pickModalDn.warehouseName}` : ''}</div>
+                <div className="font-bold text-amber-800 tabular-nums text-xs">{pickModalDn.warehouseCode} {pickModalDn.warehouseName ? `• ${pickModalDn.warehouseName}` : ''}</div>
               </div>
             </div>
 
             {/* Destination Card */}
             <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
-              <div className="text-[11px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
+              <div className="text-[11px] tabular-nums font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
                 <MapPin className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Delivery Destination
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{pickModalDn.customerName}</div>
@@ -1226,10 +1226,10 @@ export default function WarehouseDispatchNoteListPage() {
                     {(pickForm.lines || []).map((line: any, idx: number) => (
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
-                          <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
+                          <div className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
                           <div className="text-xs truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
+                        <td className="py-2.5 px-3 text-center tabular-nums font-bold" style={{ color: '#0f172a' }}>
                           {line.orderedQty || line.quantity || 1}
                         </td>
                         <td className="py-2.5 px-3 text-right">
@@ -1281,13 +1281,13 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div className="text-right">
                 <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Warehouse Facility</div>
-                <div className="font-bold font-mono text-xs" style={{ color: '#6B0DD6' }}>{dispatchModalDn.warehouseCode} {dispatchModalDn.warehouseName ? `• ${dispatchModalDn.warehouseName}` : ''}</div>
+                <div className="font-bold tabular-nums text-xs" style={{ color: '#6B0DD6' }}>{dispatchModalDn.warehouseCode} {dispatchModalDn.warehouseName ? `• ${dispatchModalDn.warehouseName}` : ''}</div>
               </div>
             </div>
 
             {/* Destination Card */}
             <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
-              <div className="text-[11px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
+              <div className="text-[11px] tabular-nums font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
                 <MapPin className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Delivery Destination
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{dispatchModalDn.customerName}</div>
@@ -1313,10 +1313,10 @@ export default function WarehouseDispatchNoteListPage() {
                     {(dispatchForm.lines || []).map((line: any, idx: number) => (
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
-                          <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
+                          <div className="tabular-nums font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
                           <div className="text-xs truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
+                        <td className="py-2.5 px-3 text-center tabular-nums font-bold" style={{ color: '#0f172a' }}>
                           {line.pickedQty || line.orderedQty || 1}
                         </td>
                         <td className="py-2.5 px-3 text-right">

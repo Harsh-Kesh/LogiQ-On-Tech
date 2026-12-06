@@ -92,7 +92,7 @@ export default function WarehouseDashboardPage() {
             {isGlobal ? <Globe className="w-8 h-8" /> : <Warehouse className="w-8 h-8" />}
           </div>
           <div className="space-y-1 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full border text-xs font-bold font-mono" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full border text-xs font-bold tabular-nums" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
               <ShieldCheck className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} />
               {isGlobal ? 'ALL WAREHOUSES' : `WAREHOUSE: ${selectedWarehouseCode}`}
             </div>
@@ -101,12 +101,12 @@ export default function WarehouseDashboardPage() {
                 {activeWarehouse.name}
               </h1>
               {!isGlobal && (
-                <span className="px-2 py-0.5 rounded-md border text-xs font-mono font-bold shrink-0" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
+                <span className="px-2 py-0.5 rounded-md border text-xs tabular-nums font-bold shrink-0" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
                   {activeWarehouse.code}
                 </span>
               )}
             </div>
-            <p className="text-xs font-mono flex flex-wrap items-center gap-x-2 gap-y-1" style={{ color: '#64748b' }}>
+            <p className="text-xs tabular-nums flex flex-wrap items-center gap-x-2 gap-y-1" style={{ color: '#64748b' }}>
               <span><MapPin className="w-3.5 h-3.5 inline" style={{ color: '#6B0DD6' }} /> {activeWarehouse.address}</span>
               <span>•</span>
               <span className="font-bold" style={{ color: '#6B0DD6' }}><UserCheck className="w-3.5 h-3.5 inline" /> {activeManager.name}{activeManager.email ? ` (${activeManager.email})` : ''}</span>
@@ -115,13 +115,13 @@ export default function WarehouseDashboardPage() {
         </div>
 
         <div className="space-y-1 shrink-0">
-          <label className="text-[11px] font-bold uppercase tracking-wider block font-mono" style={{ color: '#64748b' }}>
+          <label className="text-sm font-medium block tabular-nums" style={{ color: '#64748b' }}>
             View Warehouse:
           </label>
           <select
             value={selectedWarehouseCode}
             onChange={(e) => setSelectedWarehouseCode(e.target.value)}
-            className="h-[42px] px-3.5 border rounded-xl text-xs font-bold focus:outline-none focus:border-[#6B0DD6] font-mono shadow-sm w-full sm:w-auto"
+            className="h-[42px] px-3.5 border rounded-xl text-xs font-bold focus:outline-none focus:border-[#6B0DD6] tabular-nums shadow-sm w-full sm:w-auto"
             style={{ background: '#F7F1FF', borderColor: '#DCC2FC', color: '#6B0DD6' }}
           >
             <option value="ALL">🌐 All Warehouses</option>
@@ -138,7 +138,7 @@ export default function WarehouseDashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         <div className="p-6 rounded-2xl bg-white border shadow-sm space-y-2" style={{ borderColor: '#e2e8f0' }}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase" style={{ color: '#94a3b8' }}>SKUs Tracked</span>
+            <span className="text-xs tabular-nums font-bold uppercase" style={{ color: '#94a3b8' }}>SKUs Tracked</span>
             <span className="w-2.5 h-2.5 rounded-full animate-pulse" style={{ background: '#8110FF' }} />
           </div>
           <div className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>
@@ -151,7 +151,7 @@ export default function WarehouseDashboardPage() {
 
         <div className="p-6 rounded-2xl bg-white border shadow-sm space-y-2" style={{ borderColor: '#e2e8f0' }}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase" style={{ color: '#94a3b8' }}>{isGlobal ? 'Total Network Stock' : 'Facility Stock On Hand'}</span>
+            <span className="text-xs tabular-nums font-bold uppercase" style={{ color: '#94a3b8' }}>{isGlobal ? 'Total Network Stock' : 'Facility Stock On Hand'}</span>
             <Box className="w-4 h-4" style={{ color: '#6B0DD6' }} />
           </div>
           <div className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>{totalStockCount} Units</div>
@@ -162,7 +162,7 @@ export default function WarehouseDashboardPage() {
 
         <div className="p-6 rounded-2xl bg-white border shadow-sm space-y-2" style={{ borderColor: '#e2e8f0' }}>
           <div className="flex items-center justify-between">
-            <span className="text-xs font-mono font-bold uppercase" style={{ color: '#94a3b8' }}>Stock Movements</span>
+            <span className="text-xs tabular-nums font-bold uppercase" style={{ color: '#94a3b8' }}>Stock Movements</span>
             <History className="w-4 h-4" style={{ color: '#6B0DD6' }} />
           </div>
           <div className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>{filteredLedger.length} Movements</div>
@@ -189,25 +189,25 @@ export default function WarehouseDashboardPage() {
                 <div className="space-y-0.5">
                   <div className="font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
                     <span
-                      className="px-2 py-0.5 rounded font-mono text-[11px]"
+                      className="px-2 py-0.5 rounded tabular-nums text-[11px]"
                       style={row.quantityDelta > 0 ? { background: '#f0fdf4', color: '#166534' } : { background: '#fef2f2', color: '#991b1b' }}
                     >
                       {row.movementType}
                     </span>
                     <span>{row.itemName} ({row.sku})</span>
                     {isGlobal && (
-                      <span className="font-mono text-[11px] px-1.5 py-0.2 rounded border" style={{ color: '#64748b', background: '#f8fafc', borderColor: '#e2e8f0' }}>
+                      <span className="tabular-nums text-[11px] px-1.5 py-0.2 rounded border" style={{ color: '#64748b', background: '#f8fafc', borderColor: '#e2e8f0' }}>
                         {row.warehouseCode}
                       </span>
                     )}
                   </div>
-                  <div className="font-mono text-xs" style={{ color: '#94a3b8' }}>
+                  <div className="tabular-nums text-xs" style={{ color: '#94a3b8' }}>
                     Ref: {row.referenceNumber} • Facility: {row.warehouseCode} • {new Date(row.createdAt).toLocaleTimeString()}
                   </div>
                 </div>
 
                 <div
-                  className="font-mono font-black text-sm"
+                  className="tabular-nums font-black text-sm"
                   style={{ color: row.quantityDelta > 0 ? '#166534' : '#991b1b' }}
                 >
                   {row.quantityDelta > 0 ? `+${row.quantityDelta}` : row.quantityDelta} units
@@ -215,7 +215,7 @@ export default function WarehouseDashboardPage() {
               </div>
             ))
           ) : (
-            <div className="py-8 text-center text-xs font-mono" style={{ color: '#94a3b8' }}>
+            <div className="py-8 text-center text-xs tabular-nums" style={{ color: '#94a3b8' }}>
               No stock movements logged for {activeWarehouse.name} ({activeWarehouse.code}) yet.
             </div>
           )}

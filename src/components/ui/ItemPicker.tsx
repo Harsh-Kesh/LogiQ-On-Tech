@@ -33,7 +33,7 @@ export function ItemPicker({
     <div className={`relative ${className}`}>
       <input
         type="text"
-        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400 font-mono"
+        className="w-full px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400 tabular-nums"
         placeholder={placeholder}
         value={value.itemCode ? `${value.itemCode} - ${value.itemName}` : search}
         onChange={(e) => {
@@ -64,8 +64,8 @@ export function ItemPicker({
               }}
             >
               <div className="flex items-center justify-between">
-                <span className="font-mono font-bold text-[#6B0DD6]">{it.sku || it.itemCode}</span>
-                <span className="font-mono text-[#6B0DD6] font-bold">${(it.sellingPrice || it.price || 0).toFixed(2)}</span>
+                <span className="tabular-nums font-bold text-[#6B0DD6]">{it.sku || it.itemCode}</span>
+                <span className="tabular-nums text-[#6B0DD6] font-bold">${(it.sellingPrice || it.price || 0).toFixed(2)}</span>
               </div>
               <span className="text-slate-600 text-xs truncate">{it.name || it.itemName || it.description}</span>
             </button>

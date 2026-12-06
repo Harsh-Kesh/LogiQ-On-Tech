@@ -166,7 +166,7 @@ export default function SentEmails() {
                       {MODE_DETAIL[detail.mode]}
                     </span>
                     {detail.orderId && (
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                      <span className="text-[11px] tabular-nums px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
                         Order linked
                       </span>
                     )}

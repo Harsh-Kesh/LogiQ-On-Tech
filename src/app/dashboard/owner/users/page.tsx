@@ -172,7 +172,7 @@ export default function UserManagementPage() {
       cell: (row) => (
         <div>
           <div className="font-extrabold" style={{ color: '#0f172a' }}>{row.fullName}</div>
-          <div className="text-xs font-mono" style={{ color: '#64748b' }}>{row.email}</div>
+          <div className="text-xs tabular-nums" style={{ color: '#64748b' }}>{row.email}</div>
         </div>
       ),
     },
