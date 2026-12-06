@@ -156,13 +156,13 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
           {/* Image gallery */}
           <div className="space-y-4 lg:sticky lg:top-[calc(var(--lq-header-h)+24px)] lg:self-start">
-            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100">
+            <div className="relative isolate flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-b from-slate-50 to-slate-100">
               {product.storeImages[activeImage] ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={resolveImageSrc(product.storeImages[activeImage])}
                   alt={product.itemName}
-                  className="h-full w-full object-contain p-10"
+                  className="h-full w-full object-contain p-10 mix-blend-multiply"
                 />
               ) : (
                 <Package className="h-20 w-20 text-slate-300" aria-hidden="true" />

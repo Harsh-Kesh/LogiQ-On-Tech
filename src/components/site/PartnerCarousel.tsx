@@ -10,11 +10,21 @@ import type { Partner } from "@/lib/data/partners";
  * Partner slideshow: native scroll-snap track (swipe / trackpad / keyboard all work),
  * cards curve away in 3D from the centre one, autoplay with a pause control (WCAG 2.2.2).
  */
-export default function PartnerCarousel({ partners, interval = 3200 }: { partners: Partner[]; interval?: number }) {
+export default function PartnerCarousel({ partners, interval = 2200 }: { partners: Partner[]; interval?: number }) {
   const trackRef = useRef<HTMLUListElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [inView, setInView] = useState(false);
+  // Logos sit off-screen sideways, so lazy loading only fetched each one as it slid in (a visible
+  // pop-in on later slides). Fetch them all once the section is within a screen or so of view.
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "1200px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   // Curve the cards: --d = signed distance from centre (in card widths), --a = |--d|.
   useEffect(() => {
@@ -104,6 +114,9 @@ export default function PartnerCarousel({ partners, interval = 3200 }: { partner
                   alt={`${p.name} logo`}
                   width={280}
                   height={167}
+                  // Small PNGs (13–38 KB): serve as-is, no on-demand resize on a cold server.
+                  unoptimized
+                  loading={near || i < 3 ? "eager" : "lazy"}
                   className="h-full w-auto max-w-full object-contain"
                 />
               </div>

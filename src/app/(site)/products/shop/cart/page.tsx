@@ -73,10 +73,10 @@ export default function CartPage() {
               {lines.map((l) => (
                 <li key={l.sku} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-4 p-5 sm:p-6 md:flex md:gap-4">
                   <div className="flex min-w-0 items-center gap-4 md:flex-1">
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100">
+                    <div className="isolate flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-slate-100">
                       {l.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={l.image} alt={l.itemName} className="h-full w-full object-contain p-2" />
+                        <img src={l.image} alt={l.itemName} className="h-full w-full object-contain p-2 mix-blend-multiply" />
                       ) : (
                         <Package className="h-8 w-8 text-slate-300" aria-hidden="true" />
                       )}

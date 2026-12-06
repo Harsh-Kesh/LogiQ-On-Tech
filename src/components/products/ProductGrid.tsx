@@ -40,21 +40,25 @@ interface ProductGridProps {
   // every other ProductGrid call site (rfid-solutions, mobile-computers,
   // barcode-scanners, the category listing page) keeps its current behavior.
   hideTypeFilter?: boolean;
+  /** Override the grid columns, e.g. when a filter sidebar narrows the space. */
+  gridClass?: string;
 }
 
 const GRID = 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3';
 const CARD =
   'group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white transition duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-[0_28px_50px_-28px_rgba(15,23,42,0.35)]';
-const MEDIA = 'relative block aspect-[4/3] overflow-hidden bg-gradient-to-b from-slate-50 to-slate-100';
-const IMG = 'absolute inset-0 h-full w-full object-contain p-8 transition-transform duration-500 group-hover:scale-105';
+// Product photos come on white. `isolate` + `mix-blend-multiply` on the image drops that white into
+// the panel tint, so the product sits on the card instead of in a white box.
+const MEDIA = 'relative isolate block aspect-[4/3] overflow-hidden bg-gradient-to-b from-slate-50 to-slate-100';
+const IMG = 'absolute inset-0 h-full w-full object-contain p-8 mix-blend-multiply transition-transform duration-500 group-hover:scale-105';
 const KICKER = 'mb-2 block text-[13px] font-bold uppercase tracking-[0.12em] text-brand-600';
 
 /** Placeholder cards with the same footprint as the real grid, so nothing jumps when products load. */
-export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
+export function ProductGridSkeleton({ count = 6, gridClass = GRID }: { count?: number; gridClass?: string }) {
   return (
     <div role="status" aria-live="polite">
       <span className="sr-only">Loading products…</span>
-      <div className={GRID} aria-hidden="true">
+      <div className={gridClass} aria-hidden="true">
         {Array.from({ length: count }, (_, i) => (
           <div key={i} className="flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white">
             <div className="aspect-[4/3] animate-pulse bg-slate-100" />
@@ -75,7 +79,9 @@ export function ProductGridSkeleton({ count = 6 }: { count?: number }) {
   );
 }
 
-export default function ProductGrid({ products, supplementary = [], hideTypeFilter = false }: ProductGridProps) {
+const price = new Intl.NumberFormat('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export default function ProductGrid({ products, supplementary = [], hideTypeFilter = false, gridClass = GRID }: ProductGridProps) {
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const { addItem } = useCart();
   const [justAdded, setJustAdded] = useState<string | null>(null);
@@ -125,7 +131,7 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
         </div>
       )}
 
-      <div className={GRID}>
+      <div className={gridClass}>
         {filtered.map((product) => {
           const detailHref = `/products/shop/product/${encodeURIComponent(product.sku)}`;
           const added = justAdded === product.sku;
@@ -161,7 +167,8 @@ export default function ProductGrid({ products, supplementary = [], hideTypeFilt
                   <div className="shrink-0">
                     <p className="font-heading text-xl font-extrabold tabular-nums text-ink">
                       <span className="mr-1 text-sm font-semibold text-slate-500">{product.currency}</span>
-                      {product.sellingPrice.toFixed(2)}
+                      {price.format(product.sellingPrice)}
+                      <span className="ml-1 text-xs font-semibold text-slate-500">ex GST</span>
                     </p>
                     <Link href={detailHref} className="lq-link mt-0.5 text-sm text-brand-700">
                       View details <span className="sr-only">for {product.itemName}</span>

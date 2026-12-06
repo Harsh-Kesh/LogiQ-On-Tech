@@ -9,6 +9,11 @@ import { getPublishedProducts } from '@/lib/store-catalog';
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const category = searchParams.get('category') || undefined;
-  const products = await getPublishedProducts(category);
-  return NextResponse.json({ products });
+  try {
+    const products = await getPublishedProducts(category);
+    return NextResponse.json({ products });
+  } catch (e: any) {
+    console.error('[store/products]', e?.message);
+    return NextResponse.json({ error: 'Products are temporarily unavailable.' }, { status: 503 });
+  }
 }
