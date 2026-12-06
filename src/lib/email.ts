@@ -1,6 +1,7 @@
 import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 import { graph, graphConfigured, mailboxPath, senderMailbox, toRecipients } from '@/lib/msgraph';
+import { COMPANY } from '@/lib/data/site';
 
 // ── Shared email design system ────────────────────────────────────────────────
 // One visual language for every outbound email — the same brand gradient, card
@@ -125,7 +126,7 @@ export function renderEmailShell(opts: {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="padding:24px 32px 4px">
           <tr>
             <td>
-              <img src="${LOGO_URL}" alt="LogiQ-On Tech" width="102" height="48" style="height:48px;width:auto;display:block" />
+              <img src="${LOGO_URL}" alt="LogiQ-On Tech" width="119" height="56" style="height:56px;width:auto;display:block" />
             </td>
             ${opts.eyebrow ? `<td style="text-align:right;font-size:10.5px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:${FAINT}">${opts.eyebrow}</td>` : ''}
           </tr>
@@ -138,7 +139,7 @@ export function renderEmailShell(opts: {
           ${opts.bodyHtml}
         </div>
         <div style="padding:16px 32px;background:#fafafa;border-top:1px solid #f1f5f9">
-          <p style="margin:0;font-size:11px;color:${FAINT};text-align:center">© ${new Date().getFullYear()} LogiQ-On Tech Pty Ltd${opts.footerNote ? ` · ${opts.footerNote}` : ''}</p>
+          <p style="margin:0;font-size:11px;color:${FAINT};text-align:center">© ${new Date().getFullYear()} ${COMPANY.legalName} · ABN ${COMPANY.abn}${opts.footerNote ? ` · ${opts.footerNote}` : ''}</p>
         </div>
       </div>
     </div>`;

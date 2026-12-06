@@ -7,7 +7,7 @@ import { Prisma } from '@prisma/client';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { logAuditEvent } from '@/lib/audit';
-import { sendTransactionalEmail } from '@/lib/email';
+import { renderEmailShell, sendTransactionalEmail } from '@/lib/email';
 import { escapeHtml } from '@/lib/mail-helpers';
 import { emailError, validatePasswordPolicy } from '@/lib/validation';
 
@@ -119,11 +119,14 @@ export async function PATCH(req: Request) {
       await sendTransactionalEmail({
         to: user.email,
         subject: 'Your LogiQ-On Tech console account was changed',
-        html: `<div style="font-family:Arial,sans-serif;color:#0b0a12;max-width:480px">
-          <p>Hi ${escapeHtml(user.fullName)},</p>
-          <p>On ${new Date().toLocaleString('en-AU', { timeZone: 'Australia/Melbourne' })} (Melbourne time), ${what}.</p>
-          <p style="color:#55536a;font-size:13px">If this wasn't you, reset your password straight away from the sign-in page.</p>
-        </div>`,
+        html: renderEmailShell({
+          eyebrow: 'Account security',
+          heading: 'Your console account was changed',
+          tone: 'warning',
+          bodyHtml: `<p>Hi ${escapeHtml(user.fullName)},</p>
+            <p>On ${new Date().toLocaleString('en-AU', { timeZone: 'Australia/Melbourne' })} (Melbourne time), ${what}.</p>
+            <p style="color:#55536a;font-size:13px">If this wasn't you, reset your password straight away from the sign-in page.</p>`,
+        }),
       }).catch((e: any) => console.error('[account] change notice failed:', e?.message));
     }
 

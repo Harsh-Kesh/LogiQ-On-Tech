@@ -169,27 +169,6 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       font-size: 15px;
       font-weight: 900;
     }
-    .remittance-card {
-      background: #faf5ff;
-      border: 1px solid #e9d5ff;
-      border-radius: 8px;
-      padding: 16px;
-      margin-top: 24px;
-    }
-    .remittance-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #6b21a8;
-      margin-bottom: 8px;
-    }
-    .remittance-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      font-size: 11px;
-    }
     .print-btn {
       position: fixed;
       top: 20px;
@@ -287,18 +266,6 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
         <span>Balance Outstanding:</span>
         <span style="font-family:monospace;">${invoice.currency} ${balanceOutstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       </div>
-    </div>
-  </div>
-
-  <div class="remittance-card">
-    <div class="remittance-title">Electronic Funds Transfer (EFT) Remittance Advice</div>
-    <div class="remittance-grid">
-      <div><strong>Bank Name:</strong> National Australia Bank (NAB)</div>
-      <div><strong>BSB Number:</strong> 083-004</div>
-      <div><strong>Account Number:</strong> 4892-1084</div>
-      <div><strong>Account Name:</strong> LogiQ-On Technology Pty Ltd</div>
-      <div><strong>Payment Reference:</strong> <span style="font-family:monospace;color:#6b21a8;font-weight:800;">${invoice.invoiceNumber}</span></div>
-      <div><strong>Payment Terms:</strong> Net 30 Days</div>
     </div>
   </div>
 
