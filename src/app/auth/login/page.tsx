@@ -3,6 +3,7 @@ import LoginView from "@/components/auth/LoginView";
 export const metadata = {
   title: "Sign In",
   description: "Sign in to the Logiqon console.",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {

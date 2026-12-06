@@ -128,6 +128,11 @@ export default function Footer() {
           <p>
             &copy; {new Date().getFullYear()} {COMPANY.name}. All rights reserved. Prices in AUD · Australia-wide service.
           </p>
+          <div className="flex flex-wrap items-center gap-x-6">
+            {/* Customers check out as guests; this is the owner's way into the console. */}
+            <Link href="/auth/login" className="inline-flex min-h-[44px] items-center font-semibold text-slate-300 hover:text-white">
+              Staff sign-in
+            </Link>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -135,6 +140,7 @@ export default function Footer() {
           >
             Back to top <ArrowUp className="h-4 w-4" />
           </button>
+          </div>
         </div>
       </div>
     </footer>

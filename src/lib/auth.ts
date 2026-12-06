@@ -2,9 +2,8 @@ import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import bcrypt from 'bcryptjs';
-import { randomInt } from 'crypto';
+import { createHash, randomInt } from 'crypto';
 import { UserRole } from '@prisma/client';
-import { logAuditEvent } from './audit';
 
 export async function isUserRegistered(email: string): Promise<boolean> {
   const user = await prisma.user.findUnique({ where: { email: email.toLowerCase().trim() } });
@@ -150,6 +149,16 @@ if (process.env.NODE_ENV === 'production' && !process.env.NEXTAUTH_SECRET) {
   console.warn('CRITICAL: NEXTAUTH_SECRET is not set in production. This is insecure.');
 }
 
+const LOGIN_MAX_ATTEMPTS = 5;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+// bcrypt hash of a random throwaway string: only used to make unknown-email checks take as long.
+const DUMMY_HASH = bcrypt.hashSync(randomInt(1e9, 2e9).toString(), 10);
+
+/** Short fingerprint of the password hash. Changing the password changes it, which signs out other sessions. */
+export function passwordVersion(passwordHash: string): string {
+  return createHash('sha256').update(passwordHash).digest('base64url').slice(0, 16);
+}
+
 export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
@@ -169,57 +178,62 @@ export const authOptions: NextAuthOptions = {
         if (!credentials?.email || !credentials?.password) {
           throw new Error('Email and password are required.');
         }
-
         const emailClean = credentials.email.toLowerCase().trim();
 
-        const user = await prisma.user.findUnique({
-          where: { email: emailClean },
-          include: { vendor: true },
-        });
+        // Attempt limit without a schema column: every attempt is written to the audit log
+        // first, then counted. Writing before counting means a burst of parallel guesses
+        // still gets at most LOGIN_MAX_ATTEMPTS evaluated. It applies to unknown emails too,
+        // so the lockout message reveals nothing about which accounts exist.
+        // Database errors must not reach the sign-in page as raw Prisma text.
+        const unavailable = () => {
+          throw new Error('Sign-in is unavailable right now. Try again in a minute.');
+        };
+        const attempt = await prisma.auditLog
+          .create({ data: { action: 'USER_LOGIN_ATTEMPT', module: 'GOVERNANCE', targetId: emailClean } })
+          .catch(unavailable);
+        const settle = (action: string, extra: { userId?: string; role?: UserRole; reason?: string } = {}) =>
+          prisma.auditLog
+            .update({
+              where: { id: attempt.id },
+              data: {
+                action,
+                userId: extra.userId,
+                role: extra.role,
+                payloadJson: JSON.stringify({ email: emailClean, ...(extra.reason ? { reason: extra.reason } : {}) }),
+              },
+            })
+            .catch(() => {});
 
-        if (!user) {
+        const recent = await prisma.auditLog
+          .count({
+            where: {
+              targetId: emailClean,
+              action: { in: ['USER_LOGIN_ATTEMPT', 'USER_LOGIN_FAILED'] },
+              timestamp: { gte: new Date(Date.now() - LOGIN_WINDOW_MS) },
+            },
+          })
+          .catch(unavailable);
+        if (recent > LOGIN_MAX_ATTEMPTS) {
+          await settle('USER_LOGIN_FAILED', { reason: 'Too many attempts' });
+          throw new Error('Too many sign-in attempts. Wait 15 minutes, then try again.');
+        }
+
+        const user = await prisma.user.findUnique({ where: { email: emailClean } }).catch(unavailable);
+        // Compare against a dummy hash for unknown emails so response time doesn't reveal them.
+        const passwordOk = await bcrypt.compare(credentials.password, user?.passwordHash || DUMMY_HASH);
+
+        // Only the owner has console access. Nothing about the account is revealed until the
+        // password is right, so the sign-in form can't be used to probe for accounts.
+        if (!user || !passwordOk || user.role !== 'PLATFORM_OWNER') {
+          await settle('USER_LOGIN_FAILED', { userId: user?.id, role: user?.role });
           throw new Error('Invalid email or password.');
         }
-
-        if (user.isSuspended || user.vendor?.status === 'SUSPENDED') {
-          await logAuditEvent({
-            userId: user.id,
-            role: user.role,
-            action: 'USER_LOGIN_BLOCKED',
-            module: 'GOVERNANCE',
-            payloadJson: { reason: 'Account suspended by Platform Owner' },
-          }).catch(() => {});
-          throw new Error('Account suspended by Platform Owner.');
+        if (user.isSuspended) {
+          await settle('USER_LOGIN_BLOCKED', { userId: user.id, role: user.role, reason: 'Account suspended' });
+          throw new Error('This account is suspended.');
         }
 
-        if (user.role === 'VENDOR' && user.vendor?.status === 'REJECTED') {
-          const reason = user.vendor.rejectionReason || 'Compliance verification failed';
-          await logAuditEvent({
-            userId: user.id,
-            role: user.role,
-            action: 'USER_LOGIN_BLOCKED_REJECTED',
-            module: 'GOVERNANCE',
-            payloadJson: { reason },
-          }).catch(() => {});
-          throw new Error(`Account registration rejected by Platform Owner. Reason: ${reason}`);
-        }
-
-        if (user.role !== 'PLATFORM_OWNER') {
-          throw new Error('Invalid email or password.');
-        }
-
-        const isValidPassword = await bcrypt.compare(credentials.password, user.passwordHash);
-        if (!isValidPassword) {
-          throw new Error('Invalid email or password.');
-        }
-
-        await logAuditEvent({
-          userId: user.id,
-          role: user.role,
-          action: 'USER_LOGIN_SUCCESS',
-          module: 'GOVERNANCE',
-          payloadJson: { email: user.email, role: user.role },
-        }).catch(() => {});
+        await settle('USER_LOGIN_SUCCESS', { userId: user.id, role: user.role });
 
         const isMfaActive = Boolean(user.mfaEnabled && user.mfaSecret);
         return {
@@ -227,6 +241,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           name: user.fullName,
           role: user.role,
+          pwv: passwordVersion(user.passwordHash),
           mfaEnabled: isMfaActive,
           mfaVerified: true, // 2FA verification bypassed (b863549); the TOTP secret never leaves the server
         };
@@ -238,6 +253,7 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.role = (user as any).role;
+        token.pwv = (user as any).pwv;
         token.mfaEnabled = (user as any).mfaEnabled;
         token.mfaVerified = (user as any).mfaVerified;
         token.checkedAt = Date.now();
@@ -251,11 +267,18 @@ export const authOptions: NextAuthOptions = {
         const dbUser = await prisma.user
           .findUnique({
             where: { id: token.id as string },
-            select: { role: true, isSuspended: true, mfaEnabled: true, mfaSecret: true },
+            select: { role: true, isSuspended: true, mfaEnabled: true, mfaSecret: true, fullName: true, email: true, passwordHash: true },
           })
           .catch(() => undefined); // DB unreachable: keep the current token, try again next time
         if (dbUser !== undefined) {
-          token.role = dbUser && !dbUser.isSuspended ? dbUser.role : null;
+          // Suspended, deleted, or password changed since this session signed in: no role, so
+          // middleware sends the user back to sign in.
+          const passwordChanged = Boolean(dbUser && token.pwv && passwordVersion(dbUser.passwordHash) !== token.pwv);
+          token.role = dbUser && !dbUser.isSuspended && !passwordChanged ? dbUser.role : null;
+          if (dbUser) {
+            token.name = dbUser.fullName;
+            token.email = dbUser.email;
+          }
           token.mfaEnabled = Boolean(dbUser?.mfaEnabled && dbUser?.mfaSecret);
           token.checkedAt = Date.now();
         }

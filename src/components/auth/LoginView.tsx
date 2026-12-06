@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
 import { ArrowRight, Lock, Mail } from "lucide-react";
@@ -29,6 +29,13 @@ export default function LoginView() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("changed") === "password") {
+      setNotice("Password changed. Sign in with your new password.");
+    }
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -65,6 +72,7 @@ export default function LoginView() {
 
   return (
     <AuthShell title="Sign in" subtitle="Use your Logiqon console account.">
+      {notice && !errorMsg && <AuthAlert tone="success">{notice}</AuthAlert>}
       {errorMsg && <AuthAlert tone="error">{errorMsg}</AuthAlert>}
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Input

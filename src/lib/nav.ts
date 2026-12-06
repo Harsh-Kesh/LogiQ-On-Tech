@@ -42,8 +42,6 @@ export const FOOTER_COLUMNS: { heading: string; links: NavLink[] }[] = [
       { key: "shop", label: "Shop Online", href: "/products/shop" },
       { key: "demo", label: "Request a Demo", href: "/request-demo" },
       { key: "quote", label: "Request a Quote", href: "/request-quote" },
-      { key: "login", label: "Customer Login", href: "/auth/login" },
-      { key: "vendor", label: "Vendor Login", href: "/vendor-login" },
     ],
   },
 ];

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, LogIn, Menu, ShoppingBag, X } from "lucide-react";
+import { ArrowUpRight, Menu, ShoppingBag, X } from "lucide-react";
 import { NAV_LINKS, FOOTER_COLUMNS } from "@/lib/nav";
 import { COMPANY } from "@/lib/data/site";
 import Logo from "@/components/site/Logo";
@@ -117,13 +117,6 @@ export default function Header() {
                 </span>
               )}
             </Link>
-            <Link
-              href="/auth/login"
-              className={`lq-btn lq-btn-sm hidden sm:inline-flex ${light ? "lq-btn-ghost" : "lq-btn-dark"}`}
-            >
-              <LogIn strokeWidth={2.2} />
-              Login
-            </Link>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -193,9 +186,6 @@ export default function Header() {
 
               <div className="mt-auto space-y-5 pt-10">
                 <div className="flex flex-wrap gap-3">
-                  <Link href="/auth/login" className="lq-btn lq-btn-ghost">
-                    <LogIn /> Login
-                  </Link>
                   <a href={COMPANY.phoneHref} className="lq-btn lq-btn-primary">
                     Call {COMPANY.phone}
                   </a>

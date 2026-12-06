@@ -12,7 +12,7 @@ import HelpdeskLauncher from '@/components/HelpdeskLauncher';
 import CommandPalette, { type PaletteLink } from '@/components/console/CommandPalette';
 import {
   FileText, LogOut, Lock, Package, Truck, ShoppingCart, Users, Store,
-  Menu, X, Search, ShieldCheck, Inbox, BarChart2, LayoutDashboard, Receipt, ChevronRight, ExternalLink,
+  Menu, X, Search, ShieldCheck, Inbox, BarChart2, LayoutDashboard, Receipt, ChevronRight, ExternalLink, UserRound,
 } from 'lucide-react';
 
 const OWNER_ONLY = ['PLATFORM_OWNER'];
@@ -48,6 +48,7 @@ const NAV_GROUPS = [
     label: 'Admin',
     links: [
       { name: 'Audit logs', href: '/dashboard/owner/audit-logs', roles: OWNER_ONLY, icon: FileText },
+      { name: 'My profile', href: '/dashboard/profile', roles: OWNER_ONLY, icon: UserRound },
       { name: 'Two-step verification', href: '/dashboard/mfa-enrol', roles: OWNER_ONLY, icon: Lock },
     ],
   },
@@ -181,7 +182,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       </nav>
 
       <div className="shrink-0 border-t border-white/10 p-3">
-        <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+        <div className="flex items-center gap-1">
+          <Link
+            href="/dashboard/profile"
+            title="My profile"
+            className="flex min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/[0.07]"
+          >
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[image:var(--lq-grad)] text-xs font-bold text-white" aria-hidden="true">
             {initials(name)}
           </span>
@@ -196,6 +202,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               )}
             </p>
           </div>
+          </Link>
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: '/auth/login' })}
