@@ -214,7 +214,7 @@ export default function ProductDetailPage() {
                 {inStock ? <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> : <Clock className="h-4 w-4" aria-hidden="true" />}
                 {inStock ? 'In stock' : 'Out of stock — backorders accepted'}
               </span>
-              <span className="font-mono text-sm text-slate-500">SKU: {product.sku}</span>
+              <span className="text-sm tabular-nums text-slate-500">SKU: {product.sku}</span>
             </div>
 
             <div className="mt-8 rounded-3xl border border-slate-200 bg-slate-50 p-6">

@@ -20,6 +20,9 @@
   background: #fff;
   overflow-x: clip;
 }
+@media (min-width: 1024px) {
+  .lq { --lq-header-h: 80px; }
+}
 
 .lq h1, .lq h2, .lq h3, .lq h4, .lq h5 {
   font-family: var(--ff-heading), var(--ff-body), system-ui, sans-serif;

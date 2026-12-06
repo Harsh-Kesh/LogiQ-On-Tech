@@ -69,9 +69,9 @@ export default function Header() {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="lq-container flex h-[72px] items-center justify-between gap-6">
+        <div className="lq-container flex h-[72px] items-center justify-between gap-6 lg:h-20">
           <Link href="/" className="group shrink-0" aria-label="LogiQ-On Tech home">
-            <Logo className="h-12 sm:h-14" priority />
+            <Logo className="h-12 sm:h-14 lg:h-16" priority />
           </Link>
 
           <nav aria-label="Primary" className="hidden lg:block">

@@ -19,8 +19,10 @@ export default function RequestPage() {
         crumbs={[{ label: "Request a demo or quote" }]}
       />
 
-      <section className="lq-section bg-slate-50">
-        <div className="lq-container">
+      <section className="lq-section relative overflow-hidden bg-[linear-gradient(180deg,#f5f0ff_0%,#eef3ff_45%,#ecfdff_100%)]">
+        <div aria-hidden="true" className="lq-glow -left-40 top-24 h-96 w-96 bg-brand-500/25" />
+        <div aria-hidden="true" className="lq-glow -right-32 bottom-10 h-96 w-96 bg-signal-500/25" />
+        <div className="lq-container relative">
           <Suspense fallback={null}>
             <RequestView />
           </Suspense>

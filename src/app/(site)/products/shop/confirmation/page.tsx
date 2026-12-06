@@ -101,7 +101,7 @@ function ConfirmationContent() {
               {orderNumber && (
                 <div className="flex items-center justify-between gap-4">
                   <dt className="text-sm font-semibold text-slate-500">Order number</dt>
-                  <dd className="font-mono text-[15px] font-bold text-ink">{orderNumber}</dd>
+                  <dd className="font-heading text-[15px] font-bold tabular-nums text-ink">{orderNumber}</dd>
                 </div>
               )}
               {details?.totalAmount && (

@@ -128,8 +128,9 @@ export default function RequestView() {
 
   return (
     <div className="grid items-start gap-8 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
-      <div className="lq-card p-6 sm:p-8 lg:p-10">
-        <div role="group" aria-label="Request type" className="grid grid-cols-2 gap-1 rounded-full bg-slate-100 p-1">
+      <div className="rounded-[28px] bg-[linear-gradient(135deg,#943ced,#5770ff_55%,#33e7f5)] p-[2px] shadow-[0_30px_60px_-30px_rgb(129_16_255/0.45)]">
+      <div className="rounded-[26px] bg-white p-6 sm:p-8 lg:p-10">
+        <div role="group" aria-label="Request type" className="grid grid-cols-2 gap-1 rounded-full bg-brand-50 p-1 ring-1 ring-brand-100">
           {(
             [
               { value: "demo", label: "Request a Demo" },
@@ -142,7 +143,7 @@ export default function RequestView() {
               aria-pressed={type === opt.value}
               onClick={() => handleChange(opt.value)}
               className={`min-h-[44px] rounded-full px-3 font-heading text-[15px] font-bold transition-[background-color,color,box-shadow] duration-200 ${
-                type === opt.value ? "bg-white text-ink shadow-[0_2px_10px_-2px_rgb(15_23_42/0.18)]" : "text-slate-600 hover:text-ink"
+                type === opt.value ? "bg-[linear-gradient(100deg,#943ced,#8110ff_50%,#5770ff)] text-white shadow-[0_8px_20px_-8px_rgb(129_16_255/0.6)]" : "text-brand-800 hover:text-brand-900"
               }`}
             >
               {opt.label}
@@ -267,23 +268,27 @@ export default function RequestView() {
           </form>
         )}
       </div>
+      </div>
 
       <aside className="grid gap-6 lg:sticky lg:top-28">
-        <div>
+        <div className="lq-dark relative overflow-hidden rounded-[28px] p-6 sm:p-8">
+          <div aria-hidden="true" className="lq-glow -right-16 -top-16 h-56 w-56 bg-brand-600/60" />
+          <div aria-hidden="true" className="lq-glow -bottom-20 -left-10 h-48 w-48 bg-signal-500/40" />
+          <div className="relative">
           <p className="lq-eyebrow">{isQuote ? "How quoting works" : "What to expect"}</p>
-          <h2 className="mt-4 font-heading text-2xl font-bold text-ink sm:text-3xl">
+          <h2 className="mt-4 font-heading text-2xl font-bold text-white sm:text-3xl">
             {isQuote ? "One number, everything included." : "A demo built around your stock, not a script."}
           </h2>
           {isQuote ? (
             <ol className="mt-6 grid gap-4">
               {QUOTE_STEPS.map((s, i) => (
                 <li key={s.title} className="flex gap-4">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-ink font-heading text-sm font-bold text-white">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-signal-500 font-heading text-sm font-bold text-white">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-ink">{s.title}</h3>
-                    <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{s.desc}</p>
+                    <h3 className="text-base font-bold text-white">{s.title}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate-300">{s.desc}</p>
                   </div>
                 </li>
               ))}
@@ -291,8 +296,8 @@ export default function RequestView() {
           ) : (
             <ul className="mt-6 grid gap-3">
               {DEMO_POINTS.map((p) => (
-                <li key={p} className="flex gap-3 text-[15px] leading-relaxed text-slate-700">
-                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-600">
+                <li key={p} className="flex gap-3 text-[15px] leading-relaxed text-slate-200">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-signal-500/20 text-signal-300">
                     <Check className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   {p}
@@ -300,25 +305,26 @@ export default function RequestView() {
               ))}
             </ul>
           )}
+          </div>
         </div>
 
-        <div className="lq-card p-6">
+        <div className="rounded-[28px] border border-brand-100 bg-gradient-to-br from-brand-50 via-white to-signal-50 p-6">
           <h3 className="text-lg font-bold text-ink">Prefer to talk first?</h3>
           <ul className="mt-4 grid gap-1">
             <li>
-              <a href={COMPANY.phoneHref} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-slate-50">
+              <a href={COMPANY.phoneHref} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-white">
                 <Phone className="h-[18px] w-[18px] text-brand-600" aria-hidden="true" />
                 {COMPANY.phone}
               </a>
             </li>
             <li>
-              <a href={`mailto:${COMPANY.email}`} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-slate-50">
+              <a href={`mailto:${COMPANY.email}`} className="flex min-h-[44px] items-center gap-3 rounded-xl px-2 text-[15px] font-semibold text-ink transition-colors hover:bg-white">
                 <Mail className="h-[18px] w-[18px] text-brand-600" aria-hidden="true" />
                 {COMPANY.email}
               </a>
             </li>
           </ul>
-          <div className="mt-4 grid gap-4 border-t border-slate-200 pt-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+          <div className="mt-4 grid gap-4 border-t border-brand-100 pt-4 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {COMPANY.locations.map((l) => (
               <address key={l.key} className="flex gap-3 text-[15px] not-italic leading-relaxed text-slate-600">
                 <MapPin className="mt-1 h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden="true" />

@@ -16,7 +16,7 @@ export default function Logo({ className = "h-12", priority = false }: { classNa
       height={393}
       unoptimized
       priority={priority}
-      className={`w-auto max-w-none ${className}`}
+      className={`w-auto max-w-none drop-shadow-[0_6px_14px_rgba(85,11,170,0.28)] ${className}`}
     />
   );
 }
