@@ -28,7 +28,8 @@ export async function middleware(req: NextRequest) {
   if (pathname.startsWith('/dashboard')) {
     if (!token) {
       const url = new URL('/auth/login', req.url);
-      url.searchParams.set('callbackUrl', encodeURI(req.url));
+      // Relative: behind Railway's proxy req.url has the internal host (localhost:8080).
+      url.searchParams.set('callbackUrl', pathname + req.nextUrl.search);
       return NextResponse.redirect(url);
     }
 
