@@ -19,6 +19,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { demoToolsEnabled } from '@/lib/demo-tools';
 
 // The 5 storefront products for the demo. supplierCode is a generic, randomly
 // generated supplier catalog number — not tied to any particular brand.
@@ -91,6 +92,9 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if ((session?.user as any)?.role !== 'PLATFORM_OWNER') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+  }
+  if (!demoToolsEnabled()) {
+    return NextResponse.json({ error: 'Demo tools are switched off in production.' }, { status: 403 });
   }
 
   const results: string[] = [];

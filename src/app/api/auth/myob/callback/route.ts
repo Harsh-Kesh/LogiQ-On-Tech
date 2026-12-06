@@ -2,8 +2,22 @@
 // Displays the refresh_token for the admin to copy into Railway variables.
 
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
+import { escapeHtml } from '@/lib/mail-helpers';
+
+// Every value written into these pages is escaped: the query string and MYOB's
+// responses are not trusted HTML.
+const esc = (v: unknown) => escapeHtml(String(v ?? ''));
 
 export async function GET(req: Request) {
+  // The page shows a refresh token, and the browser that started the flow at
+  // /api/auth/myob/connect is a Platform Owner's, so require that session here too.
+  const session = await getServerSession(authOptions);
+  if ((session?.user as any)?.role !== 'PLATFORM_OWNER') {
+    return NextResponse.json({ error: 'Forbidden — must be logged in as Platform Owner' }, { status: 403 });
+  }
+
   const { searchParams } = new URL(req.url);
   const code = searchParams.get('code');
   const error = searchParams.get('error');
@@ -12,10 +26,10 @@ export async function GET(req: Request) {
     return new NextResponse(
       `<html><body style="font-family:sans-serif;padding:40px;max-width:600px">
         <h2 style="color:#dc2626">Authorization Failed</h2>
-        <p>MYOB returned an error: <code>${error || 'no code received'}</code></p>
+        <p>MYOB returned an error: <code>${esc(error || 'no code received')}</code></p>
         <p>Go back and try <a href="/api/auth/myob/connect">/api/auth/myob/connect</a> again.</p>
       </body></html>`,
-      { status: 400, headers: { 'Content-Type': 'text/html' } }
+      { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -42,9 +56,9 @@ export async function GET(req: Request) {
     return new NextResponse(
       `<html><body style="font-family:sans-serif;padding:40px;max-width:600px">
         <h2 style="color:#dc2626">Token Exchange Failed</h2>
-        <pre style="background:#fef2f2;padding:16px;border-radius:8px">${text}</pre>
+        <pre style="background:#fef2f2;padding:16px;border-radius:8px">${esc(text)}</pre>
       </body></html>`,
-      { status: 500, headers: { 'Content-Type': 'text/html' } }
+      { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
     );
   }
 
@@ -68,8 +82,8 @@ export async function GET(req: Request) {
         .map(
           (f: any) =>
             `<tr>
-              <td style="padding:8px;border:1px solid #e2e8f0">${f.Name || 'Unknown'}</td>
-              <td style="padding:8px;border:1px solid #e2e8f0;font-family:monospace">${f.Id || '—'}</td>
+              <td style="padding:8px;border:1px solid #e2e8f0">${esc(f.Name || 'Unknown')}</td>
+              <td style="padding:8px;border:1px solid #e2e8f0;font-family:monospace">${esc(f.Id || '—')}</td>
             </tr>`
         )
         .join('')
@@ -90,7 +104,7 @@ export async function GET(req: Request) {
     onclick="this.select()"
     style="width:100%;font-family:monospace;font-size:12px;padding:12px;border:2px solid #16a34a;border-radius:8px;background:#f0fdf4"
     readonly
-  >${refreshToken}</textarea>
+  >${esc(refreshToken)}</textarea>
 
   <h3 style="margin-top:32px">2. Company File ID</h3>
   <p style="color:#64748b;font-size:14px">Add the ID of your company file as <code>MYOB_COMPANY_FILE_ID</code>.</p>
@@ -118,6 +132,6 @@ export async function GET(req: Request) {
   </p>
 </body>
 </html>`,
-    { status: 200, headers: { 'Content-Type': 'text/html' } }
+    { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } }
   );
 }

@@ -169,7 +169,7 @@ export async function generatePickListForOrder(orderId: string): Promise<Outboun
         sku: lineItem.sku,
         itemName: lineItem.itemName,
         barcode: lineItem.barcode,
-        binLocation: 'BIN-A1-01',
+        binLocation: 'MAIN',
         zone: 'Zone A - Pick Face',
         quantityToPick: lineItem.quantityRequested,
         isPicked: false,
@@ -349,7 +349,7 @@ export async function confirmOrderPacking(
         itemName: item.itemName,
         vendorId: order.vendorId || null,
         vendorName: order.vendorName || 'LogiQ-On Internal Stock',
-        binLocation: 'BIN-A1-01',
+        binLocation: 'MAIN',
         movementType: 'ISSUE',
         quantityDelta: -Math.abs(item.quantityRequested),
         referenceNumber: order.orderNumber,
@@ -431,7 +431,7 @@ export async function cancelOrder(orderId: string): Promise<OutboundOrder | null
       for (const item of order.items) {
         const qty = item.quantityPacked || item.quantityRequested || 0;
         if (qty > 0) {
-          const bin = order.pickSteps?.find((p) => p.itemMasterId === item.itemMasterId)?.binLocation || 'BIN-A1-01';
+          const bin = order.pickSteps?.find((p) => p.itemMasterId === item.itemMasterId)?.binLocation || 'MAIN';
           await addStockLedgerEntry({
             warehouseId: order.warehouseCode.toLowerCase().replace(/-/g, '_'),
             warehouseCode: order.warehouseCode,

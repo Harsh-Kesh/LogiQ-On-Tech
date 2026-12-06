@@ -33,6 +33,9 @@ export async function createWarrantyRecords(
     where: { id: supplierInvoiceId },
   });
 
+  // Re-running the match (owner override) must not duplicate warranties.
+  if (await prisma.warrantyRecord.count({ where: { supplierInvoiceId } })) return;
+
   const deliveryDate = new Date();
 
   // Look up SalesOrder number for traceability
@@ -124,19 +127,16 @@ export async function runWarrantyCheck(): Promise<{ checked: number; alerted: nu
       newStatus = 'ACTIVE';
     }
 
-    // Determine which alert bucket fires today (if any)
-    let bucketToSend: Bucket | null = null;
-    for (const bucket of ALERT_BUCKETS) {
-      const flagField = BUCKET_FLAG[bucket] as keyof typeof rec;
-      if (remainingDays <= bucket && !rec[flagField]) {
-        bucketToSend = bucket;
-        break;
-      }
-    }
+    // Only the tightest bucket that applies fires, once; every larger bucket is marked done with it,
+    // so a record first seen with 20 days left sends one "20 days" alert, not 180/90/60/30 on four days.
+    const due = ALERT_BUCKETS.filter((b) => remainingDays <= b);
+    const tightest: Bucket | undefined = due[due.length - 1];
+    const bucketToSend: Bucket | null =
+      tightest !== undefined && !rec[BUCKET_FLAG[tightest] as keyof typeof rec] ? tightest : null;
 
     const updates: Record<string, any> = { remainingDays, status: newStatus };
     if (bucketToSend !== null) {
-      updates[BUCKET_FLAG[bucketToSend]] = true;
+      for (const b of due) updates[BUCKET_FLAG[b]] = true;
     }
 
     await prisma.warrantyRecord.update({
@@ -146,12 +146,12 @@ export async function runWarrantyCheck(): Promise<{ checked: number; alerted: nu
 
     if (bucketToSend !== null && rec.notificationEmails.length > 0) {
       const isExpired = bucketToSend === 0 && remainingDays < 0;
-      const label = isExpired ? 'has expired' : bucketToSend === 0 ? 'expires today' : `expires in ${bucketToSend} days`;
+      const label = isExpired ? 'has expired' : bucketToSend === 0 ? 'expires today' : `expires in ${remainingDays} day${remainingDays === 1 ? '' : 's'}`;
       const tone: EmailTone = remainingDays <= 14 ? 'danger' : remainingDays <= 90 ? 'warning' : 'brand';
       const subject =
         bucketToSend === 0
           ? `Warranty ${isExpired ? 'Expired' : 'Expires Today'}: ${rec.warrantyNumber} — ${rec.partNumber} (${rec.customerName || 'N/A'})`
-          : `Warranty Alert (${bucketToSend} days remaining): ${rec.warrantyNumber} — ${rec.partNumber}`;
+          : `Warranty Alert (${remainingDays} days remaining): ${rec.warrantyNumber} — ${rec.partNumber}`;
 
       const html = renderEmailShell({
         eyebrow: 'Internal Alert',

@@ -29,7 +29,7 @@ export async function POST(req: Request) {
       module: 'GOVERNANCE',
       payloadJson: { reason: 'role_not_permitted' },
     }).catch(() => {});
-    return NextResponse.json({ error: 'MyHitch Helpdesk access is not enabled for your role.' }, { status: 403 });
+    return NextResponse.json({ error: 'MyHitch Helpdesk access is not enabled for your role.', code: 'role_not_permitted' }, { status: 403 });
   }
 
   const body = await req.json().catch(() => null);
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
       module: 'GOVERNANCE',
       payloadJson: { source, reason: 'url_not_configured' },
     }).catch(() => {});
-    return NextResponse.json({ error: 'MyHitch Helpdesk endpoint is not configured yet. Contact your administrator.' }, { status: 503 });
+    return NextResponse.json({ error: 'MyHitch Helpdesk endpoint is not configured yet. Contact your administrator.', code: 'url_not_configured' }, { status: 503 });
   }
 
   // FR-HLP-006: pass approved non-sensitive context only.

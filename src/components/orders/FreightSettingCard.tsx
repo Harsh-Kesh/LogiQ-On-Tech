@@ -34,7 +34,7 @@ export default function FreightSettingCard() {
   return (
     <div className="bg-white rounded-2xl border p-4 flex flex-col md:flex-row md:items-center gap-4" style={{ borderColor: '#e2e8f0' }}>
       <div className="flex items-center gap-2 shrink-0">
-        <Truck className="w-4 h-4" style={{ color: '#4C3AE3' }} />
+        <Truck className="w-4 h-4" style={{ color: '#6B0DD6' }} />
         <span className="text-sm font-bold" style={{ color: '#0f172a' }}>Freight</span>
       </div>
 
@@ -49,18 +49,18 @@ export default function FreightSettingCard() {
       </label>
       {amountChanged && (
         <button onClick={() => save({ amountExGst: Number(amount) })} disabled={saving}
-          className="px-3 py-1.5 rounded-lg bg-[#4C3AE3] text-white text-xs font-semibold disabled:opacity-60" style={{ color: '#ffffff' }}>
+          className="px-3 py-1.5 rounded-lg bg-[#8110FF] text-white text-xs font-semibold disabled:opacity-60" style={{ color: '#ffffff' }}>
           Save
         </button>
       )}
 
       <label className="flex items-center gap-2 text-xs font-semibold md:ml-auto cursor-pointer" style={{ color: '#475569' }}>
         <input type="checkbox" checked={freight.waiveNextOrder} disabled={saving}
-          onChange={(e) => save({ waiveNextOrder: e.target.checked })} className="w-4 h-4 accent-[#4C3AE3]" />
+          onChange={(e) => save({ waiveNextOrder: e.target.checked })} className="w-4 h-4 accent-[#6B0DD6]" />
         No freight on the next order only
       </label>
       {freight.waiveNextOrder && (
-        <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700">
+        <span className="text-xs font-semibold px-2 py-1 rounded-full bg-amber-100 text-amber-700">
           On — switches back after the next paid order
         </span>
       )}

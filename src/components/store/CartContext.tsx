@@ -5,6 +5,11 @@
 // synced anywhere, and is cleared once an order is successfully placed.
 
 import { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import { MAX_LINE_QTY } from '@/lib/checkout-validation';
+
+// Item images can be multi-MB data URLs; storing them would blow the localStorage quota and lose the cart.
+const storableImage = (src?: string) => (src && !src.startsWith('data:') ? src : undefined);
+const clampQty = (q: number) => Math.min(MAX_LINE_QTY, Math.max(0, Math.floor(q)));
 
 export interface CartLine {
   sku: string;
@@ -44,7 +49,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(lines.map((l) => ({ ...l, image: storableImage(l.image) }))));
     } catch {}
   }, [lines, hydrated]);
 
@@ -52,16 +57,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setLines((prev) => {
       const existing = prev.find((l) => l.sku === item.sku);
       if (existing) {
-        return prev.map((l) => (l.sku === item.sku ? { ...l, quantity: l.quantity + quantity } : l));
+        return prev.map((l) => (l.sku === item.sku ? { ...l, quantity: clampQty(l.quantity + quantity) } : l));
       }
-      return [...prev, { ...item, quantity }];
+      return [...prev, { ...item, quantity: clampQty(quantity) }];
     });
   }, []);
 
   const updateQuantity = useCallback((sku: string, quantity: number) => {
     setLines((prev) => {
       if (quantity <= 0) return prev.filter((l) => l.sku !== sku);
-      return prev.map((l) => (l.sku === sku ? { ...l, quantity } : l));
+      return prev.map((l) => (l.sku === sku ? { ...l, quantity: clampQty(quantity) } : l));
     });
   }, []);
 

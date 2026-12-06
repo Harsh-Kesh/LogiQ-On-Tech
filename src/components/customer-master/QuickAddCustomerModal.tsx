@@ -100,12 +100,12 @@ export function QuickAddCustomerModal({ isOpen, onClose, items, existingRecords,
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Add Customer Master Record" maxWidth="2xl">
       <form onSubmit={save} className="space-y-4 text-xs">
-        <p className="text-[11px] text-slate-500">
+        <p className="text-xs text-slate-500">
           Customer name, currency, payment terms, and lead time apply to every item below — one price agreement record is created per item.
         </p>
 
         {error && (
-          <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 font-semibold">
+          <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 font-semibold">
             {error}
           </div>
         )}
@@ -147,7 +147,7 @@ export function QuickAddCustomerModal({ isOpen, onClose, items, existingRecords,
         </div>
 
         {existingCustomerMatch && (
-          <div className="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-800 font-semibold">
+          <div className="px-3 py-2 rounded-xl bg-brand-50 border border-brand-200 text-xs text-brand-800 font-semibold">
             Existing customer — reusing their stored currency and payment terms. These new items will be added to {existingCustomerMatch.customerName}'s existing price list.
           </div>
         )}
@@ -155,7 +155,7 @@ export function QuickAddCustomerModal({ isOpen, onClose, items, existingRecords,
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <label className="text-xs font-bold text-slate-700">Items *</label>
-            <button type="button" onClick={addLine} className="text-[11px] font-bold text-indigo-600 hover:text-indigo-700 flex items-center gap-1">
+            <button type="button" onClick={addLine} className="text-xs font-bold text-brand-600 hover:text-brand-700 flex items-center gap-1">
               <Plus className="w-3.5 h-3.5" /> Add Item
             </button>
           </div>
@@ -200,7 +200,7 @@ export function QuickAddCustomerModal({ isOpen, onClose, items, existingRecords,
                   />
                 </div>
                 {isDuplicate && (
-                  <p className="text-[11px] text-rose-700 font-bold mt-2">
+                  <p className="text-xs text-rose-700 font-bold mt-2">
                     {existingCustomerMatch?.customerName} already has a price agreement for {line.itemCode} — edit that record instead of adding it again.
                   </p>
                 )}

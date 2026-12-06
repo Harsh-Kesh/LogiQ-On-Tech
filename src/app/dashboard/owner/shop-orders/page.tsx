@@ -11,6 +11,14 @@ import {
 } from 'lucide-react';
 import DispatchModal, { DeliveredModal } from '@/components/orders/DispatchModal';
 import FreightSettingCard from '@/components/orders/FreightSettingCard';
+import { Badge } from '@/components/ui/Badge';
+import { orderStatus } from '@/lib/order-status';
+
+// One look for every row action: the next step is primary, overrides are danger.
+const ACT = 'inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors disabled:opacity-60';
+const ACT_PRIMARY = `${ACT} bg-brand-600 text-white hover:bg-brand-700`;
+const ACT_DANGER = `${ACT} border border-rose-300 bg-white text-rose-700 hover:bg-rose-50`;
+const HEAD_BTN = 'inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60';
 
 interface Order {
   id: string;
@@ -32,26 +40,9 @@ interface Order {
   salesOrder?: { salesOrderNumber: string; status: string } | null;
 }
 
-const STATUS_LABELS: Record<string, { label: string; color: string }> = {
-  PENDING_PAYMENT: { label: 'Pending Payment', color: 'bg-slate-100 text-slate-600' },
-  PAID: { label: 'Paid', color: 'bg-blue-100 text-blue-700' },
-  SO_CREATED: { label: 'SO Created', color: 'bg-blue-100 text-blue-700' },
-  PO_SENT: { label: 'PO Sent', color: 'bg-[#EEF0FE] text-[#4C3AE3]' },
-  INVOICE_RECEIVED: { label: 'Invoice Received', color: 'bg-violet-100 text-violet-700' },
-  MATCH_PENDING: { label: 'Match Pending', color: 'bg-amber-100 text-amber-700' },
-  MATCHED: { label: 'Matched ✓', color: 'bg-green-100 text-green-700' },
-  MATCH_EXCEPTION: { label: 'Match Exception', color: 'bg-red-100 text-red-700' },
-  BILL_CREATED: { label: 'Bill Created', color: 'bg-teal-100 text-teal-700' },
-  PAYMENT_SCHEDULED: { label: 'Payment Scheduled', color: 'bg-cyan-100 text-cyan-700' },
-  SUPPLIER_PAID: { label: 'Supplier Paid', color: 'bg-green-100 text-green-800' },
-  DISPATCHED: { label: 'Dispatched', color: 'bg-teal-100 text-teal-700' },
-  FULFILLED: { label: 'Delivered', color: 'bg-emerald-100 text-emerald-700' },
-  CANCELLED: { label: 'Cancelled', color: 'bg-red-50 text-red-500' },
-};
-
 // SUPPLIER_PAID only exists on orders from before the supplier-payment step was removed.
 const DISPATCH_ELIGIBLE = new Set(['BILL_CREATED', 'SUPPLIER_PAID']);
-const FORCE_MATCH_ELIGIBLE = new Set(['MATCH_EXCEPTION', 'MATCHED', 'INVOICE_RECEIVED', 'BILL_CREATED']);
+const FORCE_MATCH_ELIGIBLE = new Set(['MATCH_EXCEPTION', 'MATCHED', 'INVOICE_RECEIVED']);
 
 const PIPELINE_STEPS = ['PAID', 'SO_CREATED', 'PO_SENT', 'INVOICE_RECEIVED', 'MATCHED', 'BILL_CREATED', 'DISPATCHED', 'FULFILLED'];
 const PIPELINE_STEP_LABELS = [
@@ -79,13 +70,24 @@ export default function ShopOrdersPage() {
   const [runningMatchId, setRunningMatchId] = useState<string | null>(null);
   const [creatingBillId, setCreatingBillId] = useState<string | null>(null);
   const [settingUp, setSettingUp] = useState(false);
+  const [demoTools, setDemoTools] = useState(false);
+
+  const [loadError, setLoadError] = useState('');
 
   const load = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const res = await fetch('/api/storefront/orders');
-      if (res.ok) setOrders(await res.json());
-    } catch {}
+      if (res.ok) {
+        setDemoTools(res.headers.get('x-demo-tools') === '1');
+        setOrders(await res.json());
+      } else {
+        setLoadError('Orders could not be loaded. Try again in a moment.');
+      }
+    } catch {
+      setLoadError("We couldn't reach the server. Check your connection and try again.");
+    }
     setLoading(false);
   };
 
@@ -207,7 +209,9 @@ export default function ShopOrdersPage() {
       o.status, o.myobSoNumber || o.salesOrder?.salesOrderNumber || '', o.myobPoNumber || '', o.myobBillNumber || '',
       o.sektorTrackingNumber || '', new Date(o.createdAt).toLocaleDateString('en-AU'),
     ]);
-    const csv = [headers, ...rows].map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    // Cells starting with = + - @ would run as formulas in Excel; prefix them with a quote.
+    const cell = (v: unknown) => { const t = String(v); return `"${(/^[=+\-@]/.test(t) ? `'${t}` : t).replace(/"/g, '""')}"`; };
+    const csv = [headers, ...rows].map((r) => r.map(cell).join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = 'shop-orders.csv'; a.click();
@@ -235,43 +239,41 @@ export default function ShopOrdersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <ShoppingBag className="w-5 h-5" style={{ color: '#4C3AE3' }} />
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Shop Orders</h1>
-          </div>
-          <p className="text-sm max-w-2xl" style={{ color: '#64748b' }}>
-            Every order placed through the online store — customer details, sales/purchase order
-            references, supplier invoice matching, payment and delivery, all in one place.
+          <h1 className="text-2xl font-extrabold text-slate-900 sm:text-[28px]">Shop orders</h1>
+          <p className="mt-1 max-w-2xl text-[15px] text-slate-600">
+            Every online order from payment to delivery: supplier PO, invoice match, tracking and the customer emails.
           </p>
         </div>
         <div className="flex items-center gap-2 flex-wrap justify-end">
           <Link
             href="/dashboard/owner/orders-mailbox?tab=sent"
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-xs font-semibold transition"
+            className={HEAD_BTN}
           >
-            <Inbox className="w-3.5 h-3.5" />
+            <Inbox className="h-4 w-4" aria-hidden="true" />
             Sent Emails
           </Link>
-          <button
-            onClick={handleSetupDemo}
-            disabled={settingUp}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-[#EEF0FE] hover:bg-[#dbeafe] text-[#4C3AE3] border border-[#D9D4FB] text-xs font-semibold transition disabled:opacity-60"
-          >
-            <Settings className="w-3.5 h-3.5" />
-            {settingUp ? 'Setting up…' : 'Setup Demo Data'}
-          </button>
+          {demoTools && (
+            <button
+              onClick={handleSetupDemo}
+              disabled={settingUp}
+              className={HEAD_BTN}
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
+              {settingUp ? 'Setting up…' : 'Setup Demo Data'}
+            </button>
+          )}
           <button
             onClick={handleExportCsv}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+            className={HEAD_BTN}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="h-4 w-4" aria-hidden="true" />
             Export CSV
           </button>
           <button
             onClick={load}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
+            className={HEAD_BTN}
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
             Refresh
           </button>
         </div>
@@ -280,54 +282,67 @@ export default function ShopOrdersPage() {
       <FreightSettingCard />
 
       {/* Search */}
-      <div className="bg-white rounded-2xl border p-4 flex items-center gap-3" style={{ borderColor: '#e2e8f0' }}>
-        <Search className="w-4 h-4 shrink-0" style={{ color: '#94a3b8' }} />
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-300 bg-white px-4 transition-[border-color,box-shadow] focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-500/15">
+        <Search className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
         <input
           type="search"
           maxLength={100}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search by order number, customer name or email…"
-          className="flex-1 text-sm outline-none bg-transparent placeholder-slate-400"
-          style={{ color: '#0f172a' }}
+          aria-label="Search orders"
+          className="h-12 flex-1 bg-transparent text-[15px] text-slate-900 outline-none placeholder:text-slate-400"
         />
         {search && (
-          <button onClick={() => setSearch('')} className="text-xs font-semibold" style={{ color: '#94a3b8' }}>Clear</button>
+          <button type="button" onClick={() => setSearch('')} className="rounded-lg px-2 py-1 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800">Clear</button>
         )}
       </div>
 
       {/* Status filter pills */}
-      <div className="flex flex-wrap gap-2">
-        {statuses.map((s) => (
-          <button
-            key={s}
-            onClick={() => setStatusFilter(s)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold border transition ${
-              statusFilter === s
-                ? 'bg-slate-900 text-white border-slate-900'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'
-            }`}
-          >
-            {s === 'ALL' ? 'All Orders' : (STATUS_LABELS[s]?.label || s)}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
+        {statuses.map((s) => {
+          const count = s === 'ALL' ? bySearch.length : bySearch.filter((o) => o.status === s).length;
+          return (
+            <button
+              key={s}
+              type="button"
+              onClick={() => setStatusFilter(s)}
+              aria-pressed={statusFilter === s}
+              className={`inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors ${
+                statusFilter === s
+                  ? 'border-ink bg-ink text-white'
+                  : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+              }`}
+            >
+              {s === 'ALL' ? 'All orders' : orderStatus(s).label}
+              <span className={`rounded-full px-1.5 text-xs tabular-nums ${statusFilter === s ? 'bg-white/15' : 'bg-slate-100 text-slate-600'}`}>{count}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Order cards */}
       {loading ? (
-        <div className="text-center py-20 text-slate-400">Loading orders…</div>
+        <div className="space-y-3" aria-busy="true" aria-label="Loading orders">
+          {[0, 1, 2].map((i) => <div key={i} className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />)}
+        </div>
+      ) : loadError ? (
+        <div role="alert" className="flex flex-col items-start gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm font-medium text-rose-800">{loadError}</p>
+          <button onClick={load} className="min-h-[36px] rounded-xl border border-rose-300 bg-white px-3 text-sm font-semibold text-rose-800 hover:bg-rose-100">Try again</button>
+        </div>
       ) : filtered.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-2xl border" style={{ borderColor: '#e2e8f0' }}>
-          <ShoppingBag className="w-8 h-8 mx-auto mb-3" style={{ color: '#cbd5e1' }} />
-          <p className="text-sm font-semibold" style={{ color: '#475569' }}>
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-16 text-center">
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-slate-100 text-slate-500"><ShoppingBag className="h-6 w-6" aria-hidden="true" /></span>
+          <p className="text-[15px] font-semibold text-slate-800">
             {search || statusFilter !== 'ALL' ? 'No orders match your filters.' : 'No orders yet.'}
           </p>
-          <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>Orders placed in the shop will appear here.</p>
+          <p className="mt-1 text-sm text-slate-500">Orders placed in the shop appear here as soon as they're paid.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {filtered.map((order) => {
-            const badge = STATUS_LABELS[order.status] || { label: order.status, color: 'bg-slate-100 text-slate-600' };
+            const st = orderStatus(order.status);
             const canDispatch = DISPATCH_ELIGIBLE.has(order.status);
             const canForceMatch = FORCE_MATCH_ELIGIBLE.has(order.status);
             // Only a legacy (pre-unification) order has an SO number that differs from
@@ -335,19 +350,17 @@ export default function ShopOrdersPage() {
             const rawSoNumber = order.myobSoNumber || order.salesOrder?.salesOrderNumber;
             const soNumber = rawSoNumber && rawSoNumber !== order.orderNumber ? rawSoNumber : null;
             return (
-              <div key={order.id} className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+              <div key={order.id} className="rounded-2xl border border-[var(--lqa-line)] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-shadow hover:shadow-md">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div className="space-y-1">
                     <div className="flex items-center gap-3 flex-wrap">
-                      <Link href={`/dashboard/owner/shop-orders/${order.id}`} className="font-bold text-slate-900 hover:underline hover:text-[#4C3AE3]">
+                      <Link href={`/dashboard/owner/shop-orders/${order.id}`} className="font-mono text-[15px] font-bold text-slate-900 hover:text-brand-700 hover:underline">
                         {order.orderNumber}
                       </Link>
-                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.color}`}>
-                        {badge.label}
-                      </span>
-                      {order.threeWayMatchResult === 'EXCEPTION' && (
-                        <span className="flex items-center gap-1 text-red-600 text-xs font-semibold">
-                          <AlertTriangle className="w-3.5 h-3.5" /> Match Exception
+                      <Badge variant={st.variant} size="md">{st.label}</Badge>
+                      {order.threeWayMatchResult === 'EXCEPTION' && order.status !== 'MATCH_EXCEPTION' && (
+                        <span className="flex items-center gap-1 text-xs font-semibold text-rose-700">
+                          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Match exception
                         </span>
                       )}
                     </div>
@@ -357,7 +370,7 @@ export default function ShopOrdersPage() {
                     {soNumber && <div className="text-xs text-slate-400">SO: <span className="font-mono text-slate-600">{soNumber}</span></div>}
                   </div>
                   <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-sm font-bold text-slate-900">
+                    <span className="mr-1 text-[15px] font-bold tabular-nums text-slate-900">
                       {order.currency} {fmt(order.totalAmount)}
                     </span>
                     {order.status === 'PAID' && (
@@ -365,19 +378,19 @@ export default function ShopOrdersPage() {
                         onClick={() => handleRetryPo(order.id)}
                         disabled={retryingPoId === order.id}
                         title="Order is stuck at PAID — create Sales Order + Purchase Order"
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_PRIMARY}
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        {retryingPoId === order.id ? 'Creating…' : 'Fix: Create SO + PO'}
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                        {retryingPoId === order.id ? 'Creating…' : 'Send PO to supplier'}
                       </button>
                     )}
                     {order.status === 'SO_CREATED' && (
                       <button
                         onClick={() => handleRetryPo(order.id)}
                         disabled={retryingPoId === order.id}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_PRIMARY}
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                         {retryingPoId === order.id ? 'Retrying…' : 'Retry PO'}
                       </button>
                     )}
@@ -386,19 +399,19 @@ export default function ShopOrdersPage() {
                         onClick={() => handleForceMatch(order.id, order.status)}
                         disabled={forceMatchId === order.id}
                         title={order.status === 'MATCH_EXCEPTION' ? 'Override the match exception and force through' : 'Force bill creation, dispatch and warranty records'}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_DANGER}
                       >
-                        <ShieldAlert className="w-3.5 h-3.5" />
+                        <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
                         {forceMatchId === order.id ? 'Forcing…' : order.status === 'MATCH_EXCEPTION' ? 'Override Match' : 'Force Through'}
                       </button>
                     )}
-                    {order.status === 'PO_SENT' && (
+                    {demoTools && order.status === 'PO_SENT' && (
                       <button
                         onClick={() => handleSimulateInvoice(order.id)}
                         disabled={simulatingId === order.id}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_PRIMARY}
                       >
-                        <FileText className="w-3.5 h-3.5" />
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                         {simulatingId === order.id ? 'Simulating…' : 'Simulate Invoice'}
                       </button>
                     )}
@@ -406,9 +419,9 @@ export default function ShopOrdersPage() {
                       <button
                         onClick={() => handleRunMatch(order.id)}
                         disabled={runningMatchId === order.id}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_PRIMARY}
                       >
-                        <Scale className="w-3.5 h-3.5" />
+                        <Scale className="h-3.5 w-3.5" aria-hidden="true" />
                         {runningMatchId === order.id ? 'Matching…' : 'Run 3-Way Match'}
                       </button>
                     )}
@@ -416,33 +429,33 @@ export default function ShopOrdersPage() {
                       <button
                         onClick={() => handleCreateBill(order.id)}
                         disabled={creatingBillId === order.id}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white text-xs font-semibold transition disabled:opacity-60"
+                        className={ACT_PRIMARY}
                       >
-                        <Receipt className="w-3.5 h-3.5" />
+                        <Receipt className="h-3.5 w-3.5" aria-hidden="true" />
                         {creatingBillId === order.id ? 'Creating…' : 'Create Supplier Bill'}
                       </button>
                     )}
                     {canDispatch && (
                       <button
                         onClick={() => setDispatchOrder({ id: order.id, orderNumber: order.orderNumber })}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                        className={ACT_PRIMARY}
                       >
-                        <Truck className="w-3.5 h-3.5" />
+                        <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                         Send Tracking
                       </button>
                     )}
                     {order.status === 'DISPATCHED' && (
                       <button
                         onClick={() => setDeliveredOrder({ id: order.id, orderNumber: order.orderNumber })}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition"
+                        className={ACT_PRIMARY}
                       >
-                        <Truck className="w-3.5 h-3.5" />
+                        <Truck className="h-3.5 w-3.5" aria-hidden="true" />
                         Mark Delivered
                       </button>
                     )}
                     <Link
                       href={`/dashboard/owner/shop-orders/${order.id}`}
-                      className="flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-semibold text-[#4C3AE3] hover:bg-[#EEF0FE] transition"
+                      className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
                     >
                       Details <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
@@ -450,7 +463,7 @@ export default function ShopOrdersPage() {
                 </div>
 
                 {/* Pipeline progress trail */}
-                <div className="mt-3 flex items-center gap-1 overflow-x-auto pb-1 text-[10px] font-semibold text-slate-400">
+                <div className="mt-4 flex items-center gap-1 overflow-x-auto pb-1 text-xs font-semibold text-slate-500" aria-label="Order progress">
                   {PIPELINE_STEP_LABELS.map((step, i, arr) => {
                     const orderIdx = PIPELINE_STEPS.indexOf(order.status === 'SUPPLIER_PAID' ? 'BILL_CREATED' : order.status);
                     const stepIdx = PIPELINE_STEPS.indexOf(step.key);
@@ -460,26 +473,26 @@ export default function ShopOrdersPage() {
                     return (
                       <span key={step.key} className="flex items-center gap-1 shrink-0">
                         <span
-                          className={`px-2 py-0.5 rounded ${
+                          className={`rounded-md px-2 py-1 ${
                             isException
-                              ? 'bg-red-100 text-red-600'
-                              : done
-                              ? 'bg-[#4C3AE3] text-white'
+                              ? 'bg-rose-100 text-rose-700'
                               : current
-                              ? 'bg-[#EEF0FE] text-[#4C3AE3]'
-                              : 'bg-slate-100 text-slate-400'
+                              ? 'bg-brand-600 text-white'
+                              : done
+                              ? 'bg-brand-50 text-brand-700'
+                              : 'bg-slate-100 text-slate-500'
                           }`}
                         >
                           {step.label}
                         </span>
-                        {i < arr.length - 1 && <span className="text-slate-300">→</span>}
+                        {i < arr.length - 1 && <span className="text-slate-300" aria-hidden="true">›</span>}
                       </span>
                     );
                   })}
                 </div>
 
                 {/* Reference numbers */}
-                <div className="mt-2 flex flex-wrap gap-4 text-xs text-slate-500">
+                <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
                   {order.myobPoNumber && <span>PO: <strong className="text-slate-700">{order.myobPoNumber}</strong></span>}
                   {order.myobBillNumber && <span>Bill: <strong className="text-slate-700">{order.myobBillNumber}</strong></span>}
                   {order.myobInvoiceNumber && <span>Inv: <strong className="text-emerald-700">{order.myobInvoiceNumber}</strong></span>}
@@ -493,7 +506,7 @@ export default function ShopOrdersPage() {
       )}
 
       {!loading && filtered.length > 0 && (
-        <p className="text-xs text-center" style={{ color: '#94a3b8' }}>
+        <p className="text-center text-sm text-slate-500">
           {filtered.length} order{filtered.length !== 1 ? 's' : ''} {search || statusFilter !== 'ALL' ? 'found' : 'total'}
         </p>
       )}

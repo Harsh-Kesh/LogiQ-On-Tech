@@ -49,14 +49,14 @@ interface DispatchNote {
 // Kept deliberately separate from the navy brand color so statuses stay scannable.
 const STATUS_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   PENDING: { bg: '#fafafa', text: '#71717a', border: '#e4e4e7' },
-  ALLOCATED: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
+  ALLOCATED: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
   PICKING: { bg: '#fefce8', text: '#854d0e', border: '#fde68a' },
   PICKED: { bg: '#fefce8', text: '#854d0e', border: '#fde68a' },
-  PACKING: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
-  PACKED: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
-  READY_FOR_DISPATCH: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
-  DISPATCHED: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
-  IN_TRANSIT: { bg: '#EEF0FE', text: '#4C3AE3', border: '#D9D4FB' },
+  PACKING: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
+  PACKED: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
+  READY_FOR_DISPATCH: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
+  DISPATCHED: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
+  IN_TRANSIT: { bg: '#F7F1FF', text: '#6B0DD6', border: '#DCC2FC' },
   DELIVERED: { bg: '#f0fdf4', text: '#166534', border: '#bbf7d0' },
   PARTIALLY_DELIVERED: { bg: '#fefce8', text: '#854d0e', border: '#fde68a' },
   DELIVERY_EXCEPTION: { bg: '#fef2f2', text: '#991b1b', border: '#fecaca' },
@@ -272,7 +272,7 @@ export default function WarehouseDispatchNoteListPage() {
       const matchedStock = stockOnHand.find((s) => s.sku === l.itemCode && s.warehouseCode === r.warehouseCode);
       return {
         ...l,
-        binLocation: matchedStock?.binLocation || 'BIN-A1-01',
+        binLocation: matchedStock?.binLocation || 'MAIN',
         pickedQty: l.pickedQty || l.orderedQty || 1,
       };
     });
@@ -549,19 +549,19 @@ export default function WarehouseDispatchNoteListPage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold flex items-center gap-2" style={{ color: '#0f172a' }}>
-            <ClipboardList className="w-5 h-5" style={{ color: '#4C3AE3' }} /> Dispatch Notes
+            <ClipboardList className="w-5 h-5" style={{ color: '#6B0DD6' }} /> Dispatch Notes
           </h1>
           <p className="text-sm mt-1" style={{ color: '#64748b' }}>
             Operational control view for sales-order picking, packing, dispatch, transit and delivery tracking.
           </p>
         </div>
-        <Button onClick={() => { setFe({}); setIsCreateOpen(true); }} variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69]" leftIcon={<Plus className="w-4 h-4" />}>Create Dispatch Note</Button>
+        <Button onClick={() => { setFe({}); setIsCreateOpen(true); }} variant="primary" className="bg-[#8110FF] hover:bg-[#6B0DD6]" leftIcon={<Plus className="w-4 h-4" />}>Create Dispatch Note</Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="p-4 rounded-2xl bg-white border" style={{ borderColor: '#e2e8f0' }}>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Total Dispatches</div>
-          <div className="text-2xl font-black mt-1" style={{ color: '#4C3AE3' }}>{counts.total}</div>
+          <div className="text-2xl font-black mt-1" style={{ color: '#6B0DD6' }}>{counts.total}</div>
         </div>
         <div className="p-4 rounded-2xl bg-white border" style={{ borderColor: '#e2e8f0' }}>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>In Picking</div>
@@ -569,7 +569,7 @@ export default function WarehouseDispatchNoteListPage() {
         </div>
         <div className="p-4 rounded-2xl bg-white border" style={{ borderColor: '#e2e8f0' }}>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>In Transit</div>
-          <div className="text-2xl font-black mt-1" style={{ color: '#4C3AE3' }}>{counts.inTransit}</div>
+          <div className="text-2xl font-black mt-1" style={{ color: '#6B0DD6' }}>{counts.inTransit}</div>
         </div>
         <div className="p-4 rounded-2xl bg-white border" style={{ borderColor: '#e2e8f0' }}>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Delivered</div>
@@ -613,20 +613,20 @@ export default function WarehouseDispatchNoteListPage() {
               filtered.map((r) => (
                 <tr key={r.id} className="border-b transition-colors hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                   <td className="py-3 px-4 font-mono font-bold" style={{ color: '#0f172a' }}>{r.salesOrderNumber}</td>
-                  <td className="py-3 px-4 font-mono font-bold" style={{ color: '#4C3AE3' }}>{r.dispatchNumber}</td>
+                  <td className="py-3 px-4 font-mono font-bold" style={{ color: '#6B0DD6' }}>{r.dispatchNumber}</td>
                   <td className="py-3 px-4 font-semibold" style={{ color: '#0f172a' }}>{r.customerName}</td>
                   <td className="py-3 px-4">
                     {r.lines?.map((l: any, i: number) => (
                       <div key={i}>
-                        <span className="font-mono font-bold text-[11px]" style={{ color: '#4C3AE3' }}>{l.itemCode}</span>
-                        <span className="text-[11px] ml-1" style={{ color: '#64748b' }}>{l.itemName}</span>
+                        <span className="font-mono font-bold text-xs" style={{ color: '#6B0DD6' }}>{l.itemCode}</span>
+                        <span className="text-xs ml-1" style={{ color: '#64748b' }}>{l.itemName}</span>
                       </div>
                     ))}
                   </td>
                   <td className="py-3 px-4 text-right font-mono font-bold" style={{ color: '#0f172a' }}>{r.lines?.reduce((sum: number, l: any) => sum + l.dispatchQty, 0)}</td>
                   <td className="py-3 px-4">
                     <span
-                      className="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
+                      className="px-2.5 py-0.5 rounded-full text-xs font-bold border"
                       style={{
                         background: (STATUS_STYLES[r.status] || DEFAULT_STATUS_STYLE).bg,
                         color: (STATUS_STYLES[r.status] || DEFAULT_STATUS_STYLE).text,
@@ -636,13 +636,13 @@ export default function WarehouseDispatchNoteListPage() {
                       {r.status.replace(/_/g, ' ')}
                     </span>
                   </td>
-                  <td className="py-3 px-4 text-[11px] max-w-[200px] truncate" style={{ color: '#64748b' }}>{r.comments || '—'}</td>
+                  <td className="py-3 px-4 text-xs max-w-[200px] truncate" style={{ color: '#64748b' }}>{r.comments || '—'}</td>
                   <td className="py-3 px-4 text-right flex items-center justify-end gap-1.5">
                     {isVendor && ['PENDING', 'ALLOCATED'].includes(r.status) && (
                       <Button
                         size="sm"
                         variant="primary"
-                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                        className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm px-2.5 py-1"
                         onClick={() => startPicking(r)}
                         leftIcon={<PackageSearch className="w-3.5 h-3.5" />}
                         title="Picking is a two-step process: start picking, then confirm the picked quantities."
@@ -652,11 +652,11 @@ export default function WarehouseDispatchNoteListPage() {
                     )}
                     {isVendor && r.status === 'PICKING' && (
                       <div className="flex flex-col items-end gap-1">
-                        <span className="text-[10px] text-amber-700 font-semibold">Picking in progress — confirm quantities to continue</span>
+                        <span className="text-[11px] text-amber-700 font-semibold">Picking in progress — confirm quantities to continue</span>
                         <Button
                           size="sm"
                           variant="primary"
-                          className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                          className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs shadow-sm px-2.5 py-1"
                           onClick={() => openPickModal(r)}
                           leftIcon={<PackageSearch className="w-3.5 h-3.5" />}
                         >
@@ -668,7 +668,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <Button
                         size="sm"
                         variant="primary"
-                        className="bg-[#4C3AE3] hover:bg-[#162c69] text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                        className="bg-[#8110FF] hover:bg-[#6B0DD6] text-white font-bold text-xs shadow-sm px-2.5 py-1"
                         onClick={() => openDispatchModal(r)}
                         leftIcon={<PackageCheck className="w-3.5 h-3.5" />}
                       >
@@ -679,7 +679,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <Button
                         size="sm"
                         variant="primary"
-                        className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                        className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm px-2.5 py-1"
                         onClick={() => openDeliveryModal(r)}
                         leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                       >
@@ -690,7 +690,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <Button
                         size="sm"
                         variant="secondary"
-                        className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-[11px] shadow-sm px-2.5 py-1"
+                        className="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs shadow-sm px-2.5 py-1"
                         onClick={() => openRejectModal(r)}
                         leftIcon={<XCircle className="w-3.5 h-3.5" />}
                       >
@@ -699,7 +699,7 @@ export default function WarehouseDispatchNoteListPage() {
                     )}
                     {r.status === 'DELIVERY_EXCEPTION' && r.rejectionReason && (
                       <span
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-semibold max-w-[220px] truncate"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-xs font-semibold max-w-[220px] truncate"
                         style={{ background: '#fef2f2', color: '#991b1b', borderColor: '#fecaca' }}
                         title={r.rejectionReason}
                       >
@@ -710,8 +710,8 @@ export default function WarehouseDispatchNoteListPage() {
                       <Button
                         size="sm"
                         variant="secondary"
-                        className="font-bold text-[11px] shadow-sm px-2.5 py-1 border"
-                        style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}
+                        className="font-bold text-xs shadow-sm px-2.5 py-1 border"
+                        style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}
                         onClick={() => openDeliveryModal(r)}
                         leftIcon={<Paperclip className="w-3.5 h-3.5" />}
                       >
@@ -723,7 +723,7 @@ export default function WarehouseDispatchNoteListPage() {
                         <button
                           onClick={() => setPodViewerDn(r)}
                           className="p-1.5 rounded-lg border"
-                          style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}
+                          style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}
                           title="View Proof of Delivery (POD) Document"
                           aria-label="View POD"
                         >
@@ -739,10 +739,10 @@ export default function WarehouseDispatchNoteListPage() {
                         </button>
                       </div>
                     )}
-                    <button onClick={() => window.open(`/api/dispatch-notes/${r.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-700 hover:text-[#4C3AE3]" aria-label="Print dispatch note" title="Print dispatch note">
+                    <button onClick={() => window.open(`/api/dispatch-notes/${r.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-700 hover:text-[#6B0DD6]" aria-label="Print dispatch note" title="Print dispatch note">
                       <Printer className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-700 hover:text-[#4C3AE3]" aria-label="Edit" title="Edit dispatch note">
+                    <button onClick={() => openEdit(r)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-700 hover:text-[#6B0DD6]" aria-label="Edit" title="Edit dispatch note">
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                   </td>
@@ -796,10 +796,10 @@ export default function WarehouseDispatchNoteListPage() {
 
           <div className="p-3 rounded-xl bg-slate-50 border" style={{ borderColor: '#e2e8f0' }}>
             <div className="text-xs font-bold uppercase tracking-widest mb-1" style={{ color: '#94a3b8' }}>Auto-populated from Sales Order</div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="grid grid-cols-2 gap-2 text-xs">
               <div><span style={{ color: '#64748b' }}>Customer:</span> <span className="font-bold" style={{ color: '#0f172a' }}>{createForm.customerName || '—'}</span></div>
               <div><span style={{ color: '#64748b' }}>Delivery:</span> <span className="font-bold" style={{ color: '#0f172a' }}>{createForm.customerAddress || '—'}</span></div>
-              <div><span style={{ color: '#64748b' }}>Item:</span> <span className="font-mono font-bold" style={{ color: '#4C3AE3' }}>{createForm.lines?.[0]?.itemCode || '—'}</span> {createForm.lines?.[0]?.itemName}</div>
+              <div><span style={{ color: '#64748b' }}>Item:</span> <span className="font-mono font-bold" style={{ color: '#6B0DD6' }}>{createForm.lines?.[0]?.itemCode || '—'}</span> {createForm.lines?.[0]?.itemName}</div>
               <div><span style={{ color: '#64748b' }}>Ordered Qty:</span> <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{createForm.lines?.[0]?.orderedQty}</span></div>
             </div>
           </div>
@@ -821,7 +821,7 @@ export default function WarehouseDispatchNoteListPage() {
 
           <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
             <Button type="button" variant="secondary" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
-            <Button type="submit" variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69]" leftIcon={<PackageCheck className="w-4 h-4" />}>Create Dispatch Note</Button>
+            <Button type="submit" variant="primary" className="bg-[#8110FF] hover:bg-[#6B0DD6]" leftIcon={<PackageCheck className="w-4 h-4" />}>Create Dispatch Note</Button>
           </div>
         </form>
       </Modal>
@@ -846,11 +846,11 @@ export default function WarehouseDispatchNoteListPage() {
 
             {/* Destination Verification Card */}
             <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-1">
-              <div className="text-[10px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
+              <div className="text-[11px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-sky-600" /> Delivered Customer Facility
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{deliveryModalDn.customerName}</div>
-              <div className="text-[11px]" style={{ color: '#64748b' }}>{deliveryModalDn.customerAddress || 'Designated Receiving Dock'}</div>
+              <div className="text-xs" style={{ color: '#64748b' }}>{deliveryModalDn.customerAddress || 'Designated Receiving Dock'}</div>
             </div>
 
             {/* Section 1: Receiver Details */}
@@ -883,7 +883,7 @@ export default function WarehouseDispatchNoteListPage() {
             {/* Section 2: Line Items Delivery Acceptance */}
             <div className="space-y-2">
               <div className="text-xs font-bold uppercase tracking-widest flex items-center justify-between" style={{ color: '#94a3b8' }}>
-                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5" style={{ color: '#4C3AE3' }} /> Delivered Items Verification</span>
+                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Delivered Items Verification</span>
                 <span className="font-normal">Confirm accepted quantities & condition</span>
               </div>
               <div className="border rounded-xl overflow-hidden bg-white" style={{ borderColor: '#e2e8f0' }}>
@@ -902,7 +902,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
-                          <div className="text-[11px] truncate max-w-[180px]" style={{ color: '#64748b' }}>{line.itemName}</div>
+                          <div className="text-xs truncate max-w-[180px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
                           {line.dispatchQty || line.orderedQty || 1}
@@ -967,7 +967,7 @@ export default function WarehouseDispatchNoteListPage() {
             <div className="space-y-2 pt-1">
               <label className="text-xs font-bold block" style={{ color: '#0f172a' }}>Proof of Delivery (POD) Attachment & Evidence *</label>
 
-              <div className="p-4 border-2 border-dashed border-slate-300 hover:border-[#4C3AE3] rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
+              <div className="p-4 border-2 border-dashed border-slate-300 hover:border-[#6B0DD6] rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
                 <input
                   type="file"
                   id="pod-file-upload"
@@ -976,33 +976,33 @@ export default function WarehouseDispatchNoteListPage() {
                   className="hidden"
                 />
                 <label htmlFor="pod-file-upload" className="cursor-pointer flex flex-col items-center space-y-1">
-                  <div className="p-2.5 rounded-xl border" style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}>
+                  <div className="p-2.5 rounded-xl border" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
                     <UploadCloud className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-bold" style={{ color: '#4C3AE3' }}>Click to upload signed POD docket / image</span>
-                  <span className="text-[10px]" style={{ color: '#94a3b8' }}>Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
+                  <span className="text-xs font-bold" style={{ color: '#6B0DD6' }}>Click to upload signed POD docket / image</span>
+                  <span className="text-[11px]" style={{ color: '#94a3b8' }}>Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
                 </label>
               </div>
 
-              {fe.attachment && <p className="text-[11px] text-rose-600 font-semibold">{fe.attachment}</p>}
+              {fe.attachment && <p className="text-xs text-rose-600 font-semibold">{fe.attachment}</p>}
 
               {/* Uploaded File Pill / Preview Card */}
               {deliveryForm.attachment && (
-                <div className="p-3 rounded-xl border flex items-center justify-between" style={{ background: '#EEF0FE', borderColor: '#D9D4FB' }}>
+                <div className="p-3 rounded-xl border flex items-center justify-between" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#4C3AE3' }}>
+                    <div className="p-1.5 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                       <FileCheck className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-xs truncate" style={{ color: '#4C3AE3' }}>{deliveryForm.attachment.fileName}</div>
-                      <div className="text-[10px]" style={{ color: '#4C3AE3' }}>{deliveryForm.attachment.fileSize || 'Attached'} • Uploaded ready to lock</div>
+                      <div className="font-bold text-xs truncate" style={{ color: '#6B0DD6' }}>{deliveryForm.attachment.fileName}</div>
+                      <div className="text-[11px]" style={{ color: '#6B0DD6' }}>{deliveryForm.attachment.fileSize || 'Attached'} • Uploaded ready to lock</div>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDeliveryForm({ ...deliveryForm, attachment: null, podReference: '' })}
-                    className="p-1 rounded-lg hover:bg-[#dbeafe]"
-                    style={{ color: '#4C3AE3' }}
+                    className="p-1 rounded-lg hover:bg-[#EEE2FE]"
+                    style={{ color: '#6B0DD6' }}
                     title="Remove attachment"
                   >
                     <X className="w-4 h-4" />
@@ -1012,7 +1012,7 @@ export default function WarehouseDispatchNoteListPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="text-[11px] font-bold block mb-1" style={{ color: '#64748b' }}>POD Reference Code / Slip ID *</label>
+                  <label className="text-xs font-bold block mb-1" style={{ color: '#64748b' }}>POD Reference Code / Slip ID *</label>
                   <Input
                     required
                     maxLength={100}
@@ -1023,7 +1023,7 @@ export default function WarehouseDispatchNoteListPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold block mb-1" style={{ color: '#64748b' }}>Receiving Dock Remarks (Optional)</label>
+                  <label className="text-xs font-bold block mb-1" style={{ color: '#64748b' }}>Receiving Dock Remarks (Optional)</label>
                   <Input
                     maxLength={1000}
                     error={fe.comments}
@@ -1053,13 +1053,13 @@ export default function WarehouseDispatchNoteListPage() {
         {podViewerDn && (
           <div className="space-y-4 text-xs font-sans">
             {/* Top Certificate Header */}
-            <div className="p-4 rounded-2xl border flex items-center justify-between" style={{ background: '#EEF0FE', borderColor: '#D9D4FB' }}>
+            <div className="p-4 rounded-2xl border flex items-center justify-between" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
               <div className="flex items-center gap-3">
-                <div className="p-2.5 text-white rounded-xl shadow-sm" style={{ background: '#4C3AE3' }}>
+                <div className="p-2.5 text-white rounded-xl shadow-sm" style={{ background: '#8110FF' }}>
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono" style={{ background: '#dbeafe', color: '#4C3AE3' }}>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                     ✓ VERIFIED PROOF OF DELIVERY (POD)
                   </div>
                   <h3 className="text-base font-black mt-0.5" style={{ color: '#0f172a' }}>Commercial Delivery Certificate</h3>
@@ -1072,7 +1072,7 @@ export default function WarehouseDispatchNoteListPage() {
             </div>
 
             {/* Delivery Metadata Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border text-[11px]" style={{ borderColor: '#e2e8f0' }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border text-xs" style={{ borderColor: '#e2e8f0' }}>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Sales Order</span>
                 <span className="font-extrabold font-mono" style={{ color: '#0f172a' }}>{podViewerDn.salesOrderNumber}</span>
@@ -1083,7 +1083,7 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Received By</span>
-                <span className="font-bold" style={{ color: '#4C3AE3' }}>{podViewerDn.receiverName || 'Authorized Dock Supervisor'}</span>
+                <span className="font-bold" style={{ color: '#6B0DD6' }}>{podViewerDn.receiverName || 'Authorized Dock Supervisor'}</span>
               </div>
               <div>
                 <span className="block text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Carrier</span>
@@ -1095,7 +1095,7 @@ export default function WarehouseDispatchNoteListPage() {
             {podViewerDn.attachment?.fileData ? (
               <div className="border rounded-2xl p-3 bg-slate-900/5 space-y-2" style={{ borderColor: '#e2e8f0' }}>
                 <div className="flex items-center justify-between text-xs font-bold" style={{ color: '#0f172a' }}>
-                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4" style={{ color: '#4C3AE3' }} /> {podViewerDn.attachment.fileName}</span>
+                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4" style={{ color: '#6B0DD6' }} /> {podViewerDn.attachment.fileName}</span>
                   <a
                     href={podViewerDn.attachment.fileData}
                     download={podViewerDn.attachment.fileName || 'POD-Document.pdf'}
@@ -1129,10 +1129,10 @@ export default function WarehouseDispatchNoteListPage() {
               <div className="p-4 rounded-2xl bg-white border shadow-sm space-y-3" style={{ borderColor: '#e2e8f0' }}>
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
-                  <span className="px-2 py-0.5 rounded-full border text-[10px] font-bold" style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}>DIGITALLY SIGNED</span>
+                  <span className="px-2 py-0.5 rounded-full border text-[11px] font-bold" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>DIGITALLY SIGNED</span>
                 </div>
 
-                <div className="text-[11px] space-y-1" style={{ color: '#64748b' }}>
+                <div className="text-xs space-y-1" style={{ color: '#64748b' }}>
                   <div><strong>Delivery Location:</strong> {podViewerDn.customerAddress}</div>
                   <div><strong>Carrier Transporter:</strong> {podViewerDn.carrier || 'StarTrack Express'}</div>
                   <div><strong>Remarks / Dock Notes:</strong> {podViewerDn.comments || 'Goods inspected and received in full at destination receiving bay.'}</div>
@@ -1152,20 +1152,20 @@ export default function WarehouseDispatchNoteListPage() {
                         <tr key={i}>
                           <td className="py-2 px-3 font-mono font-bold" style={{ color: '#0f172a' }}>{l.itemCode}</td>
                           <td className="py-2 px-3" style={{ color: '#64748b' }}>{l.itemName}</td>
-                          <td className="py-2 px-3 font-bold text-right" style={{ color: '#4C3AE3' }}>{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
+                          <td className="py-2 px-3 font-bold text-right" style={{ color: '#6B0DD6' }}>{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
 
-                <div className="p-3 bg-slate-50 rounded-xl border flex items-center justify-between text-[11px]" style={{ borderColor: '#e2e8f0' }}>
+                <div className="p-3 bg-slate-50 rounded-xl border flex items-center justify-between text-xs" style={{ borderColor: '#e2e8f0' }}>
                   <div>
-                    <span className="block text-[10px] font-mono" style={{ color: '#94a3b8' }}>Signatory Acceptance:</span>
+                    <span className="block text-[11px] font-mono" style={{ color: '#94a3b8' }}>Signatory Acceptance:</span>
                     <span className="font-bold" style={{ color: '#0f172a' }}>{podViewerDn.receiverName || 'Authorized Dock Supervisor'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="block text-[10px] font-mono" style={{ color: '#94a3b8' }}>Handover Timestamp:</span>
+                    <span className="block text-[11px] font-mono" style={{ color: '#94a3b8' }}>Handover Timestamp:</span>
                     <span className="font-mono font-bold" style={{ color: '#0f172a' }}>{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
                   </div>
                 </div>
@@ -1199,12 +1199,12 @@ export default function WarehouseDispatchNoteListPage() {
             </div>
 
             {/* Destination Card */}
-            <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#EEF0FE', borderColor: '#D9D4FB' }}>
-              <div className="text-[10px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#4C3AE3' }}>
-                <MapPin className="w-3.5 h-3.5" style={{ color: '#4C3AE3' }} /> Delivery Destination
+            <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
+              <div className="text-[11px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
+                <MapPin className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Delivery Destination
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{pickModalDn.customerName}</div>
-              <div className="text-[11px]" style={{ color: '#64748b' }}>{pickModalDn.customerAddress || 'No street address specified'}</div>
+              <div className="text-xs" style={{ color: '#64748b' }}>{pickModalDn.customerAddress || 'No street address specified'}</div>
             </div>
 
             {/* Line Items & Picked Quantity Verification */}
@@ -1227,7 +1227,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
-                          <div className="text-[11px] truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
+                          <div className="text-xs truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
                           {line.orderedQty || line.quantity || 1}
@@ -1281,23 +1281,23 @@ export default function WarehouseDispatchNoteListPage() {
               </div>
               <div className="text-right">
                 <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Warehouse Facility</div>
-                <div className="font-bold font-mono text-xs" style={{ color: '#4C3AE3' }}>{dispatchModalDn.warehouseCode} {dispatchModalDn.warehouseName ? `• ${dispatchModalDn.warehouseName}` : ''}</div>
+                <div className="font-bold font-mono text-xs" style={{ color: '#6B0DD6' }}>{dispatchModalDn.warehouseCode} {dispatchModalDn.warehouseName ? `• ${dispatchModalDn.warehouseName}` : ''}</div>
               </div>
             </div>
 
             {/* Destination Card */}
-            <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#EEF0FE', borderColor: '#D9D4FB' }}>
-              <div className="text-[10px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#4C3AE3' }}>
-                <MapPin className="w-3.5 h-3.5" style={{ color: '#4C3AE3' }} /> Delivery Destination
+            <div className="p-3.5 rounded-2xl border space-y-1" style={{ background: '#F7F1FF', borderColor: '#DCC2FC' }}>
+              <div className="text-[11px] font-mono font-bold uppercase flex items-center gap-1" style={{ color: '#6B0DD6' }}>
+                <MapPin className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Delivery Destination
               </div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{dispatchModalDn.customerName}</div>
-              <div className="text-[11px]" style={{ color: '#64748b' }}>{dispatchModalDn.customerAddress || 'No street address specified'}</div>
+              <div className="text-xs" style={{ color: '#64748b' }}>{dispatchModalDn.customerAddress || 'No street address specified'}</div>
             </div>
 
             {/* Line Items */}
             <div className="space-y-2">
               <div className="text-xs font-bold uppercase tracking-widest flex items-center justify-between" style={{ color: '#94a3b8' }}>
-                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5" style={{ color: '#4C3AE3' }} /> Dispatched Quantity Verification</span>
+                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} /> Dispatched Quantity Verification</span>
                 <span className="font-normal">Already picked — confirm outgoing quantity</span>
               </div>
               <div className="border rounded-xl overflow-hidden bg-white" style={{ borderColor: '#e2e8f0' }}>
@@ -1314,7 +1314,7 @@ export default function WarehouseDispatchNoteListPage() {
                       <tr key={idx} className="border-b hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-bold" style={{ color: '#0f172a' }}>{line.itemCode}</div>
-                          <div className="text-[11px] truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
+                          <div className="text-xs truncate max-w-[200px]" style={{ color: '#64748b' }}>{line.itemName}</div>
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-bold" style={{ color: '#0f172a' }}>
                           {line.pickedQty || line.orderedQty || 1}
@@ -1388,7 +1388,7 @@ export default function WarehouseDispatchNoteListPage() {
               <Button type="button" variant="secondary" onClick={() => setDispatchModalDn(null)}>
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69] text-white font-bold" leftIcon={<Truck className="w-4 h-4" />}>
+              <Button type="submit" variant="primary" className="bg-[#8110FF] hover:bg-[#6B0DD6] text-white font-bold" leftIcon={<Truck className="w-4 h-4" />}>
                 Confirm & Release Dispatch
               </Button>
             </div>
@@ -1419,7 +1419,7 @@ export default function WarehouseDispatchNoteListPage() {
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
               />
-              {fe.rejectReason && <p className="text-[11px] text-rose-600 font-semibold mt-1">{fe.rejectReason}</p>}
+              {fe.rejectReason && <p className="text-xs text-rose-600 font-semibold mt-1">{fe.rejectReason}</p>}
             </div>
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <Button type="button" variant="secondary" onClick={() => setRejectModalDn(null)}>
@@ -1440,7 +1440,7 @@ export default function WarehouseDispatchNoteListPage() {
             <div className="p-3 rounded-xl bg-slate-50 border" style={{ borderColor: '#e2e8f0' }}>
               <div className="text-xs font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Sales Order</div>
               <div className="font-bold" style={{ color: '#0f172a' }}>{editing.salesOrderNumber} — {editing.customerName}</div>
-              <div className="text-[11px] mt-0.5" style={{ color: '#64748b' }}>{editing.lines?.[0]?.itemCode} • {editing.lines?.[0]?.itemName} • Ordered {editing.lines?.[0]?.orderedQty}</div>
+              <div className="text-xs mt-0.5" style={{ color: '#64748b' }}>{editing.lines?.[0]?.itemCode} • {editing.lines?.[0]?.itemName} • Ordered {editing.lines?.[0]?.orderedQty}</div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1473,7 +1473,7 @@ export default function WarehouseDispatchNoteListPage() {
 
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
               <Button type="button" variant="secondary" onClick={() => setEditing(null)}>Cancel</Button>
-              <Button type="submit" variant="primary" className="bg-[#4C3AE3] hover:bg-[#162c69]" leftIcon={<PackageCheck className="w-4 h-4" />}>Save Update</Button>
+              <Button type="submit" variant="primary" className="bg-[#8110FF] hover:bg-[#6B0DD6]" leftIcon={<PackageCheck className="w-4 h-4" />}>Save Update</Button>
             </div>
           </form>
         )}

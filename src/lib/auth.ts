@@ -2,6 +2,7 @@ import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { prisma } from './prisma';
 import bcrypt from 'bcryptjs';
+import { randomInt } from 'crypto';
 import { UserRole } from '@prisma/client';
 import { logAuditEvent } from './audit';
 
@@ -14,10 +15,15 @@ export async function updateRuntimeUserPassword(email: string, newPasswordHash: 
   await prisma.user.update({ where: { email: email.toLowerCase().trim() }, data: { passwordHash: newPasswordHash } }).catch(() => {});
 }
 
-/** One row per email — a new OTP request replaces any previous one for that email. */
+/**
+ * One row per email. While a code is still valid, asking again re-sends the same code
+ * with its remaining window, so repeated requests can't refill the guess budget.
+ */
 export async function generatePasswordResetOtp(email: string): Promise<string> {
   const emailClean = email.toLowerCase().trim();
-  const code = Math.floor(100000 + Math.random() * 900000).toString();
+  const existing = await prisma.passwordResetOtp.findUnique({ where: { email: emailClean } });
+  if (existing && existing.expiresAt.getTime() > Date.now()) return existing.code;
+  const code = randomInt(100000, 1000000).toString();
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000);
   await prisma.passwordResetOtp.upsert({
     where: { email: emailClean },
@@ -35,6 +41,14 @@ export async function verifyPasswordResetOtp(email: string, inputCode: string): 
     await prisma.passwordResetOtp.delete({ where: { email: emailClean } }).catch(() => {});
     return false;
   }
+  // Attempt limit without a schema column: every guess takes 3 minutes off the 15-minute
+  // window, so a code allows at most 5 guesses. The charge is a compare-and-set on the
+  // expiry we read, so concurrent guesses can't share one charge: losers aren't evaluated.
+  const charged = await prisma.passwordResetOtp.updateMany({
+    where: { email: emailClean, expiresAt: record.expiresAt },
+    data: { expiresAt: new Date(record.expiresAt.getTime() - 3 * 60 * 1000) },
+  });
+  if (charged.count === 0) return false;
   if (record.code === inputCode.trim()) {
     await prisma.passwordResetOtp.delete({ where: { email: emailClean } }).catch(() => {});
     return true;
@@ -214,8 +228,7 @@ export const authOptions: NextAuthOptions = {
           name: user.fullName,
           role: user.role,
           mfaEnabled: isMfaActive,
-          mfaVerified: true, // 2FA verification bypassed
-          mfaSecret: user.mfaSecret || null,
+          mfaVerified: true, // 2FA verification bypassed (b863549); the TOTP secret never leaves the server
         };
       },
     }),
@@ -227,14 +240,27 @@ export const authOptions: NextAuthOptions = {
         token.role = (user as any).role;
         token.mfaEnabled = (user as any).mfaEnabled;
         token.mfaVerified = (user as any).mfaVerified;
-        token.mfaSecret = (user as any).mfaSecret || null;
+        token.checkedAt = Date.now();
       }
-      if (trigger === 'update') {
-        if (session?.role) token.role = session.role;
-        if (session?.mfaEnabled !== undefined) token.mfaEnabled = session.mfaEnabled;
-        if (session?.mfaVerified !== undefined) token.mfaVerified = session.mfaVerified;
-        if (session?.mfaSecret !== undefined) token.mfaSecret = session.mfaSecret;
+      delete token.mfaSecret; // tokens issued before this change carried it
+      // Role, suspension and MFA state come from the database, never from the client:
+      // re-read on every session update and at most every 5 minutes otherwise, so a
+      // suspended or demoted user loses access without waiting for the JWT to expire.
+      const stale = Date.now() - ((token.checkedAt as number) || 0) > 5 * 60 * 1000;
+      if (token.id && !user && (trigger === 'update' || stale)) {
+        const dbUser = await prisma.user
+          .findUnique({
+            where: { id: token.id as string },
+            select: { role: true, isSuspended: true, mfaEnabled: true, mfaSecret: true },
+          })
+          .catch(() => undefined); // DB unreachable: keep the current token, try again next time
+        if (dbUser !== undefined) {
+          token.role = dbUser && !dbUser.isSuspended ? dbUser.role : null;
+          token.mfaEnabled = Boolean(dbUser?.mfaEnabled && dbUser?.mfaSecret);
+          token.checkedAt = Date.now();
+        }
       }
+      if (trigger === 'update' && session?.mfaVerified !== undefined) token.mfaVerified = session.mfaVerified;
       return token;
     },
     async session({ session, token }) {
@@ -243,11 +269,10 @@ export const authOptions: NextAuthOptions = {
         (session.user as any).role = token.role as UserRole;
         (session.user as any).mfaEnabled = token.mfaEnabled as boolean;
         (session.user as any).mfaVerified = token.mfaVerified as boolean;
-        (session.user as any).mfaSecret = token.mfaSecret as string;
       }
       return session;
     },
   },
-  // Insecure for production, only used as fallback for development
-  secret: process.env.NEXTAUTH_SECRET || 'super-secret-ci-key-logiq-2026',
+  // No fallback in production: without NEXTAUTH_SECRET next-auth refuses to run (fails closed).
+  secret: process.env.NEXTAUTH_SECRET || (process.env.NODE_ENV === 'production' ? undefined : 'dev-only-insecure-secret'),
 };

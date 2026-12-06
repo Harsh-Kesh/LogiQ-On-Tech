@@ -83,8 +83,8 @@ export default function CustomerMasterDataPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Users className="w-5 h-5" style={{ color: '#4C3AE3' }} />
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Customer Directory</h1>
+            <Users className="w-5 h-5" style={{ color: '#6B0DD6' }} />
+            <h1 className="text-2xl font-extrabold text-ink">Customers</h1>
           </div>
           <p className="text-sm" style={{ color: '#64748b' }}>
             Customers who have purchased from the online shop.
@@ -96,7 +96,7 @@ export default function CustomerMasterDataPage() {
       {!loading && customers.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { label: 'Total Customers', value: customers.length, icon: Users, color: '#4C3AE3', bg: '#EEF0FE' },
+            { label: 'Total Customers', value: customers.length, icon: Users, color: '#6B0DD6', bg: '#F7F1FF' },
             { label: 'Total Orders', value: totalOrders, icon: ShoppingBag, color: '#065f46', bg: '#ecfdf5' },
             { label: 'Total Revenue', value: `AUD ${totalRevenue.toLocaleString('en-AU', { minimumFractionDigits: 2 })}`, icon: TrendingUp, color: '#b45309', bg: '#fffbeb' },
           ].map((s) => {
@@ -160,7 +160,7 @@ export default function CustomerMasterDataPage() {
                 <tr key={c.email || i} className="border-b transition-colors hover:bg-slate-50" style={{ borderColor: '#f1f5f9' }}>
                   <td className="py-3.5 px-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0" style={{ background: '#EEF0FE', color: '#4C3AE3' }}>
+                      <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
                         {c.name[0]?.toUpperCase() ?? '?'}
                       </div>
                       <span className="font-semibold" style={{ color: '#0f172a' }}>{c.name}</span>
@@ -168,7 +168,7 @@ export default function CustomerMasterDataPage() {
                   </td>
                   <td className="py-3.5 px-4">
                     {c.email ? (
-                      <a href={`mailto:${c.email}`} className="flex items-center gap-1.5 hover:underline" style={{ color: '#4C3AE3' }}>
+                      <a href={`mailto:${c.email}`} className="flex items-center gap-1.5 hover:underline" style={{ color: '#6B0DD6' }}>
                         <Mail className="w-3.5 h-3.5" />
                         <span className="text-xs">{c.email}</span>
                       </a>
@@ -186,7 +186,7 @@ export default function CustomerMasterDataPage() {
                     <span className="text-xs font-bold font-mono" style={{ color: '#0f172a' }}>{c.orderCount}</span>
                   </td>
                   <td className="py-3.5 px-4">
-                    <span className="text-xs font-bold font-mono" style={{ color: '#4C3AE3' }}>
+                    <span className="text-xs font-bold font-mono" style={{ color: '#6B0DD6' }}>
                       {c.currency} {c.totalSpend.toLocaleString('en-AU', { minimumFractionDigits: 2 })}
                     </span>
                   </td>

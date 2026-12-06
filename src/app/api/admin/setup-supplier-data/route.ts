@@ -43,7 +43,8 @@ const DEMO_SUPPLIER_PO_EMAILS: Record<string, string> = {
 };
 
 function isOwnDomain(email: string | null | undefined): boolean {
-  return !!email && /@logiqon\.(tech|com)$/i.test(email.trim());
+  // Includes the placeholder login addresses given to owner-created suppliers.
+  return !!email && /@(logiqon\.(tech|com)|internal\.logiqon\.app)$/i.test(email.trim());
 }
 
 export async function POST(req: Request) {

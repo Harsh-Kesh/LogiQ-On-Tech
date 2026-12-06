@@ -4,7 +4,8 @@ import { authOptions } from '@/lib/auth';
 import { loadDispatchNotes, updateDispatchNote } from '@/lib/dispatch-notes';
 import { loadSalesOrders, updateSalesOrder, computeDispatchFulfillmentStatus } from '@/lib/sales-orders';
 import { loadPurchaseOrders, cascadePurchaseOrderByNumber } from '@/lib/purchase-orders';
-import { addStockLedgerEntry } from '@/lib/stock';
+import { addStockLedgerEntry, DEFAULT_BIN } from '@/lib/stock';
+import { prisma } from '@/lib/prisma';
 import { loadPersistentProducts } from '@/lib/products';
 import { logAuditEvent } from '@/lib/audit';
 import { guardPermission, isVendorApproved } from '@/lib/api-auth';
@@ -171,6 +172,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }));
   }
 
+  // True when this update moves the note through DISPATCHED (as the target or a hop on
+  // the way): that is when stock leaves the warehouse and linked POs move on.
+  let passesDispatch = false;
   if (body.status) {
     // "Confirm Picking" and "Dispatch" are each a single user action, but the state
     // machine still has PICKING/PACKING/PACKED/READY_FOR_DISPATCH as real intermediate
@@ -181,20 +185,22 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
         error: `Cannot transition from ${currentDn.status} to ${body.status}. Allowed: ${getAllowedTransitions('DISPATCH_NOTE', currentDn.status).join(', ')}`,
       }, { status: 400 });
     }
-    if (VENDOR_ONLY_STATUSES.includes(body.status) && user.role !== 'VENDOR') {
+    // Check every hop, not just the target: a jump to DELIVERED walks through DISPATCHED.
+    if (path.some((s) => VENDOR_ONLY_STATUSES.includes(s)) && user.role !== 'VENDOR') {
       return NextResponse.json({ error: 'Picking, packing, and dispatch are performed by the vendor/warehouse, not the Platform Owner.' }, { status: 403 });
+    }
+    // Validate before writing any hop, so a rejected request changes nothing.
+    if (body.status === 'DELIVERY_EXCEPTION' && !body.rejectionReason?.trim()) {
+      return NextResponse.json({ error: 'A reason is required to reject/report an exception on a dispatched order.' }, { status: 400 });
     }
     for (const hop of path.slice(0, -1)) {
       await updateDispatchNote(params.id, { status: hop as any });
     }
     patch.status = body.status;
+    passesDispatch = currentDn.status !== 'DISPATCHED' && path.includes('DISPATCHED');
 
     if (body.status === 'DELIVERED' || body.status === 'PARTIALLY_DELIVERED') {
       patch.actualDeliveryDate = body.actualDeliveryDate || new Date().toISOString();
-    }
-
-    if (body.status === 'DELIVERY_EXCEPTION' && !body.rejectionReason?.trim()) {
-      return NextResponse.json({ error: 'A reason is required to reject/report an exception on a dispatched order.' }, { status: 400 });
     }
   }
 
@@ -208,7 +214,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   if (!rec) return NextResponse.json({ error: 'Dispatch note not found.' }, { status: 404 });
 
   // PHYSICAL STOCK DECREMENT TRIGGER: When status transitions to DISPATCHED, append ISSUE rows to Stock Ledger
-  if (patch.status === 'DISPATCHED' && currentDn?.status !== 'DISPATCHED') {
+  // Skipped if this note already has ledger rows, so a retry never issues stock twice.
+  const alreadyIssued = passesDispatch && (await prisma.stockLedger.count({ where: { referenceNumber: rec.dispatchNumber, movementType: 'ISSUE' } })) > 0;
+  if (passesDispatch && !alreadyIssued) {
     try {
       const products = await loadPersistentProducts();
       for (const line of rec.lines || []) {
@@ -228,7 +236,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
             itemName: line.itemName || line.itemCode,
             vendorId: product?.vendorId || null,
             vendorName: product?.vendorName,
-            binLocation: (line as any).binLocation || 'BIN-A1-01',
+            binLocation: (line as any).binLocation || DEFAULT_BIN.code, // receipts land in MAIN; issuing from a bin that never held stock skews bin balances
             movementType: 'ISSUE',
             quantityDelta: -qtyToIssue,
             referenceNumber: rec.dispatchNumber,
@@ -247,7 +255,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     await cascadeToSalesOrder(rec.salesOrderNumber);
   }
 
-  if (patch.status === 'DISPATCHED' && currentDn?.status !== 'DISPATCHED') {
+  if (passesDispatch) {
     const cascadedPos = await cascadePOsFromDispatch(rec.salesOrderNumber);
     for (const cp of cascadedPos) {
       await logAuditEvent({

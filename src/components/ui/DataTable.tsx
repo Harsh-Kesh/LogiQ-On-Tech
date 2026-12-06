@@ -66,10 +66,10 @@ export function DataTable<T extends Record<string, any>>({
                 setCurrentPage(1);
               }}
               placeholder={searchPlaceholder}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4C3AE3] transition-all font-medium"
+              className="w-full pl-10 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#6B0DD6] transition-all font-medium"
             />
           </div>
-          <div className="text-xs font-mono text-slate-500 shrink-0">
+          <div className="text-xs tabular-nums text-slate-500 shrink-0">
             Total: <span className="text-slate-900 font-bold">{filteredData.length}</span> entries
           </div>
         </div>
@@ -78,27 +78,27 @@ export function DataTable<T extends Record<string, any>>({
       {/* Table */}
       <div className="bg-white overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-700">
-            <thead className="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase tracking-wider border-b border-slate-200">
+          <table className="w-full text-left text-sm text-slate-700">
+            <thead className="bg-slate-50 text-left text-xs font-semibold text-slate-600 border-b border-slate-200">
               <tr>
                 {columns.map((col, idx) => (
-                  <th key={idx} className={`px-5 py-3.5 font-bold ${col.className || ''}`}>
+                  <th key={idx} scope="col" className={`px-5 py-3 font-semibold ${col.className || ''}`}>
                     {col.header}
                   </th>
                 ))}
-                {actions && <th className="px-5 py-3.5 font-bold text-right">Actions</th>}
+                {actions && <th scope="col" className="px-5 py-3 font-semibold text-right">Actions</th>}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {isLoading ? (
                 <tr>
-                  <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center text-slate-500 font-mono">
+                  <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center text-slate-500">
                     Loading records...
                   </td>
                 </tr>
               ) : paginatedData.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center text-slate-400 font-mono">
+                  <td colSpan={columns.length + (actions ? 1 : 0)} className="py-12 text-center text-slate-400">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <Inbox className="w-8 h-8 text-slate-300" />
                       <span>{emptyMessage}</span>
@@ -128,7 +128,7 @@ export function DataTable<T extends Record<string, any>>({
         {/* Pagination Footer */}
         {totalPages > 1 && (
           <div className="px-5 py-3 border-t border-slate-100 flex items-center justify-between bg-slate-50">
-            <div className="text-[11px] font-mono text-slate-500">
+            <div className="text-xs tabular-nums text-slate-500">
               Page <span className="text-slate-900 font-bold">{currentPage}</span> of{' '}
               <span className="text-slate-900 font-bold">{totalPages}</span>
             </div>

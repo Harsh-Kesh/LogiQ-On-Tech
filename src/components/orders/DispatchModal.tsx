@@ -35,7 +35,7 @@ function trackingError(v: string): string | null {
   return null;
 }
 
-const errCls = 'mt-1 text-[11px] font-semibold text-rose-600';
+const errCls = 'mt-1 text-xs font-semibold text-rose-600';
 
 // For a DISPATCHED order whose courier isn't tracked automatically: the owner confirms delivery.
 export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
@@ -71,7 +71,7 @@ export function DeliveredModal({ orderId, orderNumber, onClose, onDelivered }: {
           <CheckCircle2 className="w-5 h-5 text-white" />
           <div>
             <p className="text-sm font-bold text-white">Mark as Delivered</p>
-            <p className="text-[11px] text-emerald-100">{orderNumber}</p>
+            <p className="text-xs text-emerald-100">{orderNumber}</p>
           </div>
         </div>
         <div className="p-6 space-y-4">
@@ -152,7 +152,7 @@ export default function DispatchModal({ orderId, orderNumber, onClose, onDispatc
             <Truck className="w-5 h-5 text-white" />
             <div>
               <p className="text-sm font-bold text-white">Send Tracking to Customer</p>
-              <p className="text-[11px] text-emerald-100">{orderNumber}</p>
+              <p className="text-xs text-emerald-100">{orderNumber}</p>
             </div>
           </div>
           {stage !== 'processing' && (

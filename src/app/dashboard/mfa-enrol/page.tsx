@@ -67,7 +67,7 @@ export default function MfaEnrolPage() {
         setLoading(false);
       } else {
         // Update NextAuth session state
-        await update({ mfaEnabled: true, mfaVerified: true, mfaSecret: secret });
+        await update({ mfaVerified: true }); // mfaEnabled is re-read from the database
         setSuccess(`Two-factor authentication is now active.`);
         setLoading(false);
 
@@ -87,7 +87,7 @@ export default function MfaEnrolPage() {
     }
   };
 
-  const isEnrolled = Boolean((session?.user as any)?.mfaSecret || ((session?.user as any)?.mfaEnabled && (session?.user as any)?.mfaSecret));
+  const isEnrolled = Boolean((session?.user as any)?.mfaEnabled);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 font-sans">
@@ -102,11 +102,11 @@ export default function MfaEnrolPage() {
       )}
       <div className="p-8 rounded-3xl bg-white border shadow-sm flex items-center justify-between gap-4" style={{ borderColor: '#e2e8f0' }}>
         <div className="flex items-center gap-4">
-          <div className="p-3 rounded-2xl shrink-0" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
-            <Lock className="w-8 h-8" style={{ color: '#4C3AE3' }} />
+          <div className="p-3 rounded-2xl shrink-0" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
+            <Lock className="w-8 h-8" style={{ color: '#6B0DD6' }} />
           </div>
           <div>
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Two-Factor Authentication Setup</h1>
+            <h1 className="text-2xl font-extrabold text-ink">Two-step verification</h1>
             <p className="text-xs font-mono" style={{ color: '#64748b' }}>Secure your account with an authenticator app</p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function MfaEnrolPage() {
           href={targetDashboard}
           prefetch={false}
           className="px-4 py-2 font-bold text-xs rounded-xl shadow-sm transition-all inline-flex items-center gap-1.5 shrink-0"
-          style={{ background: '#4C3AE3', color: '#fff' }}
+          style={{ background: '#8110FF', color: '#fff' }}
         >
           <span>Open {portalName}</span>
           <ArrowRight className="w-3.5 h-3.5" />
@@ -126,11 +126,11 @@ export default function MfaEnrolPage() {
         <div className="flex items-center justify-between border-b pb-4" style={{ borderColor: '#f1f5f9' }}>
           <div>
             <div className="text-sm font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
-              <ShieldCheck className="w-4 h-4" style={{ color: '#4C3AE3' }} /> Account Security Status
+              <ShieldCheck className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Account Security Status
             </div>
             <div className="text-xs mt-0.5 font-mono" style={{ color: '#64748b' }}>Account: {session?.user?.email}</div>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-bold font-mono border" style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}>
+          <span className="px-3 py-1 rounded-full text-xs font-bold font-mono border" style={{ background: '#F7F1FF', color: '#6B0DD6', borderColor: '#DCC2FC' }}>
             Role: {userRole}
           </span>
         </div>
@@ -163,7 +163,7 @@ export default function MfaEnrolPage() {
                 href={targetDashboard}
                 prefetch={false}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all"
-                style={{ background: '#4C3AE3', color: '#fff' }}
+                style={{ background: '#8110FF', color: '#fff' }}
               >
                 <span>Launch {portalName} Now</span>
                 <ArrowRight className="w-4 h-4" />
@@ -183,7 +183,7 @@ export default function MfaEnrolPage() {
                 Your account is protected with Two-Factor Authentication. Re-configuration is locked to prevent unauthorized tampering.
               </p>
             </div>
-            <div className="inline-block px-3.5 py-1 rounded-full text-[11px] font-mono font-bold border" style={{ background: '#dcfce7', color: '#166534', borderColor: '#bbf7d0' }}>
+            <div className="inline-block px-3.5 py-1 rounded-full text-xs font-mono font-bold border" style={{ background: '#dcfce7', color: '#166534', borderColor: '#bbf7d0' }}>
               Status: Enrollment Locked
             </div>
 
@@ -192,7 +192,7 @@ export default function MfaEnrolPage() {
                 href={targetDashboard}
                 prefetch={false}
                 className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl font-bold text-xs shadow-md transition-all"
-                style={{ background: '#4C3AE3', color: '#fff' }}
+                style={{ background: '#8110FF', color: '#fff' }}
               >
                 <span>Proceed to {portalName}</span>
                 <ArrowRight className="w-4 h-4" />
@@ -204,7 +204,7 @@ export default function MfaEnrolPage() {
             <p className="text-xs max-w-md mx-auto leading-relaxed" style={{ color: '#64748b' }}>
               Secure your account using Google Authenticator, Microsoft Authenticator, or Authy. Click below to generate your 2FA setup QR Code.
             </p>
-            <Button onClick={handleStartSetup} isLoading={loading} style={{ background: '#4C3AE3', color: '#fff' }}>
+            <Button onClick={handleStartSetup} isLoading={loading} style={{ background: '#8110FF', color: '#fff' }}>
               Generate 2FA Setup QR Code
             </Button>
           </div>
@@ -215,14 +215,14 @@ export default function MfaEnrolPage() {
                 <img src={qrCodeUrl} alt="MFA QR Code" className="w-36 h-36" />
               </div>
               <div className="space-y-2 text-xs">
-                <div className="font-bold uppercase tracking-wider text-[11px]" style={{ color: '#4C3AE3' }}>
+                <div className="font-bold uppercase tracking-wider text-xs" style={{ color: '#6B0DD6' }}>
                   Step 1: Scan with Authenticator App
                 </div>
                 <p className="leading-relaxed" style={{ color: '#64748b' }}>
                   Scan this QR code using Google Authenticator or Microsoft Authenticator app on your phone.
                 </p>
-                <div className="pt-1 font-mono text-[11px]" style={{ color: '#475569' }}>
-                  Secret Key: <span className="bg-white px-2 py-0.5 rounded border font-bold select-all" style={{ color: '#4C3AE3', borderColor: '#e2e8f0' }}>{secret}</span>
+                <div className="pt-1 font-mono text-xs" style={{ color: '#475569' }}>
+                  Secret Key: <span className="bg-white px-2 py-0.5 rounded border font-bold select-all" style={{ color: '#6B0DD6', borderColor: '#e2e8f0' }}>{secret}</span>
                 </div>
               </div>
             </div>
@@ -237,7 +237,7 @@ export default function MfaEnrolPage() {
                 placeholder="e.g. 123456"
               />
 
-              <Button type="submit" variant="success" className="w-full" isLoading={loading} style={{ background: '#4C3AE3', color: '#fff' }}>
+              <Button type="submit" variant="success" className="w-full" isLoading={loading} style={{ background: '#8110FF', color: '#fff' }}>
                 Verify &amp; Complete Setup
               </Button>
             </form>

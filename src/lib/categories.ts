@@ -33,13 +33,14 @@ export function getDefaultCategoryTree(): CategoryItem[] {
   ];
 }
 
-/** Bootstraps the default category tree by slug (the actual unique key), without disturbing any categories added since. */
+/**
+ * Seeds the default category tree into an empty table only. Seeding every missing
+ * default slug re-inserted categories the owner had renamed or deleted, which then
+ * collided on id or parent and broke every category read.
+ */
 async function ensureSeeded() {
-  const defaults = getDefaultCategoryTree();
-  const existing = await prisma.category.findMany({ where: { slug: { in: defaults.map((c) => c.slug) } }, select: { slug: true } });
-  const existingSlugs = new Set(existing.map((r) => r.slug));
-  const missing = defaults.filter((c) => !existingSlugs.has(c.slug));
-  if (missing.length === 0) return;
+  if ((await prisma.category.count()) > 0) return;
+  const missing = getDefaultCategoryTree();
   // Parents must be created before children reference them via parentId FK.
   const parents = missing.filter((c) => !c.parentId);
   const children = missing.filter((c) => c.parentId);
@@ -57,16 +58,28 @@ function slugify(name: string): string {
   return name.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
 }
 
+/** Slugs are unique: "Accessories" under two parents becomes accessories, then accessories-2. */
+async function uniqueSlug(name: string): Promise<string> {
+  const base = slugify(name) || 'category';
+  const rows = await prisma.category.findMany({ where: { slug: { startsWith: base } }, select: { slug: true } });
+  const taken = new Set(rows.map((r) => r.slug));
+  if (!taken.has(base)) return base;
+  let n = 2;
+  while (taken.has(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
 export async function createCategory(input: { name: string; parentId?: string | null; description?: string }): Promise<CategoryItem> {
   const id = `cat_${Date.now()}`;
   const row = await prisma.category.create({
-    data: { id, name: input.name.trim(), slug: slugify(input.name), parentId: input.parentId || null, description: input.description || '' },
+    data: { id, name: input.name.trim(), slug: await uniqueSlug(input.name), parentId: input.parentId || null, description: input.description || '' },
   });
   return { id: row.id, name: row.name, slug: row.slug, parentId: row.parentId, description: row.description ?? undefined };
 }
 
 export async function updateCategory(id: string, input: { name: string; description?: string }): Promise<CategoryItem> {
-  const data: any = { name: input.name.trim(), slug: slugify(input.name) };
+  // The slug stays as created: it is the stable key (shop links), so a rename doesn't move it.
+  const data: any = { name: input.name.trim() };
   if (input.description !== undefined) data.description = input.description;
   const row = await prisma.category.update({ where: { id }, data });
   return { id: row.id, name: row.name, slug: row.slug, parentId: row.parentId, description: row.description ?? undefined };

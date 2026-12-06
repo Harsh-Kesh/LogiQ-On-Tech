@@ -70,10 +70,15 @@ export async function POST(req: Request, { params }: { params: { id: string } })
     }
   }
 
+  // Only mark the invoice SENT if at least one email actually went out.
+  const delivered = results.filter((r) => r.success).map((r) => r.to);
+  if (delivered.length === 0) {
+    return NextResponse.json({ error: 'The invoice email could not be sent, so the invoice stays unsent. Try again.', results }, { status: 502 });
+  }
   const rec = await updateCustomerInvoice(current.id, {
     status: 'SENT',
     sentAt: new Date().toISOString(),
-    customerEmail: recipients.join(', '),
+    customerEmail: delivered.join(', '),
   });
 
   await logAuditEvent({

@@ -1,15 +1,16 @@
-// Demo-only: force an order through the match/bill/dispatch/warranty pipeline.
-// Handles orders stuck at MATCH_EXCEPTION, MATCHED, or INVOICE_RECEIVED.
-// Creates a matching supplier invoice if one doesn't exist, then re-runs
-// the three-way match which will pass (amounts always match in force mode).
+// Owner override for orders stuck at MATCH_EXCEPTION, MATCHED or INVOICE_RECEIVED.
+// Accepts the supplier invoice as it is (the amount is never rewritten), then runs the
+// remaining steps: match → bill → dispatch (dispatch only if tracking is already known).
+// With no supplier invoice on file it records a placeholder at the PO (cost) total.
 
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { advanceAfterInvoice } from '@/lib/dispatch';
+import { computeSupplierPoTotal } from '@/lib/po-total';
 
-const ELIGIBLE = new Set(['MATCH_EXCEPTION', 'MATCHED', 'INVOICE_RECEIVED', 'BILL_CREATED']);
+const ELIGIBLE = new Set(['MATCH_EXCEPTION', 'MATCHED', 'INVOICE_RECEIVED']);
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -17,12 +18,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const { storefrontOrderId } = await req.json();
-  if (!storefrontOrderId) {
+  const { storefrontOrderId } = await req.json().catch(() => ({}));
+  if (typeof storefrontOrderId !== 'string' || !storefrontOrderId) {
     return NextResponse.json({ error: 'storefrontOrderId required' }, { status: 400 });
   }
 
-  const sfOrder = await prisma.storefrontOrder.findUnique({ where: { id: storefrontOrderId } });
+  const sfOrder = await prisma.storefrontOrder.findUnique({ where: { id: storefrontOrderId }, include: { items: true } });
   if (!sfOrder) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
   if (!ELIGIBLE.has(sfOrder.status)) {
@@ -44,25 +45,21 @@ export async function POST(req: Request) {
   });
 
   if (!suppInv) {
+    const po = await computeSupplierPoTotal(
+      sfOrder.items.map((i) => ({ itemCode: i.itemCode, quantity: i.quantity, taxPercent: i.taxPercent }))
+    );
     suppInv = await prisma.supplierInvoice.create({
       data: {
-        vendorInvoiceNumber: `FORCE-MATCH-INV-${Date.now()}`,
+        vendorInvoiceNumber: `OVERRIDE-${sfOrder.orderNumber}`,
         invoiceDate: new Date(),
         dueDate: new Date(Date.now() + 30 * 86_400_000),
-        vendorName: 'Demo Supplier (force-matched)',
+        vendorName: 'Supplier (owner override, no invoice on file)',
         linkedPoNumber: sfOrder.myobPoNumber || sfOrder.orderNumber,
         currency: 'AUD',
-        invoiceAmount: sfOrder.totalAmount, // exact match guarantees pass
+        invoiceAmount: po.total,
         status: 'SUBMITTED',
       },
     });
-  } else if (Number(suppInv.invoiceAmount) !== Number(sfOrder.totalAmount)) {
-    // Adjust the existing invoice to match exactly so the 3-way passes
-    await prisma.supplierInvoice.update({
-      where: { id: suppInv.id },
-      data: { invoiceAmount: sfOrder.totalAmount, status: 'SUBMITTED' },
-    });
-    suppInv = { ...suppInv, invoiceAmount: sfOrder.totalAmount };
   }
 
   // Reset order to INVOICE_RECEIVED so runThreeWayMatch can progress it cleanly
@@ -78,7 +75,7 @@ export async function POST(req: Request) {
 
   // "Force Through" runs every remaining step at once: match → bill → dispatch
   // (dispatch only if a tracking number is already on the order).
-  const matchResult = await advanceAfterInvoice(storefrontOrderId, suppInv.id);
+  const matchResult = await advanceAfterInvoice(storefrontOrderId, suppInv.id, { force: true });
 
   const updatedOrder = await prisma.storefrontOrder.findUnique({ where: { id: storefrontOrderId } });
 

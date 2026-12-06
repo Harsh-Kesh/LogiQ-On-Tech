@@ -1,6 +1,6 @@
 import { prisma } from './prisma';
 import { nextDocumentNumber } from './document-sequences';
-import { loadPurchaseOrders, updatePurchaseOrder } from './purchase-orders';
+import { loadPurchaseOrders } from './purchase-orders';
 
 // A claim represents ONE physical shipment: several dispatch notes from the SAME
 // warehouse, consolidated onto one truck under one tracking/consignment number, with
@@ -215,23 +215,34 @@ export async function isDnAlreadyClaimed(dispatchNumber: string): Promise<boolea
 }
 
 export async function approveTransportCost(id: string, approvedBy: string): Promise<TransportCost | null> {
-  const row = await prisma.transportCost.findUnique({ where: { id }, include: TC_INCLUDE });
-  if (!row || row.status !== 'PENDING_APPROVAL') return null;
+  // Claim the approval first (only one request can move it off PENDING_APPROVAL), so a
+  // double click or two tabs can't add the same freight to the POs twice.
+  // The claim and the PO updates share one transaction: if any PO update fails, the
+  // claim rolls back to PENDING_APPROVAL and can be approved again.
+  const row = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.transportCost.updateMany({
+      where: { id, status: 'PENDING_APPROVAL' },
+      data: { status: 'APPROVED', approvedBy, approvedAt: new Date() },
+    });
+    if (claimed.count === 0) return null;
+    const cost = await tx.transportCost.findUnique({ where: { id }, include: TC_INCLUDE });
+    if (!cost) return null;
 
-  for (const alloc of row.allocations) {
-    const po = (await loadPurchaseOrders()).find((p) => p.poNumber === alloc.poNumber);
-    if (!po) continue;
-    const newTransportCost = Math.round(((po.transportCost || 0) + Number(alloc.allocatedAmount)) * 100) / 100;
-    const newTotal = Math.round((po.subtotal + po.taxTotal + newTransportCost) * 100) / 100;
-    await updatePurchaseOrder(po.id, { transportCost: newTransportCost, totalValue: newTotal });
-  }
-
-  const updated = await prisma.transportCost.update({
-    where: { id },
-    data: { status: 'APPROVED', approvedBy, approvedAt: new Date() },
-    include: TC_INCLUDE,
+    // Sum per PO first: two allocations to one PO must both land.
+    const addByPo = new Map<string, number>();
+    for (const alloc of cost.allocations) addByPo.set(alloc.poNumber, (addByPo.get(alloc.poNumber) || 0) + Number(alloc.allocatedAmount));
+    const pos = await tx.purchaseOrder.findMany({
+      where: { poNumber: { in: [...addByPo.keys()] } },
+      select: { id: true, poNumber: true, subtotal: true, taxTotal: true, transportCost: true },
+    });
+    for (const po of pos) {
+      const newTransportCost = Math.round((Number(po.transportCost ?? 0) + (addByPo.get(po.poNumber) || 0)) * 100) / 100;
+      const newTotal = Math.round((Number(po.subtotal) + Number(po.taxTotal) + newTransportCost) * 100) / 100;
+      await tx.purchaseOrder.update({ where: { id: po.id }, data: { transportCost: newTransportCost, totalValue: newTotal } });
+    }
+    return cost;
   });
-  return toTransportCost(updated);
+  return row ? toTransportCost(row) : null;
 }
 
 export async function rejectTransportCost(id: string, approvedBy: string, reason?: string): Promise<TransportCost | null> {

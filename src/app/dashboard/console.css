@@ -1,0 +1,89 @@
+/* Logiqon console (dashboard, vendor portal, auth) — see docs/design-system.md "Console".
+   Scoped to .lq-app so the public site (.lq) and its styles are untouched. */
+
+.lq-app {
+  --lqa-bg: #f6f5fa;
+  --lqa-line: #e6e4ee;
+  --lqa-sidebar-w: 264px;
+  --lq-grad: linear-gradient(100deg, #8110ff, #5770ff 55%, #0bb5cc);
+  font-family: var(--ff-body), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #0f172a;
+  background: var(--lqa-bg);
+}
+
+.lq-app h1,
+.lq-app h2,
+.lq-app h3,
+.lq-app h4 {
+  font-family: var(--ff-heading), var(--ff-body), system-ui, sans-serif;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+/* Readability floor: the client asked for larger text. 12px → 13px inside the console only. */
+.lq-app .text-xs {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+/* Visible keyboard focus everywhere (WCAG 2.4.7), never on mouse click. */
+.lq-app :focus-visible {
+  outline: 2px solid #8110ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.lq-app .lqa-sidebar :focus-visible {
+  outline-color: #33e7f5;
+}
+
+.lq-app ::selection {
+  background: #dcc2fc;
+}
+
+/* Tabular figures for money, counts and dates in tables. */
+.lq-app table td,
+.lq-app .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thin scrollbars. */
+.lq-app .lqa-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.lq-app .lqa-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.lq-app .lqa-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+}
+
+/* Sidebar backdrop: ink with a faint violet/cyan glow, echoing the site's dark sections. */
+.lq-app .lqa-sidebar {
+  background:
+    radial-gradient(120% 60% at 0% 0%, rgba(129, 16, 255, 0.22), transparent 60%),
+    radial-gradient(90% 50% at 100% 100%, rgba(11, 181, 204, 0.12), transparent 60%),
+    #0b0a12;
+}
+
+.lq-app .lqa-grad-text {
+  background: var(--lq-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-app *,
+  .lq-app *::before,
+  .lq-app *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+  .lq-app .animate-spin {
+    animation-duration: 1s !important;
+  }
+}

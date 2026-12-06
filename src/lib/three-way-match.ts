@@ -21,7 +21,8 @@ export interface ThreeWayMatchResult {
 
 export async function runThreeWayMatch(
   storefrontOrderId: string,
-  supplierInvoiceId: string
+  supplierInvoiceId: string,
+  opts: { force?: boolean } = {}
 ): Promise<ThreeWayMatchResult> {
   const [sfOrder, suppInv] = await Promise.all([
     prisma.storefrontOrder.findUniqueOrThrow({
@@ -44,9 +45,13 @@ export async function runThreeWayMatch(
   const invTotal = Number(suppInv.invoiceAmount);
   const variance = invTotal - poTotal;
   const variancePct = poTotal > 0 ? Math.abs(variance) / poTotal : 1;
-  const matched = variancePct <= TOLERANCE_PCT;
+  const withinTolerance = variancePct <= TOLERANCE_PCT;
+  // Owner override ("Override Match"): accept the supplier invoice as is. The invoice amount is never rewritten.
+  const matched = withinTolerance || !!opts.force;
 
-  const notes = matched
+  const notes = !withinTolerance && opts.force
+    ? `Owner override: PO total AUD ${poTotal.toFixed(2)}, Invoice total AUD ${invTotal.toFixed(2)}, variance ${(variancePct * 100).toFixed(2)}% accepted`
+    : matched
     ? `Auto-matched: PO total AUD ${poTotal.toFixed(2)}, Invoice total AUD ${invTotal.toFixed(2)}, variance ${(variancePct * 100).toFixed(2)}%`
     : `EXCEPTION: PO total AUD ${poTotal.toFixed(2)}, Invoice total AUD ${invTotal.toFixed(2)}, variance ${(variancePct * 100).toFixed(2)}% exceeds ±2% threshold`;
 
@@ -130,6 +135,12 @@ export async function createSupplierBill(
 
   if (sfOrder.status !== 'MATCHED') {
     throw new Error(`Order must be MATCHED to create a supplier bill (current: ${sfOrder.status})`);
+  }
+
+  // Already billed (e.g. an override after a bill was booked): reuse it, never book a second MYOB bill.
+  if (sfOrder.myobBillGuid && sfOrder.myobBillNumber) {
+    await prisma.storefrontOrder.update({ where: { id: storefrontOrderId }, data: { status: 'BILL_CREATED' } });
+    return { billNumber: sfOrder.myobBillNumber };
   }
 
   const firstItem = sfOrder.items[0];

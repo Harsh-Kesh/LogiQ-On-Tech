@@ -58,7 +58,7 @@ function emailListError(v: string, max: number, required: boolean): string | nul
 
 /** Red border for the raw <input>/<textarea> elements that don't take an `error` prop. */
 const errCls = (msg?: string) => (msg ? ' !border-rose-400' : '');
-const FieldErr = ({ msg }: { msg?: string }) => (msg ? <p className="text-[11px] text-rose-600 font-semibold mt-1">{msg}</p> : null);
+const FieldErr = ({ msg }: { msg?: string }) => (msg ? <p className="text-xs text-rose-600 font-semibold mt-1">{msg}</p> : null);
 
 function StatusPill({ status }: { status: string }) {
   const s = status.toUpperCase();
@@ -66,7 +66,7 @@ function StatusPill({ status }: { status: string }) {
   const WARNING = { color: '#854d0e', bg: '#fefce8', border: '#fde68a' };
   const DANGER = { color: '#991b1b', bg: '#fef2f2', border: '#fecaca' };
   const NEUTRAL = { color: '#71717a', bg: '#fafafa', border: '#e4e4e7' };
-  const INFO = { color: '#4C3AE3', bg: '#EEF0FE', border: '#D9D4FB' };
+  const INFO = { color: '#6B0DD6', bg: '#F7F1FF', border: '#DCC2FC' };
   const map: Record<string, { color: string; bg: string; border: string }> = {
     DRAFT: NEUTRAL,
     CONFIRMED: INFO,
@@ -102,7 +102,7 @@ function StatusPill({ status }: { status: string }) {
   const c = map[s] || NEUTRAL;
   return (
     <span
-      className="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+      className="px-2 py-0.5 rounded-full text-[11px] font-bold border"
       style={{ background: c.bg, color: c.color, borderColor: c.border }}
     >
       {s.replace(/_/g, ' ')}
@@ -1165,7 +1165,7 @@ export default function B2BOwnerOrdersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold flex items-center gap-2" style={{ color: '#0f172a' }}>
-          <ClipboardList className="w-6 h-6" style={{ color: '#4C3AE3' }} /> Order Management
+          <ClipboardList className="w-6 h-6" style={{ color: '#6B0DD6' }} /> Order Management
         </h1>
         <p className="text-xs mt-1" style={{ color: '#64748b' }}>
           Sales Order → Allocation → Dispatch → Invoice → Payment. Purchase Order → Vendor Invoice → Vendor Payment.
@@ -1180,7 +1180,7 @@ export default function B2BOwnerOrdersPage() {
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              style={active ? { background: '#4C3AE3', color: '#fff' } : {}}
+              style={active ? { background: '#8110FF', color: '#fff' } : {}}
               className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all whitespace-nowrap ${
                 active ? 'shadow-sm' : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
               }`}
@@ -1188,7 +1188,7 @@ export default function B2BOwnerOrdersPage() {
               <Icon className="w-3.5 h-3.5" />
               {t.label}
               {typeof t.count === 'number' && (
-                <span className={`text-[10px] font-mono px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>{t.count}</span>
+                <span className={`text-[11px] font-mono px-1.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'}`}>{t.count}</span>
               )}
             </button>
           );
@@ -1201,7 +1201,7 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Sales Order List & Status</h2>
-              <p className="text-[11px] text-slate-500">Customer, PO reference, items, quantities, delivery date and lifecycle status.</p>
+              <p className="text-xs text-slate-500">Customer, PO reference, items, quantities, delivery date and lifecycle status.</p>
             </div>
             <Button onClick={() => setIsSoModalOpen(true)} variant="primary" leftIcon={<Plus className="w-4 h-4" />}>Create Sales Order</Button>
           </div>
@@ -1214,7 +1214,7 @@ export default function B2BOwnerOrdersPage() {
                   placeholder="Search Sales Order No., Customer, PO Ref..."
                   value={soSearch}
                   onChange={(e) => setSoSearch(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#4C3AE3] text-slate-900"
+                  className="w-full pl-10 pr-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#6B0DD6] text-slate-900"
                 />
               </div>
               <Select
@@ -1241,7 +1241,7 @@ export default function B2BOwnerOrdersPage() {
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">SO No.</th>
                   <th className="py-3 px-4 text-left font-bold">Customer / PO</th>
@@ -1266,18 +1266,18 @@ export default function B2BOwnerOrdersPage() {
                   const nextAction: { label: string; action?: () => void; style: string; confirm?: string } = (() => {
                     switch (s.status) {
                       case 'DRAFT':
-                        return { label: 'Confirm Order', action: () => advanceSoStatus(s, 'CONFIRMED'), style: 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]' };
+                        return { label: 'Confirm Order', action: () => advanceSoStatus(s, 'CONFIRMED'), style: 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]' };
                       case 'CONFIRMED':
                       case 'STOCK_CHECK':
                         return { label: 'Allocate Stock', action: () => openAllocationModal(s), style: 'bg-teal-50 text-teal-700 border-teal-200' };
                       case 'PARTIALLY_ALLOCATED':
                         return { label: 'Allocate Remaining', action: () => openAllocationModal(s), style: 'bg-amber-50 text-amber-700 border-amber-200' };
                       case 'ALLOCATED':
-                        return { label: 'Create Dispatch Note', action: () => setCreateDnModalSo(s), style: 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]' };
+                        return { label: 'Create Dispatch Note', action: () => setCreateDnModalSo(s), style: 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]' };
                       case 'PARTIALLY_DISPATCHED': {
                         const uncovered = getUncoveredWarehouses(s);
                         return uncovered.length > 0
-                          ? { label: `Create Dispatch Note (${uncovered.length} warehouse${uncovered.length === 1 ? '' : 's'} left)`, action: () => setCreateDnModalSo(s), style: 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]' }
+                          ? { label: `Create Dispatch Note (${uncovered.length} warehouse${uncovered.length === 1 ? '' : 's'} left)`, action: () => setCreateDnModalSo(s), style: 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]' }
                           : { label: 'Awaiting Warehouse', style: 'bg-slate-50 text-slate-500 border-slate-200' };
                       }
                       case 'READY_FOR_DISPATCH':
@@ -1287,11 +1287,11 @@ export default function B2BOwnerOrdersPage() {
                       case 'DELIVERED':
                         return { label: 'Create Invoice', action: () => { populateCiFromSo(s.salesOrderNumber); setIsCiModalOpen(true); }, style: 'bg-sky-50 text-sky-700 border-sky-200' };
                       case 'INVOICED':
-                        return { label: 'Go to Invoice', action: () => setTab('invoice'), style: 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]' };
+                        return { label: 'Go to Invoice', action: () => setTab('invoice'), style: 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]' };
                       case 'PARTIALLY_PAID':
                         return { label: 'Go to Payment', action: () => setTab('invoice'), style: 'bg-orange-50 text-orange-700 border-orange-200' };
                       case 'PAID':
-                        return { label: 'Mark Complete', action: () => advanceSoStatus(s, 'COMPLETED'), style: 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]', confirm: `Mark ${s.salesOrderNumber} as complete? This cannot be undone.` };
+                        return { label: 'Mark Complete', action: () => advanceSoStatus(s, 'COMPLETED'), style: 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]', confirm: `Mark ${s.salesOrderNumber} as complete? This cannot be undone.` };
                       case 'COMPLETED':
                         return { label: 'Done', style: 'bg-[#f0fdf4] text-[#166534] border-[#bbf7d0]' };
                       case 'CANCELLED':
@@ -1303,21 +1303,21 @@ export default function B2BOwnerOrdersPage() {
                   return (
                     <tr key={s.id} className="hover:bg-slate-50/80">
                       <td className="py-3 px-4">
-                        <div className="font-mono font-bold text-[#4C3AE3]">{s.salesOrderNumber}</div>
+                        <div className="font-mono font-bold text-[#6B0DD6]">{s.salesOrderNumber}</div>
                         {s.source === 'ONLINE_STORE' && (
-                          <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                          <span className="inline-flex items-center gap-1 mt-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                             🛒 Online Store
                           </span>
                         )}
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-900">{s.customerName}</div>
-                        <div className="text-[10px] font-mono text-slate-500">{s.customerPoReference || '—'}</div>
+                        <div className="text-[11px] font-mono text-slate-500">{s.customerPoReference || '—'}</div>
                       </td>
                       <td className="py-3 px-4">
                         {s.lines.map((l: any) => (
-                          <div key={l.id} className="text-[11px]">
-                            <span className="font-mono text-[#4C3AE3] font-bold">{l.itemCode}</span> × {l.quantity}
+                          <div key={l.id} className="text-xs">
+                            <span className="font-mono text-[#6B0DD6] font-bold">{l.itemCode}</span> × {l.quantity}
                           </div>
                         ))}
                       </td>
@@ -1328,11 +1328,11 @@ export default function B2BOwnerOrdersPage() {
                           <button onClick={() => {
                             if (nextAction.confirm) { if (!window.confirm(nextAction.confirm)) return; }
                             nextAction.action!();
-                          }} className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-all hover:opacity-80 ${nextAction.style}`}>
+                          }} className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all hover:opacity-80 ${nextAction.style}`}>
                             {nextAction.label} →
                           </button>
                         ) : (
-                          <span className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border ${nextAction.style}`}>{nextAction.label}</span>
+                          <span className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border ${nextAction.style}`}>{nextAction.label}</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -1341,17 +1341,17 @@ export default function B2BOwnerOrdersPage() {
                             value=""
                             onChange={(e) => e.target.value && advanceSoStatus(s, e.target.value)}
                             options={[{ value: '', label: '— next status —' }, ...allowed.map((v) => ({ value: v, label: v.replace(/_/g, ' ') }))]}
-                            className="text-[11px] w-36"
+                            className="text-xs w-36"
                           />
                         ) : (
-                          <span className="text-[10px] text-slate-400 italic">No further status</span>
+                          <span className="text-[11px] text-slate-400 italic">No further status</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-center">
                         <button
                           onClick={() => setViewSoModal(s)}
                           title="View full order details"
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-[#4C3AE3] hover:bg-[#EEF0FE] transition-colors"
+                          className="p-1.5 rounded-lg text-slate-500 hover:text-[#6B0DD6] hover:bg-[#F7F1FF] transition-colors"
                         >
                           <Eye className="w-3.5 h-3.5" />
                         </button>
@@ -1374,35 +1374,35 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Dispatch Note List & Status Tracking</h2>
-              <p className="text-[11px] text-slate-500">Track fulfilment from allocation through to delivery. Status updates cascade automatically to the Sales Order.</p>
+              <p className="text-xs text-slate-500">Track fulfilment from allocation through to delivery. Status updates cascade automatically to the Sales Order.</p>
             </div>
-            <Link href="/dashboard/warehouse/dispatch-notes" className="text-xs font-bold text-[#4C3AE3] hover:underline flex items-center gap-1">
+            <Link href="/dashboard/warehouse/dispatch-notes" className="text-xs font-bold text-[#6B0DD6] hover:underline flex items-center gap-1">
               Open full warehouse view <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl bg-white border border-slate-200">
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Total</div>
+              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Total</div>
               <div className="text-xl font-black text-slate-900">{dispatchNotes.length}</div>
             </div>
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
-              <div className="text-[10px] font-mono font-bold text-amber-700 uppercase">In Picking/Packing</div>
+              <div className="text-[11px] font-mono font-bold text-amber-700 uppercase">In Picking/Packing</div>
               <div className="text-xl font-black text-amber-900">{dispatchNotes.filter((d) => ['PICKING', 'PICKED', 'PACKING', 'PACKED'].includes(d.status)).length}</div>
             </div>
-            <div className="p-3 rounded-xl" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
-              <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#4C3AE3' }}>Dispatched / In Transit</div>
-              <div className="text-xl font-black" style={{ color: '#4C3AE3' }}>{dispatchNotes.filter((d) => ['DISPATCHED', 'IN_TRANSIT', 'READY_FOR_DISPATCH'].includes(d.status)).length}</div>
+            <div className="p-3 rounded-xl" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
+              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Dispatched / In Transit</div>
+              <div className="text-xl font-black" style={{ color: '#6B0DD6' }}>{dispatchNotes.filter((d) => ['DISPATCHED', 'IN_TRANSIT', 'READY_FOR_DISPATCH'].includes(d.status)).length}</div>
             </div>
             <div className="p-3 rounded-xl" style={{ background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
-              <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Delivered</div>
+              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Delivered</div>
               <div className="text-xl font-black" style={{ color: '#166534' }}>{dispatchNotes.filter((d) => d.status === 'DELIVERED').length}</div>
             </div>
           </div>
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Dispatch No.</th>
                   <th className="py-3 px-4 text-left font-bold">Sales Order</th>
@@ -1418,13 +1418,13 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {dispatchNotes.map((d) => (
                   <tr key={d.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">{d.dispatchNumber}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{d.dispatchNumber}</td>
                     <td className="py-3 px-4 font-mono font-bold text-slate-800">{d.salesOrderNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{d.customerName}</td>
-                    <td className="py-3 px-4 text-[11px] font-mono text-slate-600">{d.warehouseCode}</td>
+                    <td className="py-3 px-4 text-xs font-mono text-slate-600">{d.warehouseCode}</td>
                     <td className="py-3 px-4">
                       {d.lines?.map((l: any, i: number) => (
-                        <div key={i}><span className="font-mono text-[#4C3AE3] font-bold text-[11px]">{l.itemCode}</span> · {l.itemName}</div>
+                        <div key={i}><span className="font-mono text-[#6B0DD6] font-bold text-xs">{l.itemCode}</span> · {l.itemName}</div>
                       ))}
                     </td>
                     <td className="py-3 px-4 text-right font-mono font-bold">
@@ -1432,7 +1432,7 @@ export default function B2BOwnerOrdersPage() {
                     </td>
                     <td className="py-3 px-4"><StatusPill status={d.status} /></td>
                     <td className="py-3 px-4">
-                      <div className="text-[11px] text-slate-700">{d.carrier || '—'}</div>
+                      <div className="text-xs text-slate-700">{d.carrier || '—'}</div>
                     </td>
                     <td className="py-3 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">
@@ -1440,7 +1440,7 @@ export default function B2BOwnerOrdersPage() {
                           <Button
                             size="sm"
                             variant="primary"
-                            className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                            className="bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm px-2.5 py-1"
                             onClick={() => openDeliveryModal(d)}
                             leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
                           >
@@ -1451,7 +1451,7 @@ export default function B2BOwnerOrdersPage() {
                           <Button
                             size="sm"
                             variant="secondary"
-                            className="bg-[#EEF0FE] hover:bg-[#dbeafe] text-[#4C3AE3] border border-[#D9D4FB] font-bold text-[11px] shadow-sm px-2.5 py-1"
+                            className="bg-[#F7F1FF] hover:bg-[#EEE2FE] text-[#6B0DD6] border border-[#DCC2FC] font-bold text-xs shadow-sm px-2.5 py-1"
                             onClick={() => openDeliveryModal(d)}
                             leftIcon={<Paperclip className="w-3.5 h-3.5" />}
                           >
@@ -1462,7 +1462,7 @@ export default function B2BOwnerOrdersPage() {
                           <div className="flex items-center gap-1">
                             <button
                               onClick={() => setPodViewerDn(d)}
-                              className="p-1.5 rounded-lg bg-[#EEF0FE] text-[#4C3AE3] hover:bg-[#dbeafe] border border-[#D9D4FB]"
+                              className="p-1.5 rounded-lg bg-[#F7F1FF] text-[#6B0DD6] hover:bg-[#EEE2FE] border border-[#DCC2FC]"
                               title="View Proof of Delivery (POD) Document"
                               aria-label="View POD"
                             >
@@ -1478,7 +1478,7 @@ export default function B2BOwnerOrdersPage() {
                             </button>
                           </div>
                         )}
-                        <button onClick={() => window.open(`/api/dispatch-notes/${d.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-600 hover:text-[#4C3AE3]" title="Print dispatch note">
+                        <button onClick={() => window.open(`/api/dispatch-notes/${d.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-600 hover:text-[#6B0DD6]" title="Print dispatch note">
                           <Printer className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1500,7 +1500,7 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Sales Invoices</h2>
-              <p className="text-[11px] text-slate-500">Generate, approve, email PDF Sales Invoices, and track Sent, Viewed, Overdue, and Paid lifecycle.</p>
+              <p className="text-xs text-slate-500">Generate, approve, email PDF Sales Invoices, and track Sent, Viewed, Overdue, and Paid lifecycle.</p>
             </div>
             <Button onClick={() => setIsCiModalOpen(true)} variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
               Create Sales Invoice
@@ -1510,23 +1510,23 @@ export default function B2BOwnerOrdersPage() {
           {/* Metric Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div className="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Total Invoices</div>
+              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Total Invoices</div>
               <div className="text-lg font-black text-slate-900 mt-0.5">{customerInvoices.length}</div>
             </div>
-            <div className="p-3 rounded-2xl" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #D9D4FB' }}>
-              <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#4C3AE3' }}>Draft / Approved</div>
-              <div className="text-lg font-black mt-0.5" style={{ color: '#4C3AE3' }}>{customerInvoices.filter((c) => ['DRAFT', 'APPROVED'].includes(c.status)).length}</div>
+            <div className="p-3 rounded-2xl" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #DCC2FC' }}>
+              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Draft / Approved</div>
+              <div className="text-lg font-black mt-0.5" style={{ color: '#6B0DD6' }}>{customerInvoices.filter((c) => ['DRAFT', 'APPROVED'].includes(c.status)).length}</div>
             </div>
             <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-200">
-              <div className="text-[10px] font-mono font-bold text-sky-700 uppercase">Sent / Viewed</div>
+              <div className="text-[11px] font-mono font-bold text-sky-700 uppercase">Sent / Viewed</div>
               <div className="text-lg font-black text-sky-900 mt-0.5">{customerInvoices.filter((c) => ['SENT', 'VIEWED'].includes(c.status)).length}</div>
             </div>
             <div className="p-3 rounded-2xl bg-rose-50/70 border border-rose-200">
-              <div className="text-[10px] font-mono font-bold text-rose-700 uppercase">Overdue</div>
+              <div className="text-[11px] font-mono font-bold text-rose-700 uppercase">Overdue</div>
               <div className="text-lg font-black text-rose-900 mt-0.5">{customerInvoices.filter((c) => c.status === 'OVERDUE').length}</div>
             </div>
             <div className="p-3 rounded-2xl" style={{ background: 'rgba(240,253,244,0.7)', border: '1px solid #bbf7d0' }}>
-              <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Paid</div>
+              <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#166534' }}>Paid</div>
               <div className="text-lg font-black mt-0.5" style={{ color: '#166534' }}>{customerInvoices.filter((c) => c.status === 'PAID').length}</div>
             </div>
           </div>
@@ -1534,7 +1534,7 @@ export default function B2BOwnerOrdersPage() {
           {/* Unified Invoice Register Table */}
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Invoice No.</th>
                   <th className="py-3 px-4 text-left font-bold">SO / Dispatch</th>
@@ -1551,28 +1551,28 @@ export default function B2BOwnerOrdersPage() {
                   const balance = Math.max(0, c.totalValue - (c.amountPaid || 0));
                   return (
                     <tr key={c.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">
+                      <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">
                         {c.invoiceNumber}
                       </td>
-                      <td className="py-3 px-4 text-[11px] font-mono">
+                      <td className="py-3 px-4 text-xs font-mono">
                         <div className="font-bold text-slate-800">{c.salesOrderNumber}</div>
-                        <div className="text-slate-500 text-[10px]">{c.dispatchNumber || '—'}</div>
+                        <div className="text-slate-500 text-[11px]">{c.dispatchNumber || '—'}</div>
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-bold text-slate-900">{c.customerName}</div>
-                        <div className="text-[10px] text-slate-500 font-mono truncate max-w-[160px]">{c.customerEmail || 'No email registered'}</div>
+                        <div className="text-[11px] text-slate-500 font-mono truncate max-w-[160px]">{c.customerEmail || 'No email registered'}</div>
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold text-slate-900">
                         {c.currency} {c.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono text-[11px]">
-                        <div className="text-[#4C3AE3] font-bold">{c.currency} {(c.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-                        {balance > 0 && <div className="text-rose-600 text-[10px] font-semibold">Balance: {c.currency} {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>}
+                      <td className="py-3 px-4 text-right font-mono text-xs">
+                        <div className="text-[#6B0DD6] font-bold">{c.currency} {(c.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+                        {balance > 0 && <div className="text-rose-600 text-[11px] font-semibold">Balance: {c.currency} {balance.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>}
                       </td>
                       <td className="py-3 px-4">
                         <StatusPill status={c.status} />
                       </td>
-                      <td className="py-3 px-4 text-[11px] text-slate-600 font-mono">
+                      <td className="py-3 px-4 text-xs text-slate-600 font-mono">
                         {new Date(c.dueDate).toLocaleDateString()}
                       </td>
                       <td className="py-3 px-4 text-right">
@@ -1581,7 +1581,7 @@ export default function B2BOwnerOrdersPage() {
                             <Button
                               size="sm"
                               variant="primary"
-                              className="bg-[#4C3AE3] hover:bg-[#4C3AE3]/90 text-white font-bold text-[11px] shadow-sm px-2.5 py-1"
+                              className="bg-[#8110FF] hover:bg-[#8110FF]/90 text-white font-bold text-xs shadow-sm px-2.5 py-1"
                               onClick={() => {
                                 setCpTarget(c);
                                 setCpForm({
@@ -1603,7 +1603,7 @@ export default function B2BOwnerOrdersPage() {
                           {((c.amountPaid || 0) > 0 || c.status === 'PAID') && (
                             <button
                               onClick={() => setPaymentHistoryModalCi(c)}
-                              className="p-1.5 rounded-lg bg-[#EEF0FE] text-[#4C3AE3] hover:bg-[#dbeafe] border border-[#D9D4FB]"
+                              className="p-1.5 rounded-lg bg-[#F7F1FF] text-[#6B0DD6] hover:bg-[#EEE2FE] border border-[#DCC2FC]"
                               title="View Payment Remittances & Receipts"
                               aria-label="View Receipts"
                             >
@@ -1614,7 +1614,7 @@ export default function B2BOwnerOrdersPage() {
                             <Button
                               size="sm"
                               variant="secondary"
-                              className="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-[11px] shadow-sm px-2.5 py-1"
+                              className="bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold text-xs shadow-sm px-2.5 py-1"
                               onClick={() => openSendModal(c)}
                               leftIcon={<Send className="w-3.5 h-3.5" />}
                             >
@@ -1633,7 +1633,7 @@ export default function B2BOwnerOrdersPage() {
                           )}
                           <button
                             onClick={() => window.open(`/api/customer-invoices/${c.id}/print`, '_blank')}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-600 hover:text-[#4C3AE3] border border-slate-200"
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-600 hover:text-[#6B0DD6] border border-slate-200"
                             title="Print / Save Sales Invoice PDF"
                             aria-label="Print Invoice"
                           >
@@ -1671,13 +1671,13 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Purchase Order List & Status</h2>
-              <p className="text-[11px] text-slate-500">Generated automatically when vendor stock is allocated to a Sales Order. Standalone POs (no linked sale) can be added manually.</p>
+              <p className="text-xs text-slate-500">Generated automatically when vendor stock is allocated to a Sales Order. Standalone POs (no linked sale) can be added manually.</p>
             </div>
             <Button onClick={() => setIsPoModalOpen(true)} variant="secondary" leftIcon={<Plus className="w-4 h-4" />}>Create Standalone PO</Button>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">PO No.</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1697,10 +1697,10 @@ export default function B2BOwnerOrdersPage() {
                   const pendingTc = transportCosts.some((t) => t.status === 'PENDING_APPROVAL' && t.relatedPoNumbers.includes(p.poNumber));
                   return (
                     <tr key={p.id} className="hover:bg-slate-50/80">
-                      <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">{p.poNumber}</td>
+                      <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{p.poNumber}</td>
                       <td className="py-3 px-4 font-bold text-slate-900">{p.vendorName}</td>
-                      <td className="py-3 px-4 font-mono text-[11px] text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
-                      <td className="py-3 px-4 text-right font-mono text-[11px]">
+                      <td className="py-3 px-4 font-mono text-xs text-slate-600">{p.linkedSalesOrderNumber || '—'}</td>
+                      <td className="py-3 px-4 text-right font-mono text-xs">
                         {p.transportCost ? (
                           <span className="text-slate-600" title="Included in Total">{p.currency} {p.transportCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                         ) : pendingTc ? (
@@ -1711,25 +1711,25 @@ export default function B2BOwnerOrdersPage() {
                       </td>
                       <td className="py-3 px-4 text-right font-mono font-bold">{p.currency} {p.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4"><StatusPill status={p.status} /></td>
-                      <td className="py-3 px-4 text-[11px]">{p.paymentTerms}</td>
+                      <td className="py-3 px-4 text-xs">{p.paymentTerms}</td>
                       <td className="py-3 px-4 text-right">
                         {allowed.length > 0 ? (
                           <Select
                             value=""
                             onChange={(e) => e.target.value && advancePoStatus(p, e.target.value)}
                             options={[{ value: '', label: '— next status —' }, ...allowed.map((v) => ({ value: v, label: v.replace(/_/g, ' ') }))]}
-                            className="text-[11px] w-40"
+                            className="text-xs w-40"
                           />
                         ) : (
-                          <span className="text-[10px] text-slate-400 italic">No further status</span>
+                          <span className="text-[11px] text-slate-400 italic">No further status</span>
                         )}
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <button onClick={() => setViewPoModal(p)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-600 hover:text-[#4C3AE3]" title="View purchase order">
+                          <button onClick={() => setViewPoModal(p)} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-600 hover:text-[#6B0DD6]" title="View purchase order">
                             <Eye className="w-3.5 h-3.5" />
                           </button>
-                          <button onClick={() => window.open(`/api/purchase-orders/${p.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-600 hover:text-[#4C3AE3]" title="Print / download purchase order">
+                          <button onClick={() => window.open(`/api/purchase-orders/${p.id}/print`, '_blank')} className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-600 hover:text-[#6B0DD6]" title="Print / download purchase order">
                             <Printer className="w-3.5 h-3.5" />
                           </button>
                           <button
@@ -1742,7 +1742,7 @@ export default function B2BOwnerOrdersPage() {
                               });
                             }}
                             disabled={poEditLocked}
-                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#EEF0FE] text-slate-600 hover:text-[#4C3AE3] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
+                            className="p-1.5 rounded-lg bg-slate-100 hover:bg-[#F7F1FF] text-slate-600 hover:text-[#6B0DD6] disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-slate-100 disabled:hover:text-slate-600"
                             title={poEditLocked ? 'This PO is settled and can no longer be edited' : 'Edit delivery date, payment terms & notes'}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -1767,13 +1767,13 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Vendor Invoice Registration & Review</h2>
-              <p className="text-[11px] text-slate-500">Link vendor invoices to POs. Approve / hold / reject before payment.</p>
+              <p className="text-xs text-slate-500">Link vendor invoices to POs. Approve / hold / reject before payment.</p>
             </div>
             <Button onClick={() => setIsViModalOpen(true)} variant="primary" leftIcon={<Plus className="w-4 h-4" />}>Register Vendor Invoice</Button>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Vendor Invoice No.</th>
                   <th className="py-3 px-4 text-left font-bold">PO</th>
@@ -1787,7 +1787,7 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {vendorInvoices.map((v) => (
                   <tr key={v.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">{v.vendorInvoiceNumber}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
                     <td className="py-3 px-4 font-mono font-bold text-slate-800">{v.linkedPoNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{v.vendorName}</td>
                     <td className="py-3 px-4 text-right font-mono font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -1796,30 +1796,30 @@ export default function B2BOwnerOrdersPage() {
                         <a
                           href={v.attachment.fileUrl}
                           download={v.attachment.fileName}
-                          className="text-[11px] text-[#4C3AE3] font-bold hover:underline flex items-center gap-1"
+                          className="text-xs text-[#6B0DD6] font-bold hover:underline flex items-center gap-1"
                         >
                           <Download className="w-3 h-3" /> {v.attachment.fileName}
                         </a>
                       ) : v.attachment ? (
-                        <span className="text-[11px] text-[#4C3AE3] font-bold">{v.attachment.fileName}</span>
-                      ) : (<span className="text-slate-400 text-[11px]">—</span>)}
+                        <span className="text-xs text-[#6B0DD6] font-bold">{v.attachment.fileName}</span>
+                      ) : (<span className="text-slate-400 text-xs">—</span>)}
                     </td>
                     <td className="py-3 px-4"><StatusPill status={v.status} /></td>
                     <td className="py-3 px-4 text-right space-x-1">
                       {['SUBMITTED', 'UNDER_REVIEW', 'ON_HOLD', 'DISPUTED'].includes(v.status) && (
                         <>
-                          <button onClick={() => approveVi(v, 'APPROVED')} className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[10px] font-bold hover:bg-[#dcfce7]">Approve</button>
-                          <button onClick={() => approveVi(v, 'ON_HOLD')} className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-bold hover:bg-amber-100">Hold</button>
-                          <button onClick={() => approveVi(v, 'REJECTED')} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold hover:bg-rose-100">Reject</button>
+                          <button onClick={() => approveVi(v, 'APPROVED')} className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[11px] font-bold hover:bg-[#dcfce7]">Approve</button>
+                          <button onClick={() => approveVi(v, 'ON_HOLD')} className="px-2 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold hover:bg-amber-100">Hold</button>
+                          <button onClick={() => approveVi(v, 'REJECTED')} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">Reject</button>
                         </>
                       )}
                       {['APPROVED', 'OVERDUE'].includes(v.status) && (
-                        <button onClick={() => approveVi(v, 'DISPUTED')} className="px-2 py-1 rounded-lg bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 text-[10px] font-bold hover:bg-fuchsia-100">Dispute</button>
+                        <button onClick={() => approveVi(v, 'DISPUTED')} className="px-2 py-1 rounded-lg bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 text-[11px] font-bold hover:bg-fuchsia-100">Dispute</button>
                       )}
                       {['APPROVED', 'PARTIALLY_PAID'].includes(v.status) && (
                         <button
                           onClick={() => { setPayTarget(v); setVpForm({ ...vpForm, amountPaid: v.invoiceAmount - v.amountPaid }); setIsVpModalOpen(true); }}
-                          className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[10px] font-bold hover:bg-[#dcfce7]"
+                          className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[11px] font-bold hover:bg-[#dcfce7]"
                         >Pay</button>
                       )}
                     </td>
@@ -1838,10 +1838,10 @@ export default function B2BOwnerOrdersPage() {
       {tab === 'vpay' && (
         <div className="space-y-4">
           <h2 className="text-sm font-extrabold text-slate-900">Vendor Payment Register & Status</h2>
-          <p className="text-[11px] text-slate-500">Payment lifecycle: Approved → Partially Paid → Paid.</p>
+          <p className="text-xs text-slate-500">Payment lifecycle: Approved → Partially Paid → Paid.</p>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Vendor Invoice</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1865,14 +1865,14 @@ export default function B2BOwnerOrdersPage() {
                   const variance = poAmount !== undefined ? v.invoiceAmount - poAmount : undefined;
                   return (
                   <tr key={v.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">{v.vendorInvoiceNumber}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{v.vendorInvoiceNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{v.vendorName}</td>
                     <td className="py-3 px-4 text-right font-mono text-slate-600">{poAmount !== undefined ? `${v.currency} ${poAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}` : '—'}</td>
                     <td className="py-3 px-4 text-right font-mono font-bold">{v.currency} {v.invoiceAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className={`py-3 px-4 text-right font-mono font-bold ${variance === undefined ? 'text-slate-400' : Math.abs(variance) < 0.005 ? 'text-slate-500' : variance > 0 ? 'text-rose-700' : 'text-teal-700'}`}>
                       {variance === undefined ? '—' : `${variance > 0 ? '+' : ''}${variance.toLocaleString(undefined, { minimumFractionDigits: 2 })}`}
                     </td>
-                    <td className="py-3 px-4 text-right font-mono text-[#4C3AE3] font-bold">{v.currency} {v.amountPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="py-3 px-4 text-right font-mono text-[#6B0DD6] font-bold">{v.currency} {v.amountPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4 text-right font-mono text-rose-700 font-bold">{v.currency} {(v.invoiceAmount - v.amountPaid).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4"><StatusPill status={v.status} /></td>
                     <td className="py-3 px-4">
@@ -1880,11 +1880,11 @@ export default function B2BOwnerOrdersPage() {
                         <a
                           href={lastPayment.receiptAttachment.fileUrl}
                           download={lastPayment.receiptAttachment.fileName}
-                          className="text-[11px] text-[#4C3AE3] font-bold hover:underline flex items-center gap-1"
+                          className="text-xs text-[#6B0DD6] font-bold hover:underline flex items-center gap-1"
                         >
                           <Download className="w-3 h-3" /> View
                         </a>
-                      ) : (<span className="text-slate-400 text-[11px]">—</span>)}
+                      ) : (<span className="text-slate-400 text-xs">—</span>)}
                     </td>
                   </tr>
                   );
@@ -1904,11 +1904,11 @@ export default function B2BOwnerOrdersPage() {
         <div className="space-y-4">
           <div>
             <h2 className="text-sm font-extrabold text-slate-900">Transport Cost Claims</h2>
-            <p className="text-[11px] text-slate-500">Each claim is one shipment — several dispatch notes from one warehouse, consolidated under one tracking number. Related POs are auto-detected from those dispatches and the cost splits across them proportionally. Approve to add each PO's share to its total — a vendor can't invoice a PO until it's fully supplied and free of a pending claim.</p>
+            <p className="text-xs text-slate-500">Each claim is one shipment — several dispatch notes from one warehouse, consolidated under one tracking number. Related POs are auto-detected from those dispatches and the cost splits across them proportionally. Approve to add each PO's share to its total — a vendor can't invoice a PO until it's fully supplied and free of a pending claim.</p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Claim No.</th>
                   <th className="py-3 px-4 text-left font-bold">Vendor</th>
@@ -1924,37 +1924,37 @@ export default function B2BOwnerOrdersPage() {
               <tbody className="divide-y divide-slate-100">
                 {transportCosts.map((t) => (
                   <tr key={t.id} className="hover:bg-slate-50/80">
-                    <td className="py-3 px-4 font-mono font-bold text-[#4C3AE3]">{t.transportCostNumber}</td>
+                    <td className="py-3 px-4 font-mono font-bold text-[#6B0DD6]">{t.transportCostNumber}</td>
                     <td className="py-3 px-4 font-bold text-slate-900">{t.vendorName}</td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-700">{t.warehouseCode}</td>
-                    <td className="py-3 px-4 font-mono text-[11px] text-slate-700">{t.trackingNumber}</td>
+                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.warehouseCode}</td>
+                    <td className="py-3 px-4 font-mono text-xs text-slate-700">{t.trackingNumber}</td>
                     <td className="py-3 px-4">
                       {(t.allocations || []).map((a: any, i: number) => (
-                        <div key={i} className="text-[11px] font-mono">
+                        <div key={i} className="text-xs font-mono">
                           <span className="font-bold text-slate-800">{a.poNumber}</span> <span className="text-slate-500">→ {t.currency} {a.allocatedAmount.toFixed(2)}</span>
                         </div>
                       ))}
                     </td>
-                    <td className="py-3 px-4 text-[11px] font-mono text-slate-600">{(t.relatedDnNumbers || []).join(', ') || '—'}</td>
+                    <td className="py-3 px-4 text-xs font-mono text-slate-600">{(t.relatedDnNumbers || []).join(', ') || '—'}</td>
                     <td className="py-3 px-4 text-right font-mono font-bold">{t.currency} {t.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="py-3 px-4">
                       <StatusPill status={t.status} />
                       {t.status === 'REJECTED' && t.rejectionReason && (
-                        <div className="text-[10px] text-rose-600 mt-1 max-w-[160px]">{t.rejectionReason}</div>
+                        <div className="text-[11px] text-rose-600 mt-1 max-w-[160px]">{t.rejectionReason}</div>
                       )}
                     </td>
                     <td className="py-3 px-4 text-right space-x-1 whitespace-nowrap">
                       <button
                         onClick={() => setViewTcModal(t)}
                         title="View full claim details"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-[#4C3AE3] hover:bg-[#EEF0FE] transition-colors inline-flex align-middle"
+                        className="p-1.5 rounded-lg text-slate-500 hover:text-[#6B0DD6] hover:bg-[#F7F1FF] transition-colors inline-flex align-middle"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
                       {t.status === 'PENDING_APPROVAL' && (
                         <>
-                          <button onClick={() => approveTransportCost(t)} className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[10px] font-bold hover:bg-[#dcfce7]">Approve</button>
-                          <button onClick={() => { setRejectTcModal(t); setRejectTcReason(''); }} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-bold hover:bg-rose-100">Reject</button>
+                          <button onClick={() => approveTransportCost(t)} className="px-2 py-1 rounded-lg bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0] text-[11px] font-bold hover:bg-[#dcfce7]">Approve</button>
+                          <button onClick={() => { setRejectTcModal(t); setRejectTcReason(''); }} className="px-2 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100">Reject</button>
                         </>
                       )}
                     </td>
@@ -1975,26 +1975,26 @@ export default function B2BOwnerOrdersPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-sm font-extrabold text-slate-900">Outstanding Payments Report</h2>
-              <p className="text-[11px] text-slate-500">Every unpaid or partially paid invoice — money owed to LogiQ-On (receivables) and money LogiQ-On owes vendors (payables).</p>
+              <p className="text-xs text-slate-500">Every unpaid or partially paid invoice — money owed to LogiQ-On (receivables) and money LogiQ-On owes vendors (payables).</p>
             </div>
             <Button variant="outline" size="sm" onClick={exportOutstandingCSV} leftIcon={<Download className="w-4 h-4" />}>Export CSV</Button>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Outstanding Receivable</div>
-              <div className="text-xl font-black text-[#4C3AE3] font-mono mt-1">AUD {outstandingTotals.receivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-              <p className="text-[11px] text-slate-500 mt-1">Owed to LogiQ-On by customers</p>
+              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Outstanding Receivable</div>
+              <div className="text-xl font-black text-[#6B0DD6] font-mono mt-1">AUD {outstandingTotals.receivable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <p className="text-xs text-slate-500 mt-1">Owed to LogiQ-On by customers</p>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Outstanding Payable</div>
+              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Outstanding Payable</div>
               <div className="text-xl font-black text-rose-700 font-mono mt-1">AUD {outstandingTotals.payable.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-              <p className="text-[11px] text-slate-500 mt-1">Owed by LogiQ-On to vendors</p>
+              <p className="text-xs text-slate-500 mt-1">Owed by LogiQ-On to vendors</p>
             </div>
             <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-              <div className="text-[10px] font-mono font-bold text-slate-400 uppercase">Overdue Items</div>
+              <div className="text-[11px] font-mono font-bold text-slate-400 uppercase">Overdue Items</div>
               <div className={`text-xl font-black font-mono mt-1 ${outstandingTotals.overdueCount > 0 ? 'text-rose-700' : 'text-slate-900'}`}>{outstandingTotals.overdueCount}</div>
-              <p className="text-[11px] text-slate-500 mt-1">Past their due date</p>
+              <p className="text-xs text-slate-500 mt-1">Past their due date</p>
             </div>
           </div>
 
@@ -2036,7 +2036,7 @@ export default function B2BOwnerOrdersPage() {
 
           <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
             <table className="w-full text-xs">
-              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px] font-mono">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[11px] font-mono">
                 <tr>
                   <th className="py-3 px-4 text-left font-bold">Type</th>
                   <th className="py-3 px-4 text-left font-bold">Document No.</th>
@@ -2054,7 +2054,7 @@ export default function B2BOwnerOrdersPage() {
                   return (
                     <tr key={`${r.type}_${r.id}`} className="hover:bg-slate-50/80">
                       <td className="py-3 px-4">
-                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${r.type === 'RECEIVABLE' ? 'bg-[#EEF0FE] text-[#4C3AE3] border-[#D9D4FB]' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold border ${r.type === 'RECEIVABLE' ? 'bg-[#F7F1FF] text-[#6B0DD6] border-[#DCC2FC]' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
                           {r.type === 'RECEIVABLE' ? 'RECEIVABLE' : 'PAYABLE'}
                         </span>
                       </td>
@@ -2067,7 +2067,7 @@ export default function B2BOwnerOrdersPage() {
                       </td>
                       <td className="py-3 px-4 text-right font-mono">{r.currency} {r.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4 text-right font-mono text-slate-500">{r.currency} {r.paid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                      <td className={`py-3 px-4 text-right font-mono font-black ${r.type === 'RECEIVABLE' ? 'text-[#4C3AE3]' : 'text-rose-700'}`}>{r.currency} {r.outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className={`py-3 px-4 text-right font-mono font-black ${r.type === 'RECEIVABLE' ? 'text-[#6B0DD6]' : 'text-rose-700'}`}>{r.currency} {r.outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                       <td className="py-3 px-4"><StatusPill status={r.status} /></td>
                     </tr>
                   );
@@ -2126,7 +2126,7 @@ export default function B2BOwnerOrdersPage() {
                 <button
                   type="button"
                   onClick={() => setIsQuickAddCustomerOpen(true)}
-                  className="text-[11px] font-bold text-[#4C3AE3] hover:text-[#4C3AE3]/80"
+                  className="text-xs font-bold text-[#6B0DD6] hover:text-[#6B0DD6]/80"
                 >
                   + Add New Customer
                 </button>
@@ -2214,9 +2214,9 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold">Items</label>
-              <button type="button" onClick={() => setSoForm({ ...soForm, lines: [...soForm.lines, { itemCode: '', itemName: '', description: '', quantity: 1, sellingPrice: 0, taxPercent: 10, moq: 1 }] })} className="text-[11px] font-bold text-[#4C3AE3]">+ Add Item</button>
+              <button type="button" onClick={() => setSoForm({ ...soForm, lines: [...soForm.lines, { itemCode: '', itemName: '', description: '', quantity: 1, sellingPrice: 0, taxPercent: 10, moq: 1 }] })} className="text-xs font-bold text-[#6B0DD6]">+ Add Item</button>
             </div>
-            <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <span className="col-span-6">Item</span>
               <span className="col-span-2">Quantity</span>
               <span className="col-span-3">Selling Price</span>
@@ -2235,11 +2235,11 @@ export default function B2BOwnerOrdersPage() {
                     setSoForm({ ...soForm, lines: n });
                   }}
                 />
-                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`so.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...soForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setSoForm({ ...soForm, lines: n }); }} />
+                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400${errCls(fe[`so.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...soForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setSoForm({ ...soForm, lines: n }); }} />
                   <input type="number" step="0.01" readOnly className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed${errCls(fe[`so.line${i}.price`])}`} placeholder="0.00" value={l.sellingPrice} />
                 <div className="col-span-1 flex justify-center">
                   {soForm.lines.length > 1 && (
-                    <button type="button" onClick={() => { const n = soForm.lines.filter((_: any, idx: number) => idx !== i); setSoForm({ ...soForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
+                    <button type="button" onClick={() => { const n = soForm.lines.filter((_: any, idx: number) => idx !== i); setSoForm({ ...soForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-xs">✕</button>
                   )}
                 </div>
                 <div className="col-span-12 -mt-1"><FieldErr msg={fe[`so.line${i}.item`] || fe[`so.line${i}.quantity`] || fe[`so.line${i}.price`]} /></div>
@@ -2267,27 +2267,27 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
                 <div className="font-extrabold text-slate-900">{viewPoModal.vendorName}</div>
                 {viewPoModal.linkedSalesOrderNumber && (
-                  <div className="text-[11px] text-slate-500 mt-0.5">Linked SO: <span className="font-mono">{viewPoModal.linkedSalesOrderNumber}</span></div>
+                  <div className="text-xs text-slate-500 mt-0.5">Linked SO: <span className="font-mono">{viewPoModal.linkedSalesOrderNumber}</span></div>
                 )}
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewPoModal.status} /></div>
-                <div className="text-[11px] text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewPoModal.paymentTerms}</span></div>
+                <div className="text-xs text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewPoModal.paymentTerms}</span></div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-[11px]">
+            <div className="grid grid-cols-2 gap-3 text-xs">
               <div><span className="text-slate-500">Order Date:</span> <span className="font-bold text-slate-800">{new Date(viewPoModal.createdAt).toLocaleDateString('en-AU')}</span></div>
               <div><span className="text-slate-500">Requested Delivery:</span> <span className="font-bold text-slate-800">{viewPoModal.requestedDeliveryDate ? new Date(viewPoModal.requestedDeliveryDate).toLocaleDateString('en-AU') : 'TBC'}</span></div>
             </div>
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3 text-right">Qty</th>
@@ -2300,7 +2300,7 @@ export default function B2BOwnerOrdersPage() {
                     <tr key={i}>
                       <td className="py-2 px-3">
                         <div className="font-mono font-bold text-slate-900">{l.itemCode}</div>
-                        <div className="text-[11px] text-slate-500">{l.itemName}</div>
+                        <div className="text-xs text-slate-500">{l.itemName}</div>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-bold">{l.quantity}</td>
                       <td className="py-2 px-3 text-right font-mono">{viewPoModal.currency} {l.unitCost.toFixed(2)}</td>
@@ -2311,7 +2311,7 @@ export default function B2BOwnerOrdersPage() {
               </table>
             </div>
 
-            <div className="grid grid-cols-4 gap-3 text-[11px] p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-4 gap-3 text-xs p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 font-mono">{viewPoModal.currency} {(viewPoModal.subtotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 font-mono">{viewPoModal.currency} {(viewPoModal.taxTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               <div>
@@ -2322,12 +2322,12 @@ export default function B2BOwnerOrdersPage() {
                   <span className="text-slate-400 font-mono">—</span>
                 )}
               </div>
-              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#4C3AE3] font-mono">{viewPoModal.currency} {viewPoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] font-mono">{viewPoModal.currency} {viewPoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
             </div>
 
             {viewPoModal.notes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1">Notes</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Notes</div>
                 <div className="text-slate-700">{viewPoModal.notes}</div>
               </div>
             )}
@@ -2353,40 +2353,40 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Customer</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Customer</div>
                 <div className="font-extrabold text-slate-900">{viewSoModal.customerName}</div>
-                {viewSoModal.customerEmail && <div className="text-[11px] text-slate-500 mt-0.5">{viewSoModal.customerEmail}</div>}
-                {viewSoModal.customerPhone && <div className="text-[11px] text-slate-500">{viewSoModal.customerPhone}</div>}
+                {viewSoModal.customerEmail && <div className="text-xs text-slate-500 mt-0.5">{viewSoModal.customerEmail}</div>}
+                {viewSoModal.customerPhone && <div className="text-xs text-slate-500">{viewSoModal.customerPhone}</div>}
                 {viewSoModal.customerPoReference && (
-                  <div className="text-[11px] text-slate-500 mt-0.5">Customer PO: <span className="font-mono">{viewSoModal.customerPoReference}</span></div>
+                  <div className="text-xs text-slate-500 mt-0.5">Customer PO: <span className="font-mono">{viewSoModal.customerPoReference}</span></div>
                 )}
                 {viewSoModal.source === 'ONLINE_STORE' && (
-                  <span className="inline-flex items-center gap-1 mt-1.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 mt-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
                     🛒 Placed via Online Store
                   </span>
                 )}
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewSoModal.status} /></div>
-                <div className="text-[11px] text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewSoModal.paymentTerms}</span></div>
-                {viewSoModal.incoterms && <div className="text-[11px] text-slate-500">Incoterms: <span className="font-bold text-slate-700">{viewSoModal.incoterms}</span></div>}
+                <div className="text-xs text-slate-500 mt-1">Payment Terms: <span className="font-bold text-slate-700">{viewSoModal.paymentTerms}</span></div>
+                {viewSoModal.incoterms && <div className="text-xs text-slate-500">Incoterms: <span className="font-bold text-slate-700">{viewSoModal.incoterms}</span></div>}
               </div>
             </div>
 
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1">Delivery Address</div>
+              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Delivery Address</div>
               <div className="text-slate-700">{viewSoModal.deliveryLocation}</div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-[11px]">
+            <div className="grid grid-cols-2 gap-3 text-xs">
               <div><span className="text-slate-500">Order Date:</span> <span className="font-bold text-slate-800">{new Date(viewSoModal.createdAt).toLocaleDateString('en-AU')}</span></div>
               <div><span className="text-slate-500">Requested Delivery:</span> <span className="font-bold text-slate-800">{viewSoModal.requestedDeliveryDate ? new Date(viewSoModal.requestedDeliveryDate).toLocaleDateString('en-AU') : 'TBC'}</span></div>
             </div>
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3 text-right">Qty</th>
@@ -2400,7 +2400,7 @@ export default function B2BOwnerOrdersPage() {
                     <tr key={i}>
                       <td className="py-2 px-3">
                         <div className="font-mono font-bold text-slate-900">{l.itemCode}</div>
-                        <div className="text-[11px] text-slate-500">{l.itemName}</div>
+                        <div className="text-xs text-slate-500">{l.itemName}</div>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-bold">{l.quantity}</td>
                       <td className="py-2 px-3 text-right font-mono">{viewSoModal.currency} {l.sellingPrice.toFixed(2)}</td>
@@ -2412,10 +2412,10 @@ export default function B2BOwnerOrdersPage() {
               </table>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 text-[11px] p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-3 gap-3 text-xs p-3 rounded-xl bg-slate-50 border border-slate-200">
               <div><span className="text-slate-500 block">Subtotal</span><span className="font-bold text-slate-800 font-mono">{viewSoModal.currency} {viewSoModal.subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               <div><span className="text-slate-500 block">Tax</span><span className="font-bold text-slate-800 font-mono">{viewSoModal.currency} {viewSoModal.taxTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#4C3AE3] font-mono">{viewSoModal.currency} {viewSoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+              <div><span className="text-slate-500 block">Total</span><span className="font-black text-[#6B0DD6] font-mono">{viewSoModal.currency} {viewSoModal.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
             </div>
 
             {(() => {
@@ -2425,22 +2425,22 @@ export default function B2BOwnerOrdersPage() {
               if (relatedPos.length === 0 && relatedDns.length === 0 && !relatedInvoice) return null;
               return (
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                  <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1">Linked Documents</div>
+                  <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Linked Documents</div>
                   {relatedPos.map((p) => (
-                    <div key={p.id} className="text-[11px] flex items-center justify-between">
-                      <span>Purchase Order <span className="font-mono font-bold text-[#4C3AE3]">{p.poNumber}</span> ({p.vendorName})</span>
+                    <div key={p.id} className="text-xs flex items-center justify-between">
+                      <span>Purchase Order <span className="font-mono font-bold text-[#6B0DD6]">{p.poNumber}</span> ({p.vendorName})</span>
                       <StatusPill status={p.status} />
                     </div>
                   ))}
                   {relatedDns.map((d) => (
-                    <div key={d.id} className="text-[11px] flex items-center justify-between">
-                      <span>Dispatch Note <span className="font-mono font-bold text-[#4C3AE3]">{d.dispatchNumber}</span></span>
+                    <div key={d.id} className="text-xs flex items-center justify-between">
+                      <span>Dispatch Note <span className="font-mono font-bold text-[#6B0DD6]">{d.dispatchNumber}</span></span>
                       <StatusPill status={d.status} />
                     </div>
                   ))}
                   {relatedInvoice && (
-                    <div className="text-[11px] flex items-center justify-between">
-                      <span>Sales Invoice <span className="font-mono font-bold text-[#4C3AE3]">{relatedInvoice.invoiceNumber}</span></span>
+                    <div className="text-xs flex items-center justify-between">
+                      <span>Sales Invoice <span className="font-mono font-bold text-[#6B0DD6]">{relatedInvoice.invoiceNumber}</span></span>
                       <StatusPill status={relatedInvoice.status} />
                     </div>
                   )}
@@ -2450,12 +2450,12 @@ export default function B2BOwnerOrdersPage() {
 
             {viewSoModal.internalNotes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1">Internal Notes</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Internal Notes</div>
                 <div className="text-slate-700">{viewSoModal.internalNotes}</div>
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-3 border-t border-slate-100 text-[11px] text-slate-500">
+            <div className="flex justify-between items-center pt-3 border-t border-slate-100 text-xs text-slate-500">
               <span>Created by {viewSoModal.createdBy}</span>
               <Button type="button" variant="outline" onClick={() => setViewSoModal(null)}>Close</Button>
             </div>
@@ -2468,7 +2468,7 @@ export default function B2BOwnerOrdersPage() {
       <Modal isOpen={!!editPoModal} onClose={() => setEditPoModal(null)} title={`Edit Purchase Order — ${editPoModal?.poNumber || ''}`} maxWidth="lg">
         {editPoModal && (
           <form onSubmit={submitPoEdit} className="space-y-4 text-xs">
-            <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
               Only commercial terms can be edited here. Line items, quantities and unit costs are generated from the linked Sales Order allocation and vendor pricing, and stay locked to keep supply-status tracking accurate.
             </p>
             <div>
@@ -2498,20 +2498,20 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-3">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Vendor</div>
                 <div className="font-extrabold text-slate-900">{viewTcModal.vendorName}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Warehouse: <span className="font-mono font-bold text-slate-700">{viewTcModal.warehouseCode}</span>{viewTcModal.warehouseName ? ` — ${viewTcModal.warehouseName}` : ''}</div>
-                <div className="text-[11px] text-slate-500 mt-0.5">Tracking Number: <span className="font-mono font-bold text-slate-700">{viewTcModal.trackingNumber}</span></div>
+                <div className="text-xs text-slate-500 mt-0.5">Warehouse: <span className="font-mono font-bold text-slate-700">{viewTcModal.warehouseCode}</span>{viewTcModal.warehouseName ? ` — ${viewTcModal.warehouseName}` : ''}</div>
+                <div className="text-xs text-slate-500 mt-0.5">Tracking Number: <span className="font-mono font-bold text-slate-700">{viewTcModal.trackingNumber}</span></div>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Status</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Status</div>
                 <div className="mt-0.5"><StatusPill status={viewTcModal.status} /></div>
                 {viewTcModal.status === 'REJECTED' && viewTcModal.rejectionReason && (
-                  <div className="text-[11px] text-rose-600 mt-1">Reason: {viewTcModal.rejectionReason}</div>
+                  <div className="text-xs text-rose-600 mt-1">Reason: {viewTcModal.rejectionReason}</div>
                 )}
-                <div className="text-[11px] text-slate-500 mt-1">Submitted by <span className="font-bold text-slate-700">{viewTcModal.createdBy}</span> on {new Date(viewTcModal.createdAt).toLocaleString('en-AU')}</div>
+                <div className="text-xs text-slate-500 mt-1">Submitted by <span className="font-bold text-slate-700">{viewTcModal.createdBy}</span> on {new Date(viewTcModal.createdAt).toLocaleString('en-AU')}</div>
                 {viewTcModal.approvedBy && (
-                  <div className="text-[11px] text-slate-500 mt-0.5">
+                  <div className="text-xs text-slate-500 mt-0.5">
                     {viewTcModal.status === 'APPROVED' ? 'Approved' : 'Rejected'} by <span className="font-bold text-slate-700">{viewTcModal.approvedBy}</span> on {viewTcModal.approvedAt ? new Date(viewTcModal.approvedAt).toLocaleString('en-AU') : ''}
                   </div>
                 )}
@@ -2519,7 +2519,7 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1.5">Dispatch Notes in This Shipment</div>
+              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1.5">Dispatch Notes in This Shipment</div>
               <div className="border border-slate-200 rounded-xl overflow-hidden divide-y divide-slate-100">
                 {(viewTcModal.relatedDnNumbers || []).map((dnNum: string) => {
                   const dn = dispatchNotes.find((d) => d.dispatchNumber === dnNum);
@@ -2529,7 +2529,7 @@ export default function B2BOwnerOrdersPage() {
                         <span className="font-mono font-bold text-slate-900">{dnNum}</span>
                         {dn && <span className="text-slate-500 ml-2">{dn.salesOrderNumber} · {dn.customerName}</span>}
                       </div>
-                      {dn ? <StatusPill status={dn.status} /> : <span className="text-rose-500 text-[10px] font-bold">Not found</span>}
+                      {dn ? <StatusPill status={dn.status} /> : <span className="text-rose-500 text-[11px] font-bold">Not found</span>}
                     </div>
                   );
                 })}
@@ -2540,10 +2540,10 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div>
-              <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1.5">Cost Allocation Across Purchase Orders</div>
+              <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1.5">Cost Allocation Across Purchase Orders</div>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
                     <tr>
                       <th className="py-2 px-3">Purchase Order</th>
                       <th className="py-2 px-3">PO Status</th>
@@ -2556,8 +2556,8 @@ export default function B2BOwnerOrdersPage() {
                       const po = purchaseOrders.find((p) => p.poNumber === a.poNumber);
                       return (
                         <tr key={i}>
-                          <td className="py-2 px-3 font-mono font-bold text-[#4C3AE3]">{a.poNumber}</td>
-                          <td className="py-2 px-3">{po ? <StatusPill status={po.status} /> : <span className="text-rose-500 text-[10px] font-bold">Not found</span>}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-[#6B0DD6]">{a.poNumber}</td>
+                          <td className="py-2 px-3">{po ? <StatusPill status={po.status} /> : <span className="text-rose-500 text-[11px] font-bold">Not found</span>}</td>
                           <td className="py-2 px-3 text-right font-mono">{viewTcModal.currency} {a.poTotalValueAtClaim.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                           <td className="py-2 px-3 text-right font-mono font-bold">{viewTcModal.currency} {a.allocatedAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                         </tr>
@@ -2570,13 +2570,13 @@ export default function B2BOwnerOrdersPage() {
 
             {viewTcModal.notes && (
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase mb-1">Vendor Notes</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase mb-1">Vendor Notes</div>
                 <div className="text-slate-700">{viewTcModal.notes}</div>
               </div>
             )}
 
             <div className="flex justify-between items-center pt-3 border-t border-slate-100">
-              <div className="text-sm font-black text-[#4C3AE3] font-mono">
+              <div className="text-sm font-black text-[#6B0DD6] font-mono">
                 Total Claimed: {viewTcModal.currency} {viewTcModal.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </div>
               <div className="flex gap-2">
@@ -2597,7 +2597,7 @@ export default function B2BOwnerOrdersPage() {
       <Modal isOpen={!!rejectTcModal} onClose={() => setRejectTcModal(null)} title={`Reject Transport Cost — ${rejectTcModal?.transportCostNumber || ''}`} maxWidth="md">
         {rejectTcModal && (
           <form onSubmit={submitRejectTransportCost} className="space-y-4 text-xs">
-            <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
               Rejecting leaves every related PO's total unchanged. The vendor will need to resubmit with a corrected claim if the cost is legitimate.
             </p>
             <div>
@@ -2626,7 +2626,7 @@ export default function B2BOwnerOrdersPage() {
           for a PO with no Sales Order behind it. */}
       <Modal isOpen={isPoModalOpen} onClose={() => setIsPoModalOpen(false)} title="Create Standalone Purchase Order" maxWidth="2xl">
         <form onSubmit={submitPo} className="space-y-4 text-xs">
-          <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+          <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
             This creates a Purchase Order with no linked Sales Order. Purchase Orders for stock allocated to a sale are generated automatically when you allocate stock to a Sales Order (from the Sales Orders tab) — use this only for a PO outside that flow.
           </p>
           <div>
@@ -2653,13 +2653,13 @@ export default function B2BOwnerOrdersPage() {
             <div><label className="font-bold block mb-1">Payment Terms *</label><Select value={poForm.paymentTerms} onChange={(e) => setPoForm({ ...poForm, paymentTerms: e.target.value })} options={['Net 7', 'Net 14', 'Net 30', 'Net 45', 'Net 60', 'Prepaid', 'COD'].map((v) => ({ value: v, label: v }))} /></div>
             <div><label className="font-bold block mb-1">Lead Time (days)</label><Input type="number" min="0" max="365" step="1" inputMode="numeric" value={poForm.leadTimeDays} onChange={(e) => setPoForm({ ...poForm, leadTimeDays: e.target.value })} error={fe['po.leadTimeDays']} /></div>
           </div>
-          <p className="text-[10px] text-slate-400">Minimum order quantity (MOQ) per item is enforced from the vendor's contracted minimum.</p>
+          <p className="text-[11px] text-slate-400">Minimum order quantity (MOQ) per item is enforced from the vendor's contracted minimum.</p>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="font-bold">Items</label>
-              <button type="button" onClick={() => setPoForm({ ...poForm, lines: [...poForm.lines, { itemCode: '', itemName: '', quantity: 1, unitCost: 0, taxPercent: 10, moq: 1 }] })} className="text-[11px] font-bold text-[#4C3AE3]">+ Add Item</button>
+              <button type="button" onClick={() => setPoForm({ ...poForm, lines: [...poForm.lines, { itemCode: '', itemName: '', quantity: 1, unitCost: 0, taxPercent: 10, moq: 1 }] })} className="text-xs font-bold text-[#6B0DD6]">+ Add Item</button>
             </div>
-            <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <span className="col-span-6">Item</span>
               <span className="col-span-2">Quantity</span>
               <span className="col-span-3">Unit Cost</span>
@@ -2674,11 +2674,11 @@ export default function B2BOwnerOrdersPage() {
                   placeholder="Search item..."
                   onChange={(v) => { const n = [...poForm.lines]; n[i] = { ...n[i], itemCode: v.itemCode, itemName: v.itemName, unitCost: v.unitCost || n[i].unitCost, moq: (v as any).moq || 1, quantity: Math.max(n[i].quantity, (v as any).moq || 1) }; setPoForm({ ...poForm, lines: n }); }}
                 />
-                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`po.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...poForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setPoForm({ ...poForm, lines: n }); }} />
+                <input type="number" min={l.moq || 1} max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400${errCls(fe[`po.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...poForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setPoForm({ ...poForm, lines: n }); }} />
                   <input type="number" step="0.01" readOnly className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-xs font-bold focus:outline-none cursor-not-allowed${errCls(fe[`po.line${i}.price`])}`} placeholder="0.00" value={l.unitCost} />
                 <div className="col-span-1 flex justify-center">
                   {poForm.lines.length > 1 && (
-                    <button type="button" onClick={() => { const n = poForm.lines.filter((_: any, idx: number) => idx !== i); setPoForm({ ...poForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
+                    <button type="button" onClick={() => { const n = poForm.lines.filter((_: any, idx: number) => idx !== i); setPoForm({ ...poForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-xs">✕</button>
                   )}
                 </div>
                 <div className="col-span-12 -mt-1"><FieldErr msg={fe[`po.line${i}.item`] || fe[`po.line${i}.quantity`] || fe[`po.line${i}.price`]} /></div>
@@ -2725,10 +2725,10 @@ export default function B2BOwnerOrdersPage() {
           <div><label className="font-bold block mb-1">Billing Address</label><Input maxLength={300} value={ciForm.billingAddress} onChange={(e) => setCiForm({ ...ciForm, billingAddress: e.target.value })} error={fe['ci.billingAddress']} /></div>
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="font-bold">Items {ciForm.salesOrderNumber && <span className="text-[#4C3AE3] font-normal ml-2">(auto-populated from SO)</span>}</label>
-              <button type="button" onClick={() => setCiForm({ ...ciForm, lines: [...ciForm.lines, { itemCode: '', itemName: '', quantity: 1, unitPrice: 0, taxPercent: 10 }] })} className="text-[11px] font-bold text-[#4C3AE3]">+ Add Item</button>
+              <label className="font-bold">Items {ciForm.salesOrderNumber && <span className="text-[#6B0DD6] font-normal ml-2">(auto-populated from SO)</span>}</label>
+              <button type="button" onClick={() => setCiForm({ ...ciForm, lines: [...ciForm.lines, { itemCode: '', itemName: '', quantity: 1, unitPrice: 0, taxPercent: 10 }] })} className="text-xs font-bold text-[#6B0DD6]">+ Add Item</button>
             </div>
-            <div className="grid grid-cols-12 gap-2 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+            <div className="grid grid-cols-12 gap-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               <span className="col-span-6">Item</span>
               <span className="col-span-2">Quantity</span>
               <span className="col-span-3">Unit Price</span>
@@ -2743,11 +2743,11 @@ export default function B2BOwnerOrdersPage() {
                   placeholder="Search item..."
                   onChange={(v) => { const n = [...ciForm.lines]; n[i] = { ...n[i], itemCode: v.itemCode, itemName: v.itemName, unitPrice: v.sellingPrice || n[i].unitPrice }; setCiForm({ ...ciForm, lines: n }); }}
                 />
-                <input type="number" min="1" max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...ciForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setCiForm({ ...ciForm, lines: n }); }} />
-                <input type="number" step="0.01" min="0" max={1000000} inputMode="decimal" required className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#4C3AE3] focus:ring-1 focus:ring-[#4C3AE3]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.price`])}`} placeholder="0.00" value={l.unitPrice} onChange={(e) => { const n = [...ciForm.lines]; n[i].unitPrice = e.target.value; setCiForm({ ...ciForm, lines: n }); }} />
+                <input type="number" min="1" max={100000} step={1} inputMode="numeric" required className={`col-span-2 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.quantity`])}`} placeholder="0" value={l.quantity} onChange={(e) => { const n = [...ciForm.lines]; n[i].quantity = e.target.value === '' ? '' : Number(e.target.value); setCiForm({ ...ciForm, lines: n }); }} />
+                <input type="number" step="0.01" min="0" max={1000000} inputMode="decimal" required className={`col-span-3 w-full px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-900 text-xs font-medium focus:outline-none focus:border-[#6B0DD6] focus:ring-1 focus:ring-[#6B0DD6]/20 placeholder:text-slate-400${errCls(fe[`ci.line${i}.price`])}`} placeholder="0.00" value={l.unitPrice} onChange={(e) => { const n = [...ciForm.lines]; n[i].unitPrice = e.target.value; setCiForm({ ...ciForm, lines: n }); }} />
                 <div className="col-span-1 flex justify-center">
                   {ciForm.lines.length > 1 && (
-                    <button type="button" onClick={() => { const n = ciForm.lines.filter((_: any, idx: number) => idx !== i); setCiForm({ ...ciForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-[11px]">✕</button>
+                    <button type="button" onClick={() => { const n = ciForm.lines.filter((_: any, idx: number) => idx !== i); setCiForm({ ...ciForm, lines: n }); }} className="text-rose-400 hover:text-rose-600 text-xs">✕</button>
                   )}
                 </div>
                 <div className="col-span-12 -mt-1"><FieldErr msg={fe[`ci.line${i}.item`] || fe[`ci.line${i}.quantity`] || fe[`ci.line${i}.price`]} /></div>
@@ -2801,10 +2801,10 @@ export default function B2BOwnerOrdersPage() {
               type="file"
               accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
               onChange={handleViAttachmentUpload}
-              className="block w-full text-[11px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#EEF0FE] file:text-[#4C3AE3] hover:file:bg-[#dbeafe]"
+              className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#F7F1FF] file:text-[#6B0DD6] hover:file:bg-[#dbeafe]"
             />
             {viForm.attachment && (
-              <p className="text-[11px] text-[#4C3AE3] font-bold mt-1 flex items-center gap-1">
+              <p className="text-xs text-[#6B0DD6] font-bold mt-1 flex items-center gap-1">
                 <Paperclip className="w-3 h-3" /> {viForm.attachment.fileName}
               </p>
             )}
@@ -2821,9 +2821,9 @@ export default function B2BOwnerOrdersPage() {
         {payTarget && (
           <form onSubmit={submitVpay} className="space-y-4 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[10px] font-mono text-slate-500 uppercase">Vendor Invoice</div>
+              <div className="text-[11px] font-mono text-slate-500 uppercase">Vendor Invoice</div>
               <div className="font-bold text-slate-900">{payTarget.vendorInvoiceNumber} — {payTarget.vendorName}</div>
-              <div className="text-[11px] text-slate-500">Outstanding: {payTarget.currency} {(payTarget.invoiceAmount - payTarget.amountPaid).toFixed(2)}</div>
+              <div className="text-xs text-slate-500">Outstanding: {payTarget.currency} {(payTarget.invoiceAmount - payTarget.amountPaid).toFixed(2)}</div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div><label className="font-bold block mb-1">Payment Date *</label><Input type="date" max={ymd()} value={vpForm.paymentDate} onChange={(e) => setVpForm({ ...vpForm, paymentDate: e.target.value })} required error={fe['vp.paymentDate']} /></div>
@@ -2838,12 +2838,12 @@ export default function B2BOwnerOrdersPage() {
                 type="file"
                 accept=".pdf,.png,.jpg,.jpeg,.doc,.docx"
                 onChange={handleVpReceiptUpload}
-                className="block w-full text-[11px] text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[11px] file:font-bold file:bg-[#EEF0FE] file:text-[#4C3AE3] hover:file:bg-[#dbeafe]"
+                className="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#F7F1FF] file:text-[#6B0DD6] hover:file:bg-[#dbeafe]"
               />
               {vpForm.receiptAttachment && (
-                <p className="text-[11px] text-[#4C3AE3] font-bold mt-1">Attached: {vpForm.receiptAttachment.fileName}</p>
+                <p className="text-xs text-[#6B0DD6] font-bold mt-1">Attached: {vpForm.receiptAttachment.fileName}</p>
               )}
-              <p className="text-[10px] text-slate-400 mt-1">The vendor will see this attached to their payment once recorded.</p>
+              <p className="text-[11px] text-slate-400 mt-1">The vendor will see this attached to their payment once recorded.</p>
             </div>
             <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
               <Button type="button" variant="secondary" onClick={() => setIsVpModalOpen(false)}>Cancel</Button>
@@ -2863,30 +2863,30 @@ export default function B2BOwnerOrdersPage() {
           return (
             <form onSubmit={submitCpay} className="space-y-4 text-xs">
               {/* Header Summary & Live Balance Calculator */}
-              <div className="p-3.5 rounded-2xl space-y-2" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
+              <div className="p-3.5 rounded-2xl space-y-2" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#4C3AE3' }}>Customer Invoice</div>
+                    <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Customer Invoice</div>
                     <div className="font-extrabold text-slate-900 text-sm">{cpTarget.invoiceNumber}</div>
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#4C3AE3' }}>Billed Customer</div>
+                    <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Billed Customer</div>
                     <div className="font-bold text-slate-900">{cpTarget.customerName}</div>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 text-center font-mono" style={{ borderTop: '1px solid rgba(191,219,254,0.6)' }}>
                   <div className="bg-white/70 p-2 rounded-xl" style={{ border: '1px solid #dbeafe' }}>
-                    <div className="text-[9px] text-slate-500 uppercase font-bold">Total Invoiced</div>
+                    <div className="text-[11px] text-slate-500 uppercase font-bold">Total Invoiced</div>
                     <div className="font-bold text-slate-800 text-xs">{cpTarget.currency} {cpTarget.totalValue.toFixed(2)}</div>
                   </div>
                   <div className="bg-white/70 p-2 rounded-xl" style={{ border: '1px solid #dbeafe' }}>
-                    <div className="text-[9px] text-slate-500 uppercase font-bold">Outstanding</div>
+                    <div className="text-[11px] text-slate-500 uppercase font-bold">Outstanding</div>
                     <div className="font-bold text-rose-700 text-xs">{cpTarget.currency} {outstanding.toFixed(2)}</div>
                   </div>
                   <div className="bg-white/70 p-2 rounded-xl" style={{ border: '1px solid #dbeafe' }}>
-                    <div className="text-[9px] text-slate-500 uppercase font-bold">Bal After Pay</div>
-                    <div className={`font-bold text-xs ${remainingAfter === 0 ? 'text-[#4C3AE3]' : 'text-amber-700'}`}>
+                    <div className="text-[11px] text-slate-500 uppercase font-bold">Bal After Pay</div>
+                    <div className={`font-bold text-xs ${remainingAfter === 0 ? 'text-[#6B0DD6]' : 'text-amber-700'}`}>
                       {cpTarget.currency} {remainingAfter.toFixed(2)}
                     </div>
                   </div>
@@ -2947,7 +2947,7 @@ export default function B2BOwnerOrdersPage() {
               {/* Remittance Receipt File Upload Zone */}
               <div className="space-y-2 pt-1">
                 <label className="text-xs font-bold text-slate-700 block">Bank Remittance Receipt / Payment Slip (Optional)</label>
-                <div className="p-3.5 border-2 border-dashed border-slate-300 hover:border-[#4C3AE3]/50 rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
+                <div className="p-3.5 border-2 border-dashed border-slate-300 hover:border-[#6B0DD6]/50 rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
                   <input
                     type="file"
                     id="receipt-file-upload"
@@ -2956,29 +2956,29 @@ export default function B2BOwnerOrdersPage() {
                     className="hidden"
                   />
                   <label htmlFor="receipt-file-upload" className="cursor-pointer flex flex-col items-center space-y-1">
-                    <div className="p-2 rounded-xl" style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #dbeafe' }}>
+                    <div className="p-2 rounded-xl" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #dbeafe' }}>
                       <UploadCloud className="w-4 h-4" />
                     </div>
-                    <span className="text-xs font-bold text-[#4C3AE3] hover:text-[#4C3AE3]/80">Click to upload bank transfer slip / receipt PDF</span>
-                    <span className="text-[10px] text-slate-400">Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
+                    <span className="text-xs font-bold text-[#6B0DD6] hover:text-[#6B0DD6]/80">Click to upload bank transfer slip / receipt PDF</span>
+                    <span className="text-[11px] text-slate-400">Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
                   </label>
                 </div>
 
                 {cpForm.receiptAttachment && (
-                  <div className="p-2.5 rounded-xl flex items-center justify-between" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
+                  <div className="p-2.5 rounded-xl flex items-center justify-between" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="p-1 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#4C3AE3' }}>
+                      <div className="p-1 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                         <FileCheck className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="font-bold text-xs truncate" style={{ color: '#4C3AE3' }}>{cpForm.receiptAttachment.fileName}</div>
-                        <div className="text-[10px]" style={{ color: '#4C3AE3' }}>{cpForm.receiptAttachment.fileSize || 'Attached'} · Ready to save</div>
+                        <div className="font-bold text-xs truncate" style={{ color: '#6B0DD6' }}>{cpForm.receiptAttachment.fileName}</div>
+                        <div className="text-[11px]" style={{ color: '#6B0DD6' }}>{cpForm.receiptAttachment.fileSize || 'Attached'} · Ready to save</div>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setCpForm({ ...cpForm, receiptAttachment: null, receiptFileName: '' })}
-                      className="p-1 rounded-lg hover:bg-[#dbeafe] text-[#4C3AE3]"
+                      className="p-1 rounded-lg hover:bg-[#EEE2FE] text-[#6B0DD6]"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -2990,7 +2990,7 @@ export default function B2BOwnerOrdersPage() {
                 <Button type="button" variant="secondary" onClick={() => setIsCpModalOpen(false)}>
                   Cancel
                 </Button>
-                <Button type="submit" variant="primary" className="bg-[#4C3AE3] hover:bg-[#4C3AE3]/90 text-white font-bold" leftIcon={<CheckCircle2 className="w-4 h-4" />}>
+                <Button type="submit" variant="primary" className="bg-[#8110FF] hover:bg-[#8110FF]/90 text-white font-bold" leftIcon={<CheckCircle2 className="w-4 h-4" />}>
                   Record & Allocate Payment
                 </Button>
               </div>
@@ -3006,14 +3006,14 @@ export default function B2BOwnerOrdersPage() {
 
           return (
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 rounded-2xl flex items-center justify-between" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #D9D4FB' }}>
+              <div className="p-3.5 rounded-2xl flex items-center justify-between" style={{ background: 'rgba(239,246,255,0.7)', border: '1px solid #DCC2FC' }}>
                 <div>
-                  <div className="text-[10px] font-mono uppercase font-bold" style={{ color: '#4C3AE3' }}>Invoice Settlement Summary</div>
+                  <div className="text-[11px] font-mono uppercase font-bold" style={{ color: '#6B0DD6' }}>Invoice Settlement Summary</div>
                   <div className="font-extrabold text-slate-900 text-sm">{paymentHistoryModalCi.invoiceNumber} · {paymentHistoryModalCi.customerName}</div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[10px] font-mono uppercase text-slate-500 font-bold">Total Paid to Date</div>
-                  <div className="font-mono font-black text-[#4C3AE3] text-sm">
+                  <div className="text-[11px] font-mono uppercase text-slate-500 font-bold">Total Paid to Date</div>
+                  <div className="font-mono font-black text-[#6B0DD6] text-sm">
                     {paymentHistoryModalCi.currency} {(paymentHistoryModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} / {paymentHistoryModalCi.currency} {paymentHistoryModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                   </div>
                 </div>
@@ -3021,7 +3021,7 @@ export default function B2BOwnerOrdersPage() {
 
               <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
                     <tr>
                       <th className="py-2.5 px-3 font-bold">Payment No.</th>
                       <th className="py-2.5 px-3 font-bold">Payment Date</th>
@@ -3033,25 +3033,25 @@ export default function B2BOwnerOrdersPage() {
                   <tbody className="divide-y divide-slate-100">
                     {matchedPayments.map((p) => (
                       <tr key={p.id} className="hover:bg-slate-50/60">
-                        <td className="py-2.5 px-3 font-mono font-bold text-[#4C3AE3]">{p.paymentNumber}</td>
+                        <td className="py-2.5 px-3 font-mono font-bold text-[#6B0DD6]">{p.paymentNumber}</td>
                         <td className="py-2.5 px-3 text-slate-700">{new Date(p.paymentDate).toLocaleDateString()}</td>
                         <td className="py-2.5 px-3">
                           <div className="font-bold text-slate-800">{p.paymentMethod}</div>
-                          <div className="font-mono text-[10px] text-slate-500">{p.bankReference}</div>
+                          <div className="font-mono text-[11px] text-slate-500">{p.bankReference}</div>
                         </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#4C3AE3]">
+                        <td className="py-2.5 px-3 text-right font-mono font-bold text-[#6B0DD6]">
                           {p.currency} {p.amount.toFixed(2)}
                         </td>
                         <td className="py-2.5 px-3 text-center">
                           {p.receiptAttachment || p.receiptFileName ? (
                             <button
                               onClick={() => setReceiptViewerCp(p)}
-                              className="px-2 py-1 rounded-lg bg-[#EEF0FE] text-[#4C3AE3] hover:bg-[#dbeafe] border border-[#D9D4FB] text-[10px] font-bold inline-flex items-center gap-1"
+                              className="px-2 py-1 rounded-lg bg-[#F7F1FF] text-[#6B0DD6] hover:bg-[#EEE2FE] border border-[#DCC2FC] text-[11px] font-bold inline-flex items-center gap-1"
                             >
                               <Paperclip className="w-3 h-3" /> View Slip
                             </button>
                           ) : (
-                            <span className="text-slate-400 text-[10px] font-mono">No slip</span>
+                            <span className="text-slate-400 text-[11px] font-mono">No slip</span>
                           )}
                         </td>
                       </tr>
@@ -3079,18 +3079,18 @@ export default function B2BOwnerOrdersPage() {
       <Modal isOpen={!!receiptViewerCp} onClose={() => setReceiptViewerCp(null)} title={`Bank Remittance Slip — ${receiptViewerCp?.paymentNumber || ''}`} maxWidth="2xl">
         {receiptViewerCp && (
           <div className="space-y-4 text-xs font-sans">
-            <div className="p-3.5 rounded-2xl flex items-center justify-between" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
+            <div className="p-3.5 rounded-2xl flex items-center justify-between" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
               <div className="flex items-center gap-3">
-                <div className="p-2 text-white rounded-xl shadow-sm" style={{ background: '#4C3AE3' }}>
+                <div className="p-2 text-white rounded-xl shadow-sm" style={{ background: '#8110FF' }}>
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-[10px] font-mono font-bold uppercase" style={{ color: '#4C3AE3' }}>Payment Receipt</div>
+                  <div className="text-[11px] font-mono font-bold uppercase" style={{ color: '#6B0DD6' }}>Payment Receipt</div>
                   <div className="font-black text-slate-900 text-sm">{receiptViewerCp.paymentNumber} · {receiptViewerCp.currency} {receiptViewerCp.amount?.toFixed(2)}</div>
                 </div>
               </div>
-              <div className="text-right text-[11px]">
-                <div className="text-slate-500 font-mono text-[10px]">Reference</div>
+              <div className="text-right text-xs">
+                <div className="text-slate-500 font-mono text-[11px]">Reference</div>
                 <div className="font-mono font-bold text-slate-900">{receiptViewerCp.bankReference}</div>
               </div>
             </div>
@@ -3098,7 +3098,7 @@ export default function B2BOwnerOrdersPage() {
             {receiptViewerCp.receiptAttachment?.fileData ? (
               <div className="border border-slate-200 rounded-2xl p-3 bg-slate-900/5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4 text-[#4C3AE3]" /> {receiptViewerCp.receiptAttachment.fileName}</span>
+                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4 text-[#6B0DD6]" /> {receiptViewerCp.receiptAttachment.fileName}</span>
                   <a
                     href={receiptViewerCp.receiptAttachment.fileData}
                     download={receiptViewerCp.receiptAttachment.fileName || 'Remittance-Slip.pdf'}
@@ -3147,9 +3147,9 @@ export default function B2BOwnerOrdersPage() {
         {createDnModalSo && (
           <form onSubmit={handleDispatchSubmit} className="space-y-4 text-xs">
             <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <div className="text-[10px] font-mono text-slate-500 uppercase">Customer details</div>
+              <div className="text-[11px] font-mono text-slate-500 uppercase">Customer details</div>
               <div className="font-bold text-slate-900">{createDnModalSo.customerName}</div>
-              <div className="text-[10px] text-slate-500 mt-1">Delivery Address: {createDnModalSo.deliveryLocation}</div>
+              <div className="text-[11px] text-slate-500 mt-1">Delivery Address: {createDnModalSo.deliveryLocation}</div>
             </div>
 
             <div>
@@ -3169,19 +3169,19 @@ export default function B2BOwnerOrdersPage() {
                 error={fe['dn.warehouseCode']}
               />
               {getUncoveredWarehouses(createDnModalSo).length === 0 && (
-                <p className="text-[11px] text-emerald-700 mt-1.5">Every allocated warehouse already has a dispatch note for this order.</p>
+                <p className="text-xs text-emerald-700 mt-1.5">Every allocated warehouse already has a dispatch note for this order.</p>
               )}
             </div>
 
             {createDnForm.warehouseCode && (
               <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden">
-                <table className="w-full text-left text-[11px]">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-500 font-mono uppercase">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-mono uppercase">
                     <tr>
                       <th className="py-2 px-3">Item Code</th>
                       <th className="py-2 px-3">Item Name</th>
                       <th className="py-2 px-3">Ordered</th>
-                      <th className="py-2 px-3 font-bold text-[#4C3AE3]">Allocated to Dispatch</th>
+                      <th className="py-2 px-3 font-bold text-[#6B0DD6]">Allocated to Dispatch</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
@@ -3192,7 +3192,7 @@ export default function B2BOwnerOrdersPage() {
                           <td className="py-2 px-3 font-mono font-bold text-slate-900">{l.itemCode}</td>
                           <td className="py-2 px-3 text-slate-700 truncate max-w-[200px]">{l.itemName}</td>
                           <td className="py-2 px-3">{l.quantity}</td>
-                          <td className="py-2 px-3 font-bold text-[#4C3AE3]">{allocQty}</td>
+                          <td className="py-2 px-3 font-bold text-[#6B0DD6]">{allocQty}</td>
                         </tr>
                       );
                     })}
@@ -3201,7 +3201,7 @@ export default function B2BOwnerOrdersPage() {
               </div>
             )}
 
-            <p className="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
               Carrier, tracking number, and dispatch date are entered by the vendor/warehouse at the actual Dispatch step — not known yet at this stage.
             </p>
             <div className="grid grid-cols-2 gap-4">
@@ -3225,22 +3225,22 @@ export default function B2BOwnerOrdersPage() {
             {/* Header Summary Banner */}
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Sales Order Reference</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Sales Order Reference</div>
                 <div className="font-extrabold text-slate-900 text-sm">{deliveryModalDn.salesOrderNumber}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-mono font-bold text-slate-500 uppercase">Carrier</div>
+                <div className="text-[11px] font-mono font-bold text-slate-500 uppercase">Carrier</div>
                 <div className="font-bold text-sky-800 font-mono text-xs">{deliveryModalDn.carrier || 'Not recorded'}</div>
               </div>
             </div>
 
             {/* Destination Card */}
             <div className="p-3.5 rounded-2xl bg-sky-50/60 border border-sky-100 space-y-1">
-              <div className="text-[10px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
+              <div className="text-[11px] font-mono font-bold text-sky-800 uppercase flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-sky-600" /> Delivery Address
               </div>
               <div className="font-bold text-slate-900">{deliveryModalDn.customerName}</div>
-              <div className="text-[11px] text-slate-600">{deliveryModalDn.customerAddress || 'Not recorded'}</div>
+              <div className="text-xs text-slate-600">{deliveryModalDn.customerAddress || 'Not recorded'}</div>
             </div>
 
             {/* Receiver & Date */}
@@ -3272,13 +3272,13 @@ export default function B2BOwnerOrdersPage() {
 
             {/* Line Items Delivery Acceptance */}
             <div className="space-y-2">
-              <div className="text-[10px] font-mono font-bold text-slate-700 uppercase flex items-center justify-between">
-                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5 text-[#4C3AE3]" /> Delivered Items Verification</span>
+              <div className="text-[11px] font-mono font-bold text-slate-700 uppercase flex items-center justify-between">
+                <span className="flex items-center gap-1"><Box className="w-3.5 h-3.5 text-[#6B0DD6]" /> Delivered Items Verification</span>
                 <span className="text-slate-500 font-normal">Confirm accepted quantities & condition</span>
               </div>
               <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
                 <table className="w-full text-left text-xs border-collapse">
-                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[10px] font-mono uppercase">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 text-[11px] font-mono uppercase">
                     <tr>
                       <th className="py-2.5 px-3 font-bold">Item SKU & Name</th>
                       <th className="py-2.5 px-3 font-bold text-center">Dispatched</th>
@@ -3291,7 +3291,7 @@ export default function B2BOwnerOrdersPage() {
                       <tr key={idx} className="hover:bg-slate-50/60">
                         <td className="py-2.5 px-3">
                           <div className="font-mono font-bold text-slate-900">{line.itemCode}</div>
-                          <div className="text-[11px] text-slate-500 truncate max-w-[180px]">{line.itemName}</div>
+                          <div className="text-xs text-slate-500 truncate max-w-[180px]">{line.itemName}</div>
                         </td>
                         <td className="py-2.5 px-3 text-center font-mono font-bold text-slate-700">
                           {line.dispatchQty || line.orderedQty || 1}
@@ -3341,7 +3341,7 @@ export default function B2BOwnerOrdersPage() {
             <div className="space-y-2 pt-1">
               <label className="text-xs font-bold text-slate-700 block">Attach Customer Emailed Proof of Delivery (POD) *</label>
               
-              <div className="p-4 border-2 border-dashed border-slate-300 hover:border-[#4C3AE3]/50 rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
+              <div className="p-4 border-2 border-dashed border-slate-300 hover:border-[#6B0DD6]/50 rounded-2xl bg-slate-50/50 flex flex-col items-center justify-center text-center transition-colors">
                 <input
                   type="file"
                   id="b2b-pod-upload"
@@ -3350,29 +3350,29 @@ export default function B2BOwnerOrdersPage() {
                   className="hidden"
                 />
                 <label htmlFor="b2b-pod-upload" className="cursor-pointer flex flex-col items-center space-y-1">
-                  <div className="p-2.5 rounded-xl" style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #dbeafe' }}>
+                  <div className="p-2.5 rounded-xl" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #dbeafe' }}>
                     <UploadCloud className="w-5 h-5" />
                   </div>
-                  <span className="text-xs font-bold text-[#4C3AE3] hover:text-[#4C3AE3]/80">Click to upload customer's signed POD slip / PDF</span>
-                  <span className="text-[10px] text-slate-400">Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
+                  <span className="text-xs font-bold text-[#6B0DD6] hover:text-[#6B0DD6]/80">Click to upload customer's signed POD slip / PDF</span>
+                  <span className="text-[11px] text-slate-400">Supports PDF, PNG, JPG, WEBP (Max 5MB)</span>
                 </label>
               </div>
 
               {deliveryForm.attachment && (
-                <div className="p-3 rounded-xl flex items-center justify-between" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
+                <div className="p-3 rounded-xl flex items-center justify-between" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-1.5 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#4C3AE3' }}>
+                    <div className="p-1.5 rounded-lg shrink-0" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                       <FileCheck className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-xs truncate" style={{ color: '#4C3AE3' }}>{deliveryForm.attachment.fileName}</div>
-                      <div className="text-[10px]" style={{ color: '#4C3AE3' }}>{deliveryForm.attachment.fileSize || 'Attached'} • Ready to attach</div>
+                      <div className="font-bold text-xs truncate" style={{ color: '#6B0DD6' }}>{deliveryForm.attachment.fileName}</div>
+                      <div className="text-[11px]" style={{ color: '#6B0DD6' }}>{deliveryForm.attachment.fileSize || 'Attached'} • Ready to attach</div>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setDeliveryForm({ ...deliveryForm, attachment: null, podReference: '' })}
-                    className="p-1 rounded-lg hover:bg-[#dbeafe] text-[#4C3AE3]"
+                    className="p-1 rounded-lg hover:bg-[#EEE2FE] text-[#6B0DD6]"
                     title="Remove attachment"
                   >
                     <X className="w-4 h-4" />
@@ -3382,7 +3382,7 @@ export default function B2BOwnerOrdersPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
-                  <label className="text-[11px] font-bold text-slate-600 block mb-1">POD Reference Code / Email Ref *</label>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">POD Reference Code / Email Ref *</label>
                   <Input
                     required
                     maxLength={100}
@@ -3393,7 +3393,7 @@ export default function B2BOwnerOrdersPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-[11px] font-bold text-slate-600 block mb-1">Delivery Notes (Optional)</label>
+                  <label className="text-xs font-bold text-slate-600 block mb-1">Delivery Notes (Optional)</label>
                   <Input
                     maxLength={1000}
                     error={fe['pod.comments']}
@@ -3425,11 +3425,11 @@ export default function B2BOwnerOrdersPage() {
           <form onSubmit={submitSendInvoice} className="space-y-4 text-xs">
             <div className="p-3 rounded-2xl bg-sky-50/70 border border-sky-100 flex items-center justify-between">
               <div>
-                <div className="text-[10px] font-mono uppercase text-sky-700 font-bold">Invoice Summary</div>
+                <div className="text-[11px] font-mono uppercase text-sky-700 font-bold">Invoice Summary</div>
                 <div className="font-extrabold text-slate-900">{sendInvoiceModalCi.invoiceNumber} · {sendInvoiceModalCi.customerName}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-mono uppercase text-sky-700 font-bold">Total Amount</div>
+                <div className="text-[11px] font-mono uppercase text-sky-700 font-bold">Total Amount</div>
                 <div className="font-mono font-black text-sky-900 text-sm">{sendInvoiceModalCi.currency} {sendInvoiceModalCi.totalValue?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
               </div>
             </div>
@@ -3446,7 +3446,7 @@ export default function B2BOwnerOrdersPage() {
                   onChange={(e) => setSendEmailForm({ ...sendEmailForm, to: e.target.value })}
                   error={fe['send.to']}
                 />
-                <p className="text-[11px] text-slate-500 mt-1">Each address gets its own separate email — no recipient sees who else it was sent to.</p>
+                <p className="text-xs text-slate-500 mt-1">Each address gets its own separate email — no recipient sees who else it was sent to.</p>
               </div>
 
               <div>
@@ -3490,18 +3490,18 @@ export default function B2BOwnerOrdersPage() {
                   rather than a stored PDF file. */}
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg" style={{ background: '#EEF0FE', color: '#4C3AE3' }}>
+                  <div className="p-1.5 rounded-lg" style={{ background: '#F7F1FF', color: '#6B0DD6' }}>
                     <FileText className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="font-bold text-slate-900 text-xs">{sendInvoiceModalCi.invoiceNumber}</div>
-                    <div className="text-[10px] text-slate-500">A "View / Print" link to this invoice is included in the email</div>
+                    <div className="text-[11px] text-slate-500">A "View / Print" link to this invoice is included in the email</div>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => window.open(`/api/customer-invoices/${sendInvoiceModalCi.id}/print`, '_blank')}
-                  className="text-[11px] font-bold text-[#4C3AE3] hover:text-[#4C3AE3]/80"
+                  className="text-xs font-bold text-[#6B0DD6] hover:text-[#6B0DD6]/80"
                 >
                   Preview
                 </button>
@@ -3526,26 +3526,26 @@ export default function B2BOwnerOrdersPage() {
           <div className="space-y-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-3">
               <div>
-                <div className="text-[10px] font-mono uppercase text-slate-500">Invoice No.</div>
-                <div className="font-mono font-black text-[#4C3AE3]">{viewInvoiceModalCi.invoiceNumber}</div>
+                <div className="text-[11px] font-mono uppercase text-slate-500">Invoice No.</div>
+                <div className="font-mono font-black text-[#6B0DD6]">{viewInvoiceModalCi.invoiceNumber}</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase text-slate-500">Sales Order</div>
+                <div className="text-[11px] font-mono uppercase text-slate-500">Sales Order</div>
                 <div className="font-mono font-bold text-slate-800">{viewInvoiceModalCi.salesOrderNumber}</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase text-slate-500">Customer</div>
+                <div className="text-[11px] font-mono uppercase text-slate-500">Customer</div>
                 <div className="font-bold text-slate-900 truncate">{viewInvoiceModalCi.customerName}</div>
               </div>
               <div>
-                <div className="text-[10px] font-mono uppercase text-slate-500">Status</div>
+                <div className="text-[11px] font-mono uppercase text-slate-500">Status</div>
                 <div><StatusPill status={viewInvoiceModalCi.status} /></div>
               </div>
             </div>
 
             <div className="border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-[10px] font-mono text-slate-500 uppercase">
+                <thead className="bg-slate-50 text-[11px] font-mono text-slate-500 uppercase">
                   <tr>
                     <th className="py-2.5 px-3">Item Code</th>
                     <th className="py-2.5 px-3">Description</th>
@@ -3569,15 +3569,15 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div className="flex justify-between items-center p-3.5 bg-slate-50 rounded-xl border border-slate-200">
-              <div className="space-y-0.5 text-[11px] text-slate-600">
+              <div className="space-y-0.5 text-xs text-slate-600">
                 <div><strong>Issue Date:</strong> {new Date(viewInvoiceModalCi.issueDate).toLocaleDateString()}</div>
                 <div><strong>Due Date:</strong> {new Date(viewInvoiceModalCi.dueDate).toLocaleDateString()}</div>
                 {viewInvoiceModalCi.sentAt && <div><strong>Sent Timestamp:</strong> {new Date(viewInvoiceModalCi.sentAt).toLocaleString()}</div>}
                 {viewInvoiceModalCi.viewedAt && <div><strong>Customer Viewed:</strong> {new Date(viewInvoiceModalCi.viewedAt).toLocaleString()}</div>}
               </div>
               <div className="text-right space-y-1">
-                <div className="text-slate-500 text-[11px]">Total Invoice: <span className="font-mono font-bold text-slate-900">{viewInvoiceModalCi.currency} {viewInvoiceModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                <div className="text-[#4C3AE3] font-bold text-xs">Paid: <span className="font-mono">{viewInvoiceModalCi.currency} {(viewInvoiceModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                <div className="text-slate-500 text-xs">Total Invoice: <span className="font-mono font-bold text-slate-900">{viewInvoiceModalCi.currency} {viewInvoiceModalCi.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                <div className="text-[#6B0DD6] font-bold text-xs">Paid: <span className="font-mono">{viewInvoiceModalCi.currency} {(viewInvoiceModalCi.amountPaid || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
                 <div className="text-rose-600 font-black text-sm">Balance: <span className="font-mono">{viewInvoiceModalCi.currency} {Math.max(0, viewInvoiceModalCi.totalValue - (viewInvoiceModalCi.amountPaid || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
               </div>
             </div>
@@ -3586,7 +3586,7 @@ export default function B2BOwnerOrdersPage() {
               <button
                 type="button"
                 onClick={() => window.open(`/api/customer-invoices/${viewInvoiceModalCi.id}/print`, '_blank')}
-                className="px-3.5 py-1.5 rounded-xl bg-[#EEF0FE] hover:bg-[#dbeafe] text-[#4C3AE3] font-bold text-xs flex items-center gap-1.5 border border-[#D9D4FB]"
+                className="px-3.5 py-1.5 rounded-xl bg-[#F7F1FF] hover:bg-[#EEE2FE] text-[#6B0DD6] font-bold text-xs flex items-center gap-1.5 border border-[#DCC2FC]"
               >
                 <Printer className="w-3.5 h-3.5" /> Print / PDF
               </button>
@@ -3603,40 +3603,40 @@ export default function B2BOwnerOrdersPage() {
         {podViewerDn && (
           <div className="space-y-4 text-xs font-sans">
             {/* Top Certificate Header */}
-            <div className="p-4 rounded-2xl flex items-center justify-between" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
+            <div className="p-4 rounded-2xl flex items-center justify-between" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
               <div className="flex items-center gap-3">
-                <div className="p-2.5 text-white rounded-xl shadow-sm" style={{ background: '#4C3AE3' }}>
+                <div className="p-2.5 text-white rounded-xl shadow-sm" style={{ background: '#8110FF' }}>
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold font-mono" style={{ background: '#dbeafe', color: '#4C3AE3' }}>
+                  <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold font-mono" style={{ background: '#dbeafe', color: '#6B0DD6' }}>
                     ✓ VERIFIED PROOF OF DELIVERY (POD)
                   </div>
                   <h3 className="text-base font-black text-slate-900 mt-0.5">Delivery Confirmation</h3>
                 </div>
               </div>
               <div className="text-right">
-                <div className="text-[10px] font-mono text-slate-500 uppercase font-bold">Delivered Date</div>
+                <div className="text-[11px] font-mono text-slate-500 uppercase font-bold">Delivered Date</div>
                 <div className="font-extrabold text-slate-900 font-mono text-xs">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleDateString() : 'Confirmed'}</div>
               </div>
             </div>
 
             {/* Delivery Metadata Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-[11px]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
               <div>
-                <span className="text-slate-500 block text-[10px] font-mono uppercase">Sales Order</span>
+                <span className="text-slate-500 block text-[11px] font-mono uppercase">Sales Order</span>
                 <span className="font-extrabold text-slate-900 font-mono">{podViewerDn.salesOrderNumber}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[10px] font-mono uppercase">Customer</span>
+                <span className="text-slate-500 block text-[11px] font-mono uppercase">Customer</span>
                 <span className="font-bold text-slate-900 truncate block">{podViewerDn.customerName}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[10px] font-mono uppercase">Received By</span>
-                <span className="font-bold text-[#4C3AE3]">{podViewerDn.receiverName || 'Not recorded'}</span>
+                <span className="text-slate-500 block text-[11px] font-mono uppercase">Received By</span>
+                <span className="font-bold text-[#6B0DD6]">{podViewerDn.receiverName || 'Not recorded'}</span>
               </div>
               <div>
-                <span className="text-slate-500 block text-[10px] font-mono uppercase">Carrier</span>
+                <span className="text-slate-500 block text-[11px] font-mono uppercase">Carrier</span>
                 <span className="font-mono font-bold text-slate-900">{podViewerDn.carrier || 'Not recorded'}</span>
               </div>
             </div>
@@ -3645,7 +3645,7 @@ export default function B2BOwnerOrdersPage() {
             {podViewerDn.attachment?.fileData ? (
               <div className="border border-slate-200 rounded-2xl p-3 bg-slate-900/5 space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold text-slate-700">
-                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4 text-[#4C3AE3]" /> {podViewerDn.attachment.fileName}</span>
+                  <span className="flex items-center gap-1.5"><FileText className="w-4 h-4 text-[#6B0DD6]" /> {podViewerDn.attachment.fileName}</span>
                   <a
                     href={podViewerDn.attachment.fileData}
                     download={podViewerDn.attachment.fileName || 'POD-Document.pdf'}
@@ -3677,10 +3677,10 @@ export default function B2BOwnerOrdersPage() {
               <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3">
                 <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                   <div className="font-mono font-bold text-slate-700 text-xs">DOCUMENT REFERENCE: {podViewerDn.podReference || podViewerDn.attachment?.fileName || `POD-${podViewerDn.dispatchNumber}.pdf`}</div>
-                  <span className="px-2 py-0.5 rounded-full bg-[#EEF0FE] text-[#4C3AE3] border border-[#D9D4FB] text-[10px] font-bold">DIGITALLY SIGNED</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#F7F1FF] text-[#6B0DD6] border border-[#DCC2FC] text-[11px] font-bold">DIGITALLY SIGNED</span>
                 </div>
 
-                <div className="text-[11px] text-slate-600 space-y-1">
+                <div className="text-xs text-slate-600 space-y-1">
                   <div><strong>Delivery Location:</strong> {podViewerDn.customerAddress}</div>
                   <div><strong>Carrier Transporter:</strong> {podViewerDn.carrier || 'Not recorded'}</div>
                   <div><strong>Delivery Notes (Optional):</strong> {podViewerDn.comments || 'Not recorded'}</div>
@@ -3688,7 +3688,7 @@ export default function B2BOwnerOrdersPage() {
 
                 <div className="border border-slate-100 rounded-xl overflow-hidden">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-50 text-slate-500 font-mono text-[10px] uppercase">
+                    <thead className="bg-slate-50 text-slate-500 font-mono text-[11px] uppercase">
                       <tr>
                         <th className="py-2 px-3">Item Code</th>
                         <th className="py-2 px-3">Item Description</th>
@@ -3700,20 +3700,20 @@ export default function B2BOwnerOrdersPage() {
                         <tr key={i}>
                           <td className="py-2 px-3 font-mono font-bold text-slate-900">{l.itemCode}</td>
                           <td className="py-2 px-3 text-slate-600">{l.itemName}</td>
-                          <td className="py-2 px-3 font-bold text-right text-[#4C3AE3]">{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
+                          <td className="py-2 px-3 font-bold text-right text-[#6B0DD6]">{l.deliveredQty || l.dispatchQty || l.orderedQty} units</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
 
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-[11px]">
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-slate-500 block text-[10px] font-mono">Signatory Acceptance:</span>
+                    <span className="text-slate-500 block text-[11px] font-mono">Signatory Acceptance:</span>
                     <span className="font-bold text-slate-900">{podViewerDn.receiverName || 'Not recorded'}</span>
                   </div>
                   <div className="text-right">
-                    <span className="text-slate-500 block text-[10px] font-mono">Handover Timestamp:</span>
+                    <span className="text-slate-500 block text-[11px] font-mono">Handover Timestamp:</span>
                     <span className="font-mono font-bold text-slate-900">{podViewerDn.actualDeliveryDate ? new Date(podViewerDn.actualDeliveryDate).toLocaleString() : new Date().toLocaleString()}</span>
                   </div>
                 </div>
@@ -3735,9 +3735,9 @@ export default function B2BOwnerOrdersPage() {
           <form onSubmit={handleAllocationSubmit} className="space-y-4 text-xs">
             <div className="grid grid-cols-2 gap-4">
               <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                <div className="text-[10px] font-mono text-slate-500 uppercase">Customer</div>
+                <div className="text-[11px] font-mono text-slate-500 uppercase">Customer</div>
                 <div className="font-bold text-slate-900">{allocModalSo.customerName}</div>
-                <div className="text-[10px] text-slate-500 mt-1">Delivery: {allocModalSo.deliveryLocation}</div>
+                <div className="text-[11px] text-slate-500 mt-1">Delivery: {allocModalSo.deliveryLocation}</div>
               </div>
               <div>
                 <label className="font-bold block mb-1">Select Source Warehouse *</label>
@@ -3751,14 +3751,14 @@ export default function B2BOwnerOrdersPage() {
                   required
                 />
                 {allocWhCode && (
-                  <div className="text-[10px] text-[#4C3AE3] mt-1 bg-[#EEF0FE] p-2 rounded">Live stock loaded for {allocWhCode}.</div>
+                  <div className="text-[11px] text-[#6B0DD6] mt-1 bg-[#F7F1FF] p-2 rounded">Live stock loaded for {allocWhCode}.</div>
                 )}
               </div>
             </div>
 
             <div className="mt-4 border border-slate-200 rounded-xl overflow-hidden">
               <table className="w-full text-left">
-                <thead className="bg-slate-50 border-b border-slate-200 text-[10px] text-slate-500 font-mono uppercase">
+                <thead className="bg-slate-50 border-b border-slate-200 text-[11px] text-slate-500 font-mono uppercase">
                   <tr>
                     <th className="py-2 px-3">Item</th>
                     <th className="py-2 px-3">Ordered</th>
@@ -3776,7 +3776,7 @@ export default function B2BOwnerOrdersPage() {
                       <tr key={l.id}>
                         <td className="py-2 px-3">
                           <div className="font-bold text-slate-900">{l.itemCode}</div>
-                          <div className="text-[10px] text-slate-500 truncate w-32">{l.itemName}</div>
+                          <div className="text-[11px] text-slate-500 truncate w-32">{l.itemName}</div>
                         </td>
                         <td className="py-2 px-3 font-bold">{l.quantity}</td>
                         <td className="py-2 px-3 text-slate-500">{prevAlloc}</td>
@@ -3800,7 +3800,7 @@ export default function B2BOwnerOrdersPage() {
                               error={fe[`alloc.${l.itemCode}`]}
                             />
                           ) : (
-                            <span className="text-[10px] text-[#166534] font-bold bg-[#f0fdf4] px-2 py-1 rounded">Fully Allocated</span>
+                            <span className="text-[11px] text-[#166534] font-bold bg-[#f0fdf4] px-2 py-1 rounded">Fully Allocated</span>
                           )}
                         </td>
                       </tr>
@@ -3811,7 +3811,7 @@ export default function B2BOwnerOrdersPage() {
             </div>
 
             <div className="flex justify-between items-center pt-2 border-t border-slate-100">
-              <div className="text-[11px] text-slate-500">You can allocate less than the full quantity if stock is insufficient.</div>
+              <div className="text-xs text-slate-500">You can allocate less than the full quantity if stock is insufficient.</div>
               <div className="flex gap-2">
                 <Button type="button" variant="secondary" onClick={() => setAllocModalSo(null)}>Cancel</Button>
                 <Button type="submit" variant="primary" disabled={!allocWhCode || Object.values(allocLines).every(v => !v || v <= 0)}>Confirm Allocation</Button>

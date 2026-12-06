@@ -9,6 +9,10 @@ import {
   isUserRegistered,
 } from '@/lib/auth';
 import { emailError, validatePasswordPolicy } from '@/lib/validation';
+import { sendTransactionalEmail } from '@/lib/email';
+
+// Same reply whether or not the account exists, so the form can't be used to find accounts.
+const OTP_SENT = 'If an account exists for this email, a 6-digit code is on its way. It expires in 15 minutes.';
 
 export async function POST(req: Request) {
   try {
@@ -32,13 +36,26 @@ export async function POST(req: Request) {
       const userExists = await isUserRegistered(emailClean);
 
       if (!userExists) {
-        return NextResponse.json({
-          success: true,
-          message: 'If an account exists with this email, a verification code has been dispatched.',
-        });
+        return NextResponse.json({ success: true, message: OTP_SENT });
       }
 
       const otpCode = await generatePasswordResetOtp(emailClean);
+      const sent = await sendTransactionalEmail({
+        to: emailClean,
+        subject: 'Your Logiqon password reset code',
+        sensitive: true,
+        html: `<div style="font-family:Arial,sans-serif;color:#0b0a12;max-width:480px">
+          <p>Use this code to reset your Logiqon console password:</p>
+          <p style="font-size:28px;font-weight:700;letter-spacing:6px;margin:16px 0">${otpCode}</p>
+          <p style="color:#55536a;font-size:13px">It expires within 15 minutes. If you didn't ask for a reset, ignore this email: your password stays the same.</p>
+        </div>`,
+      }).catch((e: any) => {
+        console.error('Password reset email failed:', e?.message);
+        return { success: false };
+      });
+      if (!sent.success) {
+        return NextResponse.json({ error: 'We could not send the code right now. Try again in a few minutes.' }, { status: 503 });
+      }
 
       await logAuditEvent({
         action: 'PASSWORD_RESET_OTP_SENT',
@@ -46,11 +63,7 @@ export async function POST(req: Request) {
         payloadJson: { email: emailClean },
       }).catch(() => {});
 
-      return NextResponse.json({
-        success: true,
-        message: 'A 6-digit verification code has been dispatched to your email!',
-        // OTP delivered via email channel — never expose in API response
-      });
+      return NextResponse.json({ success: true, message: OTP_SENT });
     }
 
     // PHASE 2: Verify OTP Code & Set New Password

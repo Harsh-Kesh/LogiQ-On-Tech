@@ -55,14 +55,22 @@ export default function CheckoutPage() {
 
   // Flat freight per order (ex GST) — the Stripe session charges whatever the server says, this is display only.
   const [freight, setFreight] = useState<{ amountExGst: number; inquiryEmail: string } | null>(null);
-  useEffect(() => {
-    fetch('/api/store/freight').then((r) => (r.ok ? r.json() : null)).then(setFreight).catch(() => {});
-  }, []);
+  const [freightFailed, setFreightFailed] = useState(false);
+  const loadFreight = () => {
+    setFreightFailed(false);
+    fetch('/api/store/freight')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then(setFreight)
+      .catch(() => setFreightFailed(true));
+  };
+  useEffect(loadFreight, []);
 
+  // Same maths as the Stripe session: each unit price is rounded to the cent inc GST.
+  const incCents = (exGst: number) => Math.round(exGst * 1.1 * 100);
   const currency = lines[0]?.currency || 'AUD';
   const freightExGst = freight?.amountExGst ?? 0;
-  const taxTotal = Math.round((totalValue + freightExGst) * 0.1 * 100) / 100;
-  const grandTotal = Math.round((totalValue + freightExGst + taxTotal) * 100) / 100;
+  const grandTotal = (lines.reduce((sum, l) => sum + l.quantity * incCents(l.sellingPrice), 0) + (freightExGst > 0 ? incCents(freightExGst) : 0)) / 100;
+  const taxTotal = Math.round((grandTotal - totalValue - freightExGst) * 100) / 100;
 
   // Re-check a field as the user types once they've left it (or tried to submit).
   const validate = (next: CheckoutForm) => setFieldErrors(checkoutErrors(cleanCheckoutForm(next)));
@@ -251,9 +259,19 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <button type="submit" disabled={submitting} className="lq-btn lq-btn-primary w-full disabled:cursor-wait disabled:opacity-60">
+            {freightFailed && (
+              <div role="alert" className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[15px] text-amber-900">
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+                <span>
+                  We couldn&apos;t load the freight charge, so the total isn&apos;t final yet.{' '}
+                  <button type="button" onClick={loadFreight} className="font-semibold underline underline-offset-2">Try again</button>
+                </span>
+              </div>
+            )}
+
+            <button type="submit" disabled={submitting || !freight} className="lq-btn lq-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60">
               <CreditCard aria-hidden="true" />
-              {submitting ? 'Redirecting to payment…' : `Pay ${currency} ${grandTotal.toFixed(2)} with Card`}
+              {submitting ? 'Redirecting to payment…' : !freight ? 'Calculating total…' : `Pay ${currency} ${grandTotal.toFixed(2)} with Card`}
             </button>
 
             <p className="flex items-center justify-center gap-2 text-center text-sm text-slate-600">

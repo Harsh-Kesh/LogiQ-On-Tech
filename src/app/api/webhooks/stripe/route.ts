@@ -10,6 +10,7 @@ import { sendTransactionalEmail, renderEmailShell, emailInfoTable, emailItemsTab
 import { logAuditEvent } from '@/lib/audit';
 import { saveFreightSetting } from '@/lib/freight';
 import { createMyobPurchaseOrder, createMyobSalesOrder, createMyobSupplierCard } from '@/lib/myob';
+import { escapeHtml } from '@/lib/mail-helpers';
 
 // Stripe requires the raw body for signature verification — Next.js App Router
 // provides it via req.arrayBuffer() as long as we do NOT call req.json() first.
@@ -31,8 +32,14 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: `Webhook error: ${err.message}` }, { status: 400 });
   }
 
-  if (event.type !== 'checkout.session.completed') {
+  // Delayed payment methods (e.g. BECS direct debit) complete checkout before the money arrives:
+  // the order is created on async_payment_succeeded instead, never for an unpaid session.
+  if (event.type !== 'checkout.session.completed' && event.type !== 'checkout.session.async_payment_succeeded') {
     return NextResponse.json({ received: true });
+  }
+  const paymentStatus = (event.data.object as Stripe.Checkout.Session).payment_status;
+  if (paymentStatus !== 'paid' && paymentStatus !== 'no_payment_required') {
+    return NextResponse.json({ received: true, ignored: `payment ${paymentStatus}` });
   }
 
   try {
@@ -83,8 +90,11 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
   const goodsTax = resolvedLines.reduce((s, l) => s + l.qty * l.unitPrice * (l.taxPercent / 100), 0);
   // Freight (ex GST) is charged as its own Stripe line; kept out of subtotal, GST on it goes into taxTotal.
   const freight = Number(meta.freightExGst) || 0;
-  const taxTotal = goodsTax + freight * 0.1;
-  const totalAmount = subtotal + freight + taxTotal;
+  // Store exactly what Stripe charged (it rounds each unit price inc GST to the cent);
+  // GST is whatever sits between that and the ex-GST goods + freight.
+  const computedTotal = subtotal + freight + goodsTax + freight * 0.1;
+  const totalAmount = typeof session.amount_total === 'number' ? session.amount_total / 100 : Math.round(computedTotal * 100) / 100;
+  const taxTotal = Math.round((totalAmount - subtotal - freight) * 10000) / 10000;
 
   // Generate one number for this order and use it everywhere — as the Sales Order
   // number internally/in MYOB, and as the order number the customer sees. There's no
@@ -199,17 +209,17 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
     }
   }
 
-  // Send order confirmation email with MYOB SO number
-  if (salesOrder) {
+  // Confirmation goes out whether or not the internal SO step worked: the customer has paid.
+  {
     const html = renderEmailShell({
       eyebrow: 'Order Confirmation',
-      heading: `Thanks for your order, ${customerName}`,
+      heading: `Thanks for your order, ${escapeHtml(customerName)}`,
       subheading: "We've received your payment and it's now being processed",
       tone: 'success',
       bodyHtml: `
         ${emailInfoTable([
           { label: 'Order #', value: orderNumber, accent: true },
-          { label: 'Deliver To', value: deliveryAddress },
+          { label: 'Deliver To', value: escapeHtml(deliveryAddress) },
         ])}
         ${emailItemsTable(
           resolvedLines
@@ -289,40 +299,30 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
 
         await prisma.storefrontOrder.update({
           where: { id: storefrontOrder.id },
-          data: {
-            myobPoGuid: myobResult.guid,
-            myobPoNumber: myobResult.poNumber,
-            status: 'PO_SENT',
-            poEmailSentTo: vendor?.poEmail || undefined,
-            poEmailSentAt: new Date(),
-          },
+          data: { myobPoGuid: myobResult.guid, myobPoNumber: myobResult.poNumber },
         });
       } else {
         // No vendor linked to this item, or card creation failed — still record an
         // internal PO number so the order can proceed through the pipeline.
         await prisma.storefrontOrder.update({
           where: { id: storefrontOrder.id },
-          data: {
-            myobPoNumber: poNumber,
-            status: 'PO_SENT',
-            poEmailSentTo: vendor?.poEmail || undefined,
-            poEmailSentAt: new Date(),
-          },
+          data: { myobPoNumber: poNumber },
         });
       }
 
       // Email PO to supplier
       const supplierEmail = vendor?.poEmail || itemMaster?.supplierEmail;
       if (!supplierEmail) {
+        // Order stays at SO_CREATED: the owner sees "PO not sent" and uses Retry PO once the email is set.
         console.warn(`[stripe-webhook] No supplier email for PO ${poNumber} (order ${orderNumber}). Set vendor.poEmail or itemMaster.supplierEmail to enable PO emails.`);
       } else {
         const accountsEmail = process.env.MS_INVOICE_MAILBOX || process.env.IMAP_USER || 'accounts@logiqon.com';
         const poHtml = renderEmailShell({
           eyebrow: 'Purchase Order',
           heading: `Purchase Order ${poNumber}`,
-          subheading: `Dear ${vendor?.companyName || 'Supplier'}`,
+          subheading: `Dear ${escapeHtml(vendor?.companyName || 'Supplier')}`,
           bodyHtml: `
-            ${emailInfoTable([{ label: 'Deliver To', value: deliveryAddress }])}
+            ${emailInfoTable([{ label: 'Deliver To', value: escapeHtml(deliveryAddress) }])}
             ${emailItemsTable(
               resolvedLines.map((l) => {
                 const supplierCode = supplierCodeBySku.get(l.sku);
@@ -343,14 +343,23 @@ async function handleCheckoutCompleted(event: Stripe.Event) {
                 ],
               }
             )}
-            <p style="margin:0;font-size:13px;color:#64748b">Please send your invoice to <a href="mailto:${accountsEmail}" style="color:#4C3AE3">${accountsEmail}</a> quoting PO number <strong>${poNumber}</strong>.</p>`,
+            <p style="margin:0;font-size:13px;color:#64748b">Please send your invoice to <a href="mailto:${accountsEmail}" style="color:#6B0DD6">${accountsEmail}</a> quoting PO number <strong>${poNumber}</strong>.</p>`,
         });
-        await sendTransactionalEmail({
+        const sent = await sendTransactionalEmail({
           to: supplierEmail,
           orderId: storefrontOrder.id,
           subject: `Purchase Order ${poNumber} — LogiQ-On Tech`,
           html: poHtml,
-        }).catch((err) => console.warn('PO email failed:', err));
+        }).catch((err) => {
+          console.warn('PO email failed:', err);
+          return { success: false };
+        });
+        if (sent.success) {
+          await prisma.storefrontOrder.update({
+            where: { id: storefrontOrder.id },
+            data: { status: 'PO_SENT', poEmailSentTo: supplierEmail, poEmailSentAt: new Date() },
+          });
+        }
       }
     } catch (err) {
       console.error('Phase 3: MYOB PO creation failed for storefront order', storefrontOrder.id, err);

@@ -28,13 +28,18 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
     return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
   }
 
+  // An owner can't suspend or demote their own account: that locks a sole owner out.
+  if (userId === (session.user as any).id && (isSuspended === true || (role && role !== 'PLATFORM_OWNER'))) {
+    return NextResponse.json({ error: 'You cannot suspend or change the role of your own account.' }, { status: 400 });
+  }
+
   const updateData: any = {};
   if (typeof isSuspended === 'boolean') updateData.isSuspended = isSuspended;
   if (role) updateData.role = role as UserRole;
 
   let updatedUser;
   try {
-    updatedUser = await prisma.user.update({ where: { id: userId }, data: updateData });
+    updatedUser = await prisma.user.update({ where: { id: userId }, data: updateData, select: { id: true, email: true, fullName: true, role: true, isSuspended: true, mfaEnabled: true, createdAt: true } });
   } catch {
     return NextResponse.json({ error: 'User not found.' }, { status: 404 });
   }

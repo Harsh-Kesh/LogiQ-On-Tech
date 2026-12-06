@@ -50,7 +50,7 @@ export default function HelpdeskLauncher({ compact = false }: Props) {
       });
       const data = await res.json();
       if (!res.ok || !data?.url) {
-        router.push('/dashboard/helpdesk?error=' + encodeURIComponent(data?.error || 'unavailable'));
+        router.push('/dashboard/helpdesk?error=' + encodeURIComponent(data?.code || 'unavailable'));
         return;
       }
       window.open(data.url, '_blank', 'noopener,noreferrer');

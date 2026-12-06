@@ -2,10 +2,12 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
+import { demoToolsEnabled } from '@/lib/demo-tools';
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
-  if (!session?.user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Customer names, emails and addresses: platform owner only.
+  if ((session?.user as any)?.role !== 'PLATFORM_OWNER') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
 
   const order = await prisma.storefrontOrder.findUnique({
     where: { id: params.id },
@@ -38,5 +40,5 @@ export async function GET(_req: Request, { params }: { params: { id: string } })
       })
     : null;
 
-  return NextResponse.json({ ...order, supplierInvoice });
+  return NextResponse.json({ ...order, supplierInvoice, demoTools: demoToolsEnabled() });
 }

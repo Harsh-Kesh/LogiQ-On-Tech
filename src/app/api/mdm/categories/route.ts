@@ -18,16 +18,20 @@ export async function GET() {
   if (!session?.user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
-  const categories = await loadCategories();
-  return NextResponse.json({ categories });
+  try {
+    return NextResponse.json({ categories: await loadCategories() });
+  } catch (error: any) {
+    console.error('Category load failed:', error?.message);
+    return NextResponse.json({ error: 'Categories could not be loaded. Try again.' }, { status: 500 });
+  }
 }
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Platform Owner or Vendor role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') { // categories are shared by every supplier: owner only
+    return NextResponse.json({ error: 'Only the Platform Owner can change categories.' }, { status: 403 });
   }
 
   try {
@@ -63,8 +67,8 @@ export async function PUT(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Platform Owner or Vendor role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') { // categories are shared by every supplier: owner only
+    return NextResponse.json({ error: 'Only the Platform Owner can change categories.' }, { status: 403 });
   }
 
   try {
@@ -105,8 +109,8 @@ export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Platform Owner or Vendor role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') { // categories are shared by every supplier: owner only
+    return NextResponse.json({ error: 'Only the Platform Owner can change categories.' }, { status: 403 });
   }
 
   try {

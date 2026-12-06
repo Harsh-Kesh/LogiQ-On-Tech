@@ -125,8 +125,9 @@ export async function dispatchOrder(storefrontOrderId: string, input: DispatchIn
       <p style="margin:16px 0 4px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b">Tax Invoice</p>
       ${emailItemsTable(
         sfOrder.items
-          .map((item) => ({ label: item.itemName, qty: item.quantity, unitPrice: Number(item.unitPrice), lineTotal: Number(item.lineTotal) }))
-          .concat(Number(sfOrder.freight) > 0 ? [{ label: 'Freight', qty: 1, unitPrice: Number(sfOrder.freight), lineTotal: Number(sfOrder.freight) * 1.1 }] : []),
+          // Unit and line totals both inc GST (line totals are stored inc GST); GST is broken out below.
+          .map((item) => ({ label: item.itemName, qty: item.quantity, unitPrice: Number(item.unitPrice) * (1 + Number(item.taxPercent) / 100), lineTotal: Number(item.lineTotal) }))
+          .concat(Number(sfOrder.freight) > 0 ? [{ label: 'Freight', qty: 1, unitPrice: Number(sfOrder.freight) * 1.1, lineTotal: Number(sfOrder.freight) * 1.1 }] : []),
         'AUD',
         {
           totals: [
@@ -295,8 +296,8 @@ export async function dispatchIfTracked(storefrontOrderId: string): Promise<bool
 }
 
 /** Everything after a supplier invoice is linked to an order: match → bill → dispatch. */
-export async function advanceAfterInvoice(storefrontOrderId: string, supplierInvoiceId: string) {
-  const match = await runThreeWayMatch(storefrontOrderId, supplierInvoiceId);
+export async function advanceAfterInvoice(storefrontOrderId: string, supplierInvoiceId: string, opts: { force?: boolean } = {}) {
+  const match = await runThreeWayMatch(storefrontOrderId, supplierInvoiceId, opts);
   let billNumber: string | null = null;
   let dispatched = false;
   if (match.matched) {

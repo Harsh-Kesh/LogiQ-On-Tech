@@ -131,6 +131,42 @@ async function resolveVendorIdByCompanyName(companyName: string): Promise<string
   return vendor?.id || null;
 }
 
+/**
+ * Every vendor allocated to an item (the primary one and any additional vendors sourcing
+ * it at their own cost) gets, or updates, a Vendor Master sourcing record: that table is
+ * the source of truth for "vendor X supplies item Y at cost Z" wherever pricing is looked up.
+ */
+async function syncVendorSourcing(opts: {
+  sku: string;
+  itemName: string;
+  moq: number;
+  primary?: { vendorName: string; cost: number };
+  additionalVendors?: unknown;
+}) {
+  const rows: Array<{ vendorName: string; costOfGoods: number }> = [];
+  if (opts.primary?.vendorName) rows.push({ vendorName: opts.primary.vendorName, costOfGoods: opts.primary.cost });
+  if (Array.isArray(opts.additionalVendors)) {
+    for (const v of opts.additionalVendors as any[]) {
+      const vName = v?.vendorName ? String(v.vendorName).trim() : '';
+      const vCost = Number(v?.costPrice);
+      if (vName && !Number.isNaN(vCost) && vCost >= 0) rows.push({ vendorName: vName, costOfGoods: vCost });
+    }
+  }
+  for (const row of rows) {
+    await upsertVendorMasterRecord({
+      vendorName: row.vendorName,
+      itemCode: opts.sku,
+      itemDescription: opts.itemName,
+      costOfGoods: row.costOfGoods,
+      currency: 'AUD',
+      moq: opts.moq,
+      leadTimeDays: 7,
+      paymentTerms: 'Net 30',
+      incoterms: 'EXW',
+    }).catch((e) => console.error('Vendor sourcing upsert failed:', e?.message));
+  }
+}
+
 async function resolveVendorById(vendorId?: string, vendorEmail?: string): Promise<{ id: string; companyName: string } | null> {
   if (!vendorId && !vendorEmail) return null;
   const vendor = await prisma.vendor.findFirst({
@@ -210,8 +246,8 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Platform Owner or Vendor role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') {
+    return NextResponse.json({ error: 'Only the Platform Owner can add items.' }, { status: 403 });
   }
 
   try {
@@ -398,36 +434,13 @@ export async function POST(req: Request) {
       taxPercent: has(taxPercent) ? Number(taxPercent) : undefined,
     });
 
-    // Every vendor allocated to this item — the primary one and any additional vendors
-    // sourcing it at their own cost — gets (or updates) a Vendor Master Data sourcing
-    // record, since that table is the actual source of truth for "vendor X supplies item
-    // Y at cost Z" used everywhere pricing is looked up (e.g. Purchase Order creation).
-    const vendorSourcingRows: Array<{ vendorName: string; costOfGoods: number }> = [];
-    if (resolvedVendorName) vendorSourcingRows.push({ vendorName: resolvedVendorName, costOfGoods: cost });
-    if (Array.isArray(additionalVendors)) {
-      for (const v of additionalVendors) {
-        const vName = v?.vendorName ? String(v.vendorName).trim() : '';
-        const vCost = Number(v?.costPrice);
-        if (vName && !Number.isNaN(vCost) && vCost >= 0) {
-          vendorSourcingRows.push({ vendorName: vName, costOfGoods: vCost });
-        }
-      }
-    }
-    for (const row of vendorSourcingRows) {
-      try {
-        await upsertVendorMasterRecord({
-          vendorName: row.vendorName,
-          itemCode: finalSku,
-          itemDescription: newItem.itemName,
-          costOfGoods: row.costOfGoods,
-          currency: 'AUD',
-          moq: parsedMoq,
-          leadTimeDays: 7,
-          paymentTerms: 'Net 30',
-          incoterms: 'EXW',
-        });
-      } catch (e) {}
-    }
+    await syncVendorSourcing({
+      sku: finalSku,
+      itemName: newItem.itemName,
+      moq: parsedMoq,
+      primary: resolvedVendorName ? { vendorName: resolvedVendorName, cost } : undefined,
+      additionalVendors,
+    });
 
     await logAuditEvent({
       userId: user.id,
@@ -448,8 +461,8 @@ export async function PUT(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Item Master edits are restricted to the Platform Owner.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') {
+    return NextResponse.json({ error: 'Only the Platform Owner can edit items.' }, { status: 403 });
   }
 
   try {
@@ -596,6 +609,16 @@ export async function PUT(req: Request) {
     const updated = await updateItemMasterRecord(id, patch);
     if (!updated) return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
 
+    const primaryVendorId = patch.vendorId !== undefined ? patch.vendorId : item.vendorId;
+    const primaryVendor = primaryVendorId ? await resolveVendorById(primaryVendorId) : null;
+    await syncVendorSourcing({
+      sku: updated.sku,
+      itemName: updated.itemName,
+      moq: parsedMoq,
+      primary: primaryVendor ? { vendorName: primaryVendor.companyName, cost } : undefined,
+      additionalVendors: body.additionalVendors,
+    });
+
     await logAuditEvent({
       userId: user.id,
       role: user.role,
@@ -614,8 +637,8 @@ export async function DELETE(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Owner or MDM role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') {
+    return NextResponse.json({ error: 'Only the Platform Owner can delete items.' }, { status: 403 });
   }
 
   const { searchParams } = new URL(req.url);
@@ -625,8 +648,19 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: 'Item ID required.' }, { status: 400 });
   }
 
-  const ok = await deleteItemMasterRecord(id);
-  if (!ok) return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
+  try {
+    const ok = await deleteItemMasterRecord(id);
+    if (!ok) return NextResponse.json({ error: 'Item not found.' }, { status: 404 });
+  } catch (error: any) {
+    if (error?.code === 'P2003') {
+      return NextResponse.json(
+        { error: "This item has stock, order or ledger history, so it can't be deleted. Set its status to Discontinued instead." },
+        { status: 409 }
+      );
+    }
+    console.error('Item delete failed:', error?.message);
+    return NextResponse.json({ error: 'The item could not be deleted. Try again.' }, { status: 500 });
+  }
 
   await logAuditEvent({
     userId: user.id,

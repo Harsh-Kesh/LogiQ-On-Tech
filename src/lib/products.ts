@@ -282,12 +282,14 @@ export async function updateItemMasterRecord(id: string, patch: UpdateItemMaster
   }
 }
 
+/** false when the item doesn't exist; any other error (e.g. P2003, stock still references it) is thrown. */
 export async function deleteItemMasterRecord(id: string): Promise<boolean> {
   try {
     await prisma.itemMaster.delete({ where: { id } });
     return true;
-  } catch {
-    return false;
+  } catch (e: any) {
+    if (e?.code === 'P2025') return false;
+    throw e;
   }
 }
 

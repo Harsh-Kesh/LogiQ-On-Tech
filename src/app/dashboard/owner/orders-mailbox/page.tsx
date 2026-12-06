@@ -138,7 +138,7 @@ export default function OrdersMailboxPage() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
-            <Inbox className="w-6 h-6" style={{ color: '#4C3AE3' }} />
+            <Inbox className="w-6 h-6" style={{ color: '#6B0DD6' }} />
             Orders Mailbox
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
@@ -166,7 +166,7 @@ export default function OrdersMailboxPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold transition ${
-              tab === t.key ? 'bg-[#4C3AE3] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              tab === t.key ? 'bg-[#8110FF] text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             <t.icon className="w-4 h-4" /> {t.label}
@@ -197,7 +197,7 @@ export default function OrdersMailboxPage() {
                 key={f}
                 onClick={() => setFilter(f)}
                 className={`flex-1 px-2 py-1.5 rounded-md text-xs font-semibold capitalize transition ${
-                  filter === f ? 'bg-[#EEF0FE] text-[#4C3AE3]' : 'text-slate-500 hover:bg-slate-50'
+                  filter === f ? 'bg-[#F7F1FF] text-[#6B0DD6]' : 'text-slate-500 hover:bg-slate-50'
                 }`}
               >
                 {f}{f === 'open' && openCount > 0 ? ` (${openCount})` : ''}
@@ -220,14 +220,14 @@ export default function OrdersMailboxPage() {
                     key={inq.id}
                     onClick={() => open(inq)}
                     className={`w-full text-left px-4 py-3 border-b border-slate-100 transition hover:bg-slate-50 ${
-                      isSelected ? 'bg-[#EEF0FE] border-l-2 border-l-[#4C3AE3]' : ''
+                      isSelected ? 'bg-[#F7F1FF] border-l-2 border-l-[#6B0DD6]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <span className={`text-sm truncate ${inq.unread ? 'font-bold text-slate-900' : 'font-semibold text-slate-600'}`}>
                         {inq.customerName}
                       </span>
-                      <span className="text-[11px] text-slate-400 shrink-0">{formatTime(inq.receivedAt)}</span>
+                      <span className="text-xs text-slate-400 shrink-0">{formatTime(inq.receivedAt)}</span>
                     </div>
                     <p className={`text-sm truncate ${inq.unread ? 'font-semibold text-slate-800' : 'text-slate-600'}`}>
                       {inq.subject}{inq.messageCount > 1 ? ` (${inq.messageCount})` : ''}
@@ -259,7 +259,7 @@ export default function OrdersMailboxPage() {
                     {thread.order && (
                       <>
                         {' · '}
-                        <Link href={`/dashboard/owner/shop-orders/${thread.order.id}`} className="inline-flex items-center gap-1 font-semibold text-[#4C3AE3] hover:underline">
+                        <Link href={`/dashboard/owner/shop-orders/${thread.order.id}`} className="inline-flex items-center gap-1 font-semibold text-[#6B0DD6] hover:underline">
                           Order {thread.order.orderNumber} <ExternalLink className="w-3 h-3" />
                         </Link>
                       </>
@@ -278,10 +278,10 @@ export default function OrdersMailboxPage() {
 
               <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3 bg-white">
                 {thread.messages.map((m) => (
-                  <div key={m.id} className={`max-w-[85%] rounded-xl border px-4 py-3 ${m.outbound ? 'ml-auto bg-[#EEF0FE] border-[#D9D4FB]' : 'bg-slate-50 border-slate-200'}`}>
+                  <div key={m.id} className={`max-w-[85%] rounded-xl border px-4 py-3 ${m.outbound ? 'ml-auto bg-[#F7F1FF] border-[#DCC2FC]' : 'bg-slate-50 border-slate-200'}`}>
                     <div className="flex items-center justify-between gap-4 mb-1">
                       <span className="text-xs font-semibold text-slate-700">{m.outbound ? 'You' : m.fromName}</span>
-                      <span className="text-[11px] text-slate-400">{new Date(m.sentAt).toLocaleString('en-AU')}</span>
+                      <span className="text-xs text-slate-400">{new Date(m.sentAt).toLocaleString('en-AU')}</span>
                     </div>
                     {/* Plain text only — never render customer HTML in the dashboard. */}
                     <p className="text-sm text-slate-800 whitespace-pre-wrap break-words">{m.body}</p>
@@ -296,14 +296,14 @@ export default function OrdersMailboxPage() {
                   rows={4}
                   maxLength={20000}
                   placeholder={`Reply to ${thread.customerName}…`}
-                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:border-[#4C3AE3] focus:outline-none ${replyError ? 'border-rose-400' : 'border-slate-200'}`}
+                  className={`w-full rounded-lg border bg-white px-3 py-2 text-sm focus:border-[#6B0DD6] focus:outline-none ${replyError ? 'border-rose-400' : 'border-slate-200'}`}
                 />
-                {replyError && <p className="text-[11px] text-rose-600 font-semibold mt-1">{replyError}</p>}
+                {replyError && <p className="text-xs text-rose-600 font-semibold mt-1">{replyError}</p>}
                 <div className="flex justify-end mt-2">
                   <button
                     onClick={sendReply}
                     disabled={sending || !reply.trim()}
-                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#4C3AE3] hover:bg-[#3d2fc4] text-white text-sm font-semibold transition disabled:opacity-50"
+                    className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#8110FF] hover:bg-[#3d2fc4] text-white text-sm font-semibold transition disabled:opacity-50"
                   >
                     <Send className="w-4 h-4" />
                     {sending ? 'Sending…' : 'Send reply'}

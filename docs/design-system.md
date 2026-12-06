@@ -1,7 +1,8 @@
 # Logiqon public site — design system
 
-Applies to everything under `src/app/(site)/` (the public website + shop). The dashboard,
-auth and vendor pages are separate and must not change.
+Applies to everything under `src/app/(site)/` (the public website + shop). The console
+(dashboard, sign-in, password reset, 2FA) shares the brand colours and fonts but has its own
+rules: see [Console](#console) at the end.
 
 ## Brand
 
@@ -129,3 +130,35 @@ Older sets: `/images/stitch/*.png` (generated, no logos — avoid files
 e575e2d5ca65, f0bf0512abae, f79d714e3c25, 2ffab7970a28, 92d2a61c2543), `/images/pexels/*`, client photos in
 `/scraped/images/**`, product shots in `/images/products/**`, partner logos in `/images/partners/*`.
 Use `next/image` with `sizes`, or `<img>` for data-URL store images (existing ProductGrid logic).
+
+## Console
+
+Applies to `src/app/dashboard/**` and the auth pages (`src/app/auth/**`). The console is a
+work tool: flat, data-dense, neutral surfaces, with the brand used for actions and focus only.
+
+- **Shell:** `src/app/dashboard/layout.tsx`. Fixed ink sidebar (violet/cyan glow, gradient
+  bar on the active item), sticky white header with breadcrumb, `Ctrl/Cmd + K` page switcher
+  (`src/components/console/CommandPalette.tsx`), skip link, mobile drawer. Navigation groups
+  live in `NAV_GROUPS`; b2b-orders, inventory, users, vendors and warehouse pages are left out
+  on purpose (SRS Phase A).
+- **Scope and tokens:** `src/app/dashboard/console.css`, scoped to `.lq-app`. Page background
+  `--lqa-bg` (#f6f5fa), borders `--lqa-line` (#e6e4ee). `.text-xs` is 13px inside the console:
+  nothing smaller than 11px, and that only for kbd hints and group labels.
+- **Type:** Inter 14px body, Plus Jakarta Sans for h1–h4. Page title `text-2xl font-extrabold
+  text-ink` with one plain sentence under it in `text-sm text-slate-600`.
+- **Colour:** actions `brand-600` (hover `brand-700`); destructive `rose`. Status uses the
+  traffic-light Badge variants, never colour alone: always a text label.
+- **Order status:** labels and badge colours come from `src/lib/order-status.ts`. Don't
+  re-declare status maps in pages.
+- **Components:** `src/components/ui/` (Button, Badge, Input, Select, Modal, Toast). Buttons
+  are at least 36px tall (40px default); inputs 40px (44px on auth pages). Toast floats
+  bottom-right; success/info close themselves, errors stay until dismissed. Use Toast for
+  action results, `confirm()` only before something that can't be undone.
+- **Pages:** cards are `rounded-2xl border border-[var(--lqa-line)] bg-white`. Tables get
+  `scope="col"` headers, `tabular-nums` for numbers, and sit in `.lqa-scroll overflow-x-auto`
+  with a `min-w-*` so they scroll on phones instead of squashing. Loading = skeletons with
+  `aria-busy`; empty states say what to do next.
+- **Auth pages:** `src/components/auth/AuthShell.tsx` (ink brand panel on desktop, form on
+  the right). Never show credentials on these pages.
+- **Copy:** sentence case, plain verbs ("Send PO to supplier", "Add tracking and dispatch").
+  Error messages say what happened and what to do next.

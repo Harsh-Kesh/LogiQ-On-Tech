@@ -6,9 +6,10 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Minus, Package, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { useCart } from '@/components/store/CartContext';
+import { MAX_LINE_QTY } from '@/lib/checkout-validation';
 import { intError } from '@/lib/validation';
 
-const MAX_QTY = 9999;
+const MAX_QTY = MAX_LINE_QTY; // same cap the checkout enforces
 
 const stepCls =
   'flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 bg-white text-slate-700 transition-colors hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-40';

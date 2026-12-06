@@ -48,7 +48,7 @@ export default function AccountsMailboxPage() {
       <div className="flex items-center justify-between mb-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
-            <Receipt className="w-6 h-6" style={{ color: '#4C3AE3' }} />
+            <Receipt className="w-6 h-6" style={{ color: '#6B0DD6' }} />
             Accounts Mailbox
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
@@ -80,15 +80,15 @@ export default function AccountsMailboxPage() {
                 key={e.id}
                 onClick={() => open(e)}
                 className={`w-full text-left px-4 py-3 border-b border-slate-100 transition hover:bg-slate-50 ${
-                  selected?.id === e.id ? 'bg-[#EEF0FE] border-l-2 border-l-[#4C3AE3]' : ''
+                  selected?.id === e.id ? 'bg-[#F7F1FF] border-l-2 border-l-[#6B0DD6]' : ''
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500 truncate">{e.to}</span>
-                  <span className="text-[11px] text-slate-400 shrink-0">{formatTime(e.sentAt)}</span>
+                  <span className="text-xs text-slate-400 shrink-0">{formatTime(e.sentAt)}</span>
                 </div>
                 <p className="text-sm font-semibold text-slate-800 truncate mt-0.5">{e.subject}</p>
-                {!e.orderId && <p className="text-[11px] font-semibold text-red-600 mt-0.5">Not linked to an order</p>}
+                {!e.orderId && <p className="text-xs font-semibold text-red-600 mt-0.5">Not linked to an order</p>}
               </button>
             ))
           )}
@@ -108,7 +108,7 @@ export default function AccountsMailboxPage() {
                   {selected.orderId && (
                     <>
                       {' · '}
-                      <Link href={`/dashboard/owner/shop-orders/${selected.orderId}`} className="inline-flex items-center gap-1 font-semibold text-[#4C3AE3] hover:underline">
+                      <Link href={`/dashboard/owner/shop-orders/${selected.orderId}`} className="inline-flex items-center gap-1 font-semibold text-[#6B0DD6] hover:underline">
                         View order <ExternalLink className="w-3 h-3" />
                       </Link>
                     </>

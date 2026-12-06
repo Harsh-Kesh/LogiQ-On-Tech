@@ -46,7 +46,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 
   const currentStatus = dbVendor.status;
-  const vendorEmail = dbVendor.user?.email || '';
+  // Write to the supplier's real mailbox: owner-created suppliers have a placeholder
+  // login address (supplier-…@internal.logiqon.app) that nobody reads.
+  const loginEmail = dbVendor.user?.email || '';
+  const vendorEmail = dbVendor.poEmail || dbVendor.apEmail || (/@internal\.logiqon\.app$/i.test(loginEmail) ? '' : loginEmail);
   const companyName = dbVendor.companyName || '';
 
   const allowedTargets = ALLOWED_TRANSITIONS[currentStatus];
@@ -105,9 +108,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   return NextResponse.json({
     success: true,
     message: targetStatus === 'APPROVED'
-      ? `Vendor account APPROVED! Transactional confirmation email dispatched to ${vendorEmail || 'vendor'}.`
+      ? (vendorEmail ? `Supplier approved. Confirmation emailed to ${vendorEmail}.` : 'Supplier approved. No email sent: add a PO or accounts email to notify them.')
       : targetStatus === 'REJECTED'
-      ? `Vendor application REJECTED. Formal rejection notification email sent to ${vendorEmail || 'vendor'}.`
+      ? (vendorEmail ? `Supplier rejected. Notice emailed to ${vendorEmail}.` : 'Supplier rejected. No email sent: no supplier email on file.')
       : `Vendor status updated to ${targetStatus}.`,
     vendor: {
       id: vendorId,

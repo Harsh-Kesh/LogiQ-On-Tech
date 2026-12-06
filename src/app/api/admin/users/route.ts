@@ -74,6 +74,7 @@ export async function POST(req: Request) {
       role: role as UserRole,
       passwordHash,
     },
+    select: { id: true, email: true, fullName: true, role: true, isSuspended: true, mfaEnabled: true, createdAt: true }, // never return the hash or TOTP secret
   });
 
   // Create vendor sub-record with PENDING status so vendor fills details in portal

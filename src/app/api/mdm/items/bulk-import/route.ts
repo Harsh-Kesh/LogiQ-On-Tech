@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { loadPersistentProducts, createItemMasterRecord } from '@/lib/products';
+import { Prisma } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { loadPersistentProducts } from '@/lib/products';
 import { loadCategories } from '@/lib/categories';
 import { loadUOMs } from '@/lib/uom';
 import { logAuditEvent } from '@/lib/audit';
@@ -44,8 +46,8 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   const user = session?.user as any;
 
-  if (!user || (user.role !== 'PLATFORM_OWNER' && user.role !== 'VENDOR')) {
-    return NextResponse.json({ error: 'Unauthorized: Owner or MDM role required.' }, { status: 403 });
+  if (user?.role !== 'PLATFORM_OWNER') {
+    return NextResponse.json({ error: 'Only the Platform Owner can import items.' }, { status: 403 });
   }
 
   try {
@@ -71,7 +73,8 @@ export async function POST(req: Request) {
     const persistentProducts = await loadPersistentProducts();
     const existingSkus = new Set(Object.values(persistentProducts).map((p) => p.sku.toUpperCase()));
 
-    let createdCount = 0;
+    const rows: Prisma.ItemMasterCreateManyInput[] = [];
+    const rowOfBarcode = new Map<string, number>();
 
     for (let idx = 0; idx < rawItems.length; idx++) {
       const row = rawItems[idx];
@@ -94,13 +97,17 @@ export async function POST(req: Request) {
       const sellingPrice = Number(cleanText(row.sellingPrice) || '0');
       const status = (cleanText(row.status).toUpperCase() || 'ACTIVE') as 'ACTIVE' | 'DRAFT' | 'DISCONTINUED';
 
-      const itemId = `item_csv_${Date.now()}_${idx}`;
-      await createItemMasterRecord({
-        id: itemId,
+      if (rowOfBarcode.has(barcode)) {
+        return NextResponse.json({ error: `Row ${idx + 1}: barcode ${barcode} repeats row ${rowOfBarcode.get(barcode)! + 1}.` }, { status: 400 });
+      }
+      rowOfBarcode.set(barcode, idx);
+
+      rows.push({
+        id: `item_csv_${Date.now()}_${idx}`,
         sku,
         barcode,
         itemName: name,
-        description: String(row.description ?? '').trim(),
+        description: String(row.description ?? '').trim() || null,
         costPrice,
         sellingPrice,
         moq: 1,
@@ -109,8 +116,21 @@ export async function POST(req: Request) {
         categoryId: catObj ? catObj.id : null,
         uomId: uomObj ? uomObj.id : null,
       });
-      createdCount++;
     }
+
+    const clash = await prisma.itemMaster.findFirst({
+      where: { barcode: { in: [...rowOfBarcode.keys()] } },
+      select: { barcode: true, itemName: true },
+    });
+    if (clash) {
+      return NextResponse.json(
+        { error: `Row ${rowOfBarcode.get(clash.barcode)! + 1}: barcode ${clash.barcode} is already used by "${clash.itemName}". Nothing was imported.` },
+        { status: 409 }
+      );
+    }
+
+    // One statement: the whole file imports, or none of it does.
+    const { count: createdCount } = await prisma.itemMaster.createMany({ data: rows });
 
     await logAuditEvent({
       userId: user.id,
@@ -122,7 +142,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: `Successfully imported ${createdCount} items into Master Data repository!`,
+      message: `Imported ${createdCount} items.`,
       importedCount: createdCount,
     });
   } catch (error: any) {

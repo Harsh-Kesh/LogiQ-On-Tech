@@ -121,7 +121,7 @@ const SUCCESS = { background: '#f0fdf4', color: '#166534', border: '1px solid #b
 const WARNING = { background: '#fefce8', color: '#854d0e', border: '1px solid #fde68a' };
 const DANGER = { background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca' };
 const NEUTRAL = { background: '#fafafa', color: '#71717a', border: '1px solid #e4e4e7' };
-const INFO = { background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #D9D4FB' };
+const INFO = { background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' };
 
 const ORDER_STATUS_STYLE: Record<string, { background: string; color: string; border: string }> = {
   PAID: INFO,
@@ -140,7 +140,7 @@ const ORDER_STATUS_STYLE: Record<string, { background: string; color: string; bo
 function StatusBadge({ status }: { status: string }) {
   const style = ORDER_STATUS_STYLE[status] || NEUTRAL;
   return (
-    <span className="px-2 py-0.5 rounded-full text-[11px] font-bold" style={style}>
+    <span className="px-2 py-0.5 rounded-full text-xs font-bold" style={style}>
       {status.replace(/_/g, ' ')}
     </span>
   );
@@ -194,7 +194,7 @@ function OrderFulfilmentTab({ data }: { data: ReportsData['orderFulfilment'] }) 
                 <div className="flex-1 rounded-full h-2 overflow-hidden" style={{ background: '#f1f5f9' }}>
                   <div
                     className="h-2 rounded-full"
-                    style={{ width: `${Math.max(pct, 1)}%`, background: '#4C3AE3' }}
+                    style={{ width: `${Math.max(pct, 1)}%`, background: '#8110FF' }}
                   />
                 </div>
                 <span className="text-xs font-mono w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
@@ -212,9 +212,9 @@ function OrderFulfilmentTab({ data }: { data: ReportsData['orderFulfilment'] }) 
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Customer</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Orders</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Total Value</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Customer</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Orders</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Total Value</th>
               </tr>
             </thead>
             <tbody>
@@ -237,18 +237,18 @@ function OrderFulfilmentTab({ data }: { data: ReportsData['orderFulfilment'] }) 
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Order #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Customer</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Status</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Amount</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Placed</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Fulfilled</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Order #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Customer</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Status</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Amount</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Placed</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Fulfilled</th>
               </tr>
             </thead>
             <tbody>
               {data.recentOrders.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#4C3AE3' }}>{o.orderNumber}</td>
+                  <td className="py-2 font-mono font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{o.customerName}</td>
                   <td className="py-2"><StatusBadge status={o.status} /></td>
                   <td className="py-2 text-right font-bold" style={{ color: '#0f172a' }}>{aud(o.totalAmount)}</td>
@@ -268,7 +268,7 @@ function ProcurementTab({ data }: { data: ReportsData['procurement'] }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <KPI label="Open POs" value={data.openCount} sub={aud(data.openValue)} color={data.openCount > 0 ? '#4C3AE3' : '#0f172a'} />
+        <KPI label="Open POs" value={data.openCount} sub={aud(data.openValue)} color={data.openCount > 0 ? '#6B0DD6' : '#0f172a'} />
         <KPI label="Avg PO Age" value={`${data.avgAgeDays} days`} />
         <KPI label="Overdue (&gt;14 days)" value={data.overdueCount} color={data.overdueCount > 0 ? '#991b1b' : '#0f172a'} />
         <KPI label="Total Orders in Pipeline" value={data.orders.length} />
@@ -280,9 +280,9 @@ function ProcurementTab({ data }: { data: ReportsData['procurement'] }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Vendor Email</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Orders</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Total Value</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Vendor Email</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Orders</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Total Value</th>
               </tr>
             </thead>
             <tbody>
@@ -304,18 +304,18 @@ function ProcurementTab({ data }: { data: ReportsData['procurement'] }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Order #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Customer</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>PO #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Status</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Amount</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>PO Age</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Order #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Customer</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>PO #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Status</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Amount</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>PO Age</th>
               </tr>
             </thead>
             <tbody>
               {data.orders.map((o) => (
                 <tr key={o.id} className="border-b hover:bg-slate-50 transition-colors" style={{ borderColor: '#f1f5f9' }}>
-                  <td className="py-2 font-mono font-bold" style={{ color: '#4C3AE3' }}>{o.orderNumber}</td>
+                  <td className="py-2 font-mono font-bold" style={{ color: '#6B0DD6' }}>{o.orderNumber}</td>
                   <td className="py-2" style={{ color: '#0f172a' }}>{o.customerName}</td>
                   <td className="py-2 font-mono" style={{ color: '#64748b' }}>{o.myobPoNumber || '—'}</td>
                   <td className="py-2"><StatusBadge status={o.status} /></td>
@@ -352,14 +352,14 @@ function MatchingTab({ data }: { data: ReportsData['matching'] }) {
           <h3 className="text-sm font-bold mb-3" style={{ color: '#0f172a' }}>Match Result Split</h3>
           <div className="flex rounded-full overflow-hidden h-4">
             <div
-              className="flex items-center justify-center text-[9px] text-white font-bold"
+              className="flex items-center justify-center text-[11px] text-white font-bold"
               style={{ width: `${matchPct}%`, background: '#22c55e' }}
               title={`Matched: ${data.matchedCount}`}
             >
               {matchPct > 15 && `${matchPct}%`}
             </div>
             <div
-              className="flex-1 flex items-center justify-center text-[9px] text-white font-bold"
+              className="flex-1 flex items-center justify-center text-[11px] text-white font-bold"
               style={{ background: '#ef4444' }}
               title={`Exceptions: ${data.exceptionCount}`}
             >
@@ -388,7 +388,7 @@ function MatchingTab({ data }: { data: ReportsData['matching'] }) {
                   </div>
                   <div className="text-xs mt-0.5" style={{ color: '#64748b' }}>{e.customerName}</div>
                   {e.threeWayMatchNotes && (
-                    <div className="text-[10px] mt-1" style={{ color: '#991b1b' }}>{e.threeWayMatchNotes}</div>
+                    <div className="text-[11px] mt-1" style={{ color: '#991b1b' }}>{e.threeWayMatchNotes}</div>
                   )}
                 </div>
               </div>
@@ -421,13 +421,13 @@ function PayablesTab({ data }: { data: ReportsData['payables'] }) {
         <div className="space-y-2">
           {data.byStatus.sort((a, b) => b.count - a.count).map((s) => (
             <div key={s.status} className="flex items-center gap-3">
-              <span className="px-2 py-0.5 rounded text-[10px] font-bold w-32 shrink-0" style={NEUTRAL}>
+              <span className="px-2 py-0.5 rounded text-[11px] font-bold w-32 shrink-0" style={NEUTRAL}>
                 {s.status.replace(/_/g, ' ')}
               </span>
               <div className="flex-1 rounded-full h-2 overflow-hidden" style={{ background: '#f1f5f9' }}>
                 <div
                   className="h-2 rounded-full"
-                  style={{ width: `${data.totalInvoiceCount > 0 ? Math.max((s.count / data.totalInvoiceCount) * 100, 1) : 0}%`, background: '#4C3AE3' }}
+                  style={{ width: `${data.totalInvoiceCount > 0 ? Math.max((s.count / data.totalInvoiceCount) * 100, 1) : 0}%`, background: '#8110FF' }}
                 />
               </div>
               <span className="text-xs font-mono w-6 text-right" style={{ color: '#64748b' }}>{s.count}</span>
@@ -443,13 +443,13 @@ function PayablesTab({ data }: { data: ReportsData['payables'] }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Invoice #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Vendor</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>PO #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Status</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Amount</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Due Date</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Match</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Invoice #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Vendor</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>PO #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Status</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Amount</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Due Date</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Match</th>
               </tr>
             </thead>
             <tbody>
@@ -459,7 +459,7 @@ function PayablesTab({ data }: { data: ReportsData['payables'] }) {
                   <td className="py-2" style={{ color: '#0f172a' }}>{i.vendorName}</td>
                   <td className="py-2 font-mono" style={{ color: '#64748b' }}>{i.linkedPoNumber || '—'}</td>
                   <td className="py-2">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={NEUTRAL}>
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold" style={NEUTRAL}>
                       {i.status.replace(/_/g, ' ')}
                     </span>
                   </td>
@@ -535,7 +535,7 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
                   </div>
                   <div className="text-xs" style={{ color: '#64748b' }}>{e.customerName}</div>
                   {e.threeWayMatchNotes && (
-                    <div className="text-[10px] mt-1 truncate" style={{ color: '#991b1b' }}>{e.threeWayMatchNotes}</div>
+                    <div className="text-[11px] mt-1 truncate" style={{ color: '#991b1b' }}>{e.threeWayMatchNotes}</div>
                   )}
                 </div>
               </div>
@@ -552,10 +552,10 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Order #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Customer</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Amount</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Age</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Order #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Customer</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Amount</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Age</th>
               </tr>
             </thead>
             <tbody>
@@ -580,10 +580,10 @@ function ExceptionsTab({ data }: { data: ReportsData['exceptions'] }) {
           <table className="w-full text-xs">
             <thead>
               <tr className="border-b" style={{ borderColor: '#f1f5f9' }}>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Warranty #</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Part</th>
-                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Customer</th>
-                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[10px]" style={{ color: '#94a3b8' }}>Created</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Warranty #</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Part</th>
+                <th className="text-left py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Customer</th>
+                <th className="text-right py-1.5 font-bold uppercase tracking-wider text-[11px]" style={{ color: '#94a3b8' }}>Created</th>
               </tr>
             </thead>
             <tbody>
@@ -622,13 +622,15 @@ export default function ReportsPage() {
   const loadData = async () => {
     setLoading(true);
     setError(null);
-    const res = await fetch('/api/admin/reports');
-    if (res.ok) {
-      setData(await res.json());
-    } else {
-      setError('Failed to load report data');
+    try {
+      const res = await fetch('/api/admin/reports');
+      if (res.ok) setData(await res.json());
+      else setError('Reports could not be loaded. Try again.');
+    } catch {
+      setError("We couldn't reach the server. Check your connection and try again.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   useEffect(() => { loadData(); }, []);
@@ -638,8 +640,8 @@ export default function ReportsPage() {
       <div className="flex items-center justify-between">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Package className="w-5 h-5" style={{ color: '#4C3AE3' }} />
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Management Reports</h1>
+            <Package className="w-5 h-5" style={{ color: '#6B0DD6' }} />
+            <h1 className="text-2xl font-extrabold text-ink">Reports</h1>
           </div>
           <p className="text-sm" style={{ color: '#64748b' }}>
             Live operational dashboards across the full supply chain pipeline
@@ -669,7 +671,7 @@ export default function ReportsPage() {
               }`}
               style={{ color: isActive ? '#0f172a' : '#64748b' }}
             >
-              <Icon className="w-4 h-4 shrink-0" style={{ color: isActive ? '#4C3AE3' : '#94a3b8' }} />
+              <Icon className="w-4 h-4 shrink-0" style={{ color: isActive ? '#6B0DD6' : '#94a3b8' }} />
               {label}
             </button>
           );
@@ -680,7 +682,7 @@ export default function ReportsPage() {
       {loading && (
         <div className="flex items-center justify-center py-24">
           <div className="flex items-center gap-3" style={{ color: '#94a3b8' }}>
-            <div className="w-5 h-5 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#4C3AE3', borderTopColor: 'transparent' }} />
+            <div className="w-5 h-5 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#6B0DD6', borderTopColor: 'transparent' }} />
             <span className="text-sm">Loading report data…</span>
           </div>
         </div>

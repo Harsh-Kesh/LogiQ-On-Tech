@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import EmailFrame from '@/components/email/EmailFrame';
 import {
@@ -10,7 +10,7 @@ import {
   Shield, Truck, CreditCard, Mail, CheckCircle2, AlertCircle, Clock, Download, X, Loader2
 } from 'lucide-react';
 
-const NAVY = '#4C3AE3';
+const NAVY = '#6B0DD6';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -133,8 +133,8 @@ function fmtDt(iso: string | null | undefined): string {
 interface BadgeStyle { label?: string; bg: string; color: string; border: string }
 
 const STATUS_ORDER: Record<string, BadgeStyle> = {
-  PAID:              { bg: '#EEF0FE', color: '#4C3AE3', border: '#D9D4FB' },
-  SO_CREATED:        { bg: '#EEF0FE', color: '#4C3AE3', border: '#D9D4FB' },
+  PAID:              { bg: '#F7F1FF', color: '#6B0DD6', border: '#DCC2FC' },
+  SO_CREATED:        { bg: '#F7F1FF', color: '#6B0DD6', border: '#DCC2FC' },
   PO_SENT:           { bg: '#eef2ff', color: '#4338ca', border: '#c7d2fe' },
   INVOICE_RECEIVED:  { bg: '#f5f3ff', color: '#6d28d9', border: '#ddd6fe' },
   MATCH_PENDING:     { bg: '#fefce8', color: '#854d0e', border: '#fde68a' },
@@ -272,7 +272,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-lg font-bold" style={{ color: '#0f172a' }}>{sfOrder.orderNumber}</span>
             <span
-              className="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
+              className="px-2.5 py-0.5 rounded-full text-xs font-bold"
               style={{ background: statusStyle.bg, color: statusStyle.color, border: `1px solid ${statusStyle.border}` }}
             >
               {sfOrder.status.replace(/_/g, ' ')}
@@ -318,7 +318,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
       </Section>
 
       {/* Customer Transaction */}
-      <Section icon={ShoppingCart} title="Customer Transaction" bg="#EEF0FE" color="#4C3AE3" border="#D9D4FB">
+      <Section icon={ShoppingCart} title="Customer Transaction" bg="#F7F1FF" color="#6B0DD6" border="#DCC2FC">
         {(() => {
           const soNumber = salesOrder?.salesOrderNumber || sfOrder.myobSoNumber || '';
           // The storefront and the Sales Order share one number for every order placed
@@ -333,7 +333,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
               <Row label="Website Order #" value={
                 <span>
                   {sfOrder.orderNumber}
-                  <span className="block text-[10px] font-normal mt-0.5" style={{ color: '#94a3b8' }}>
+                  <span className="block text-[11px] font-normal mt-0.5" style={{ color: '#94a3b8' }}>
                     What the customer sees — on their confirmation email and receipt
                   </span>
                 </span>
@@ -341,7 +341,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
               <Row label="SO Number" value={
                 <span>
                   {soNumber}
-                  <span className="block text-[10px] font-normal mt-0.5" style={{ color: '#94a3b8' }}>
+                  <span className="block text-[11px] font-normal mt-0.5" style={{ color: '#94a3b8' }}>
                     Legacy internal reference from before order numbers were unified
                   </span>
                 </span>
@@ -361,7 +361,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
         <Row label="PO Sent At" value={fmtDt(sfOrder.poEmailSentAt)} />
         <Row label="Delivery Status" value={
           sfOrder.sektorStatus ? (
-            <span className="px-2 py-0.5 rounded font-bold text-[10px]" style={{ background: '#eef2ff', color: '#4338ca' }}>
+            <span className="px-2 py-0.5 rounded font-bold text-[11px]" style={{ background: '#eef2ff', color: '#4338ca' }}>
               {sfOrder.sektorStatus}
             </span>
           ) : '—'
@@ -374,7 +374,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
         badge={
           sfOrder.threeWayMatchResult ? (
             <span
-              className="px-2 py-0.5 rounded text-[10px] font-bold"
+              className="px-2 py-0.5 rounded text-[11px] font-bold"
               style={sfOrder.threeWayMatchResult === 'MATCHED'
                 ? { background: '#f0fdf4', color: '#166534' }
                 : { background: '#fef2f2', color: '#991b1b' }}
@@ -392,7 +392,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
             <Row label="Invoice Amount" value={`AUD ${supplierInvoice.invoiceAmount.toFixed(2)}`} />
             <Row label="Invoice Status" value={
               <span
-                className="px-2 py-0.5 rounded text-[10px] font-bold"
+                className="px-2 py-0.5 rounded text-[11px] font-bold"
                 style={
                   supplierInvoice.status === 'APPROVED' ? { background: '#f0fdf4', color: '#166534' }
                   : supplierInvoice.status === 'DISPUTED' ? { background: '#fef2f2', color: '#991b1b' }
@@ -436,7 +436,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
             <div key={w.id} className={idx > 0 ? 'pt-3 mt-3 border-t border-slate-100' : ''}>
               <div className="flex items-center gap-2 mb-1">
                 <span className="font-bold text-xs" style={{ color: '#0f172a' }}>{w.warrantyNumber}</span>
-                <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: wBadge.bg, color: wBadge.color }}>
+                <span className="px-2 py-0.5 rounded text-[11px] font-bold" style={{ background: wBadge.bg, color: wBadge.color }}>
                   {w.status.replace(/_/g, ' ')}
                 </span>
               </div>
@@ -489,7 +489,7 @@ function InvestigationPanel({ chain }: { chain: InvestigationChain }) {
                 <div className="text-xs" style={{ color: '#64748b' }}>
                   {e.mode === 'received' ? 'From' : 'To'}: {e.to}{e.cc ? ` · CC: ${e.cc}` : ''}
                 </div>
-                <div className="text-[10px] mt-0.5" style={{ color: '#94a3b8' }}>
+                <div className="text-[11px] mt-0.5" style={{ color: '#94a3b8' }}>
                   {fmtDt(e.sentAt)} · {e.mode === 'simulated' ? '(simulated)' : e.mode === 'received' ? '(simulated incoming)' : 'sent'}
                 </div>
               </div>
@@ -514,7 +514,7 @@ const TYPE_ICON: Record<string, any> = {
 
 const TYPE_COLOR: Record<string, BadgeStyle> = {
   WARRANTY: { bg: '#f0fdf4', color: '#166534', border: '#bbf7d0' },
-  STOREFRONT_ORDER: { bg: '#EEF0FE', color: '#4C3AE3', border: '#D9D4FB' },
+  STOREFRONT_ORDER: { bg: '#F7F1FF', color: '#6B0DD6', border: '#DCC2FC' },
   SUPPLIER_INVOICE: { bg: '#f5f3ff', color: '#6d28d9', border: '#ddd6fe' },
 };
 const TYPE_COLOR_DEFAULT: BadgeStyle = { bg: '#fafafa', color: '#71717a', border: '#e4e4e7' };
@@ -534,16 +534,24 @@ export default function TraceabilityPage() {
   const [chain, setChain] = useState<InvestigationChain | null>(null);
   const [loadingChain, setLoadingChain] = useState(false);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [searchError, setSearchError] = useState<string | null>(null);
+  const searchSeq = useRef(0);
 
   const search = useCallback(async (q: string) => {
     if (q.length < 2) { setResults(null); return; }
+    const seq = ++searchSeq.current;
     setSearching(true);
-    const res = await fetch(`/api/admin/traceability?q=${encodeURIComponent(q)}`);
-    if (res.ok) {
-      const data = await res.json();
-      setResults(data.results);
+    setSearchError(null);
+    try {
+      const res = await fetch(`/api/admin/traceability?q=${encodeURIComponent(q)}`);
+      if (seq !== searchSeq.current) return; // a newer search has started: drop this answer
+      if (res.ok) setResults((await res.json()).results);
+      else setSearchError('Search failed. Try again.');
+    } catch {
+      if (seq === searchSeq.current) setSearchError("We couldn't reach the server. Check your connection and try again.");
+    } finally {
+      if (seq === searchSeq.current) setSearching(false);
     }
-    setSearching(false);
   }, []);
 
   const loadChain = useCallback(async (sfOrderId: string) => {
@@ -588,7 +596,7 @@ export default function TraceabilityPage() {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Search className="w-5 h-5" style={{ color: NAVY }} />
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Global Traceability</h1>
+            <h1 className="text-2xl font-extrabold text-ink">Traceability</h1>
           </div>
           <p className="text-sm max-w-md" style={{ color: '#64748b' }}>
             Search by <strong>serial, warranty, or invoice number</strong> for an order's full audit trail.
@@ -617,6 +625,9 @@ export default function TraceabilityPage() {
               {linkError}
             </div>
           )}
+          {searchError && (
+            <div role="alert" className="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200">{searchError}</div>
+          )}
           {results && allResults.length === 0 && (
             <div className="text-center py-12 text-sm" style={{ color: '#94a3b8' }}>No results for "{query}"</div>
           )}
@@ -627,7 +638,7 @@ export default function TraceabilityPage() {
             const label = TYPE_LABEL[item.type] || item.type;
             const isSelected = item.sfOrderId === selectedSfOrderId;
             const cardStyle = isSelected
-              ? { borderColor: '#D9D4FB', background: '#EEF0FE' }
+              ? { borderColor: '#DCC2FC', background: '#F7F1FF' }
               : item.sfOrderId
               ? { borderColor: '#e2e8f0', background: '#fff' }
               : { borderColor: '#f1f5f9', background: '#f8fafc' };
@@ -644,10 +655,10 @@ export default function TraceabilityPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-semibold text-xs" style={{ color: '#0f172a' }}>{item.title}</span>
-                    <span className="px-1.5 py-px rounded text-[9px] font-bold" style={{ background: color.bg, color: color.color }}>{label}</span>
+                    <span className="px-1.5 py-px rounded text-[11px] font-bold" style={{ background: color.bg, color: color.color }}>{label}</span>
                   </div>
                   <div className="text-xs mt-0.5 truncate" style={{ color: '#64748b' }}>{item.subtitle}</div>
-                  <div className="text-[10px] mt-0.5 truncate" style={{ color: '#94a3b8' }}>{item.meta}</div>
+                  <div className="text-[11px] mt-0.5 truncate" style={{ color: '#94a3b8' }}>{item.meta}</div>
                 </div>
                 {item.sfOrderId && <ChevronRight className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#cbd5e1' }} />}
               </button>

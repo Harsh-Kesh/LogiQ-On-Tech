@@ -25,7 +25,7 @@ export default function WarehouseOpsTabs() {
             key={tab.href}
             href={tab.href}
             className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 whitespace-nowrap ${
-              isActive ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-indigo-50 hover:text-indigo-800'
+              isActive ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-600 hover:bg-brand-50 hover:text-brand-800'
             }`}
           >
             <Icon className="w-4 h-4" /> {tab.label}

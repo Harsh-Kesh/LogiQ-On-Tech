@@ -88,7 +88,7 @@ export interface ReconciliationReport {
   }>;
 }
 
-const DEFAULT_BIN: StorageBin = { id: 'bin_main', code: 'MAIN', zone: 'General Storage' };
+export const DEFAULT_BIN: StorageBin = { id: 'bin_main', code: 'MAIN', zone: 'General Storage' };
 
 export function getSeededWarehouses(): Record<string, { code: string; name: string; address: string; contactPerson: string; contactEmail: string }> {
   return {

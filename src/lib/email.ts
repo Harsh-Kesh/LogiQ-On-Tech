@@ -152,13 +152,14 @@ export interface EmailOptions {
   text?: string;
   orderId?: string;  // optional StorefrontOrder.id for linking
   replyTo?: string;  // where replies go (e.g. the customer who filled a website form)
+  sensitive?: boolean; // body holds a secret (reset code): log the subject only
 }
 
 export type EmailMode = 'graph' | 'smtp' | 'simulated' | 'failed';
 
 function logEmail(options: EmailOptions, mode: EmailMode) {
   prisma.emailLog.create({
-    data: { to: options.to, cc: options.cc, subject: options.subject, html: options.html, mode, orderId: options.orderId },
+    data: { to: options.to, cc: options.cc, subject: options.subject, html: options.sensitive ? '<p>(Body not stored: it contained a one-time code.)</p>' : options.html, mode, orderId: options.orderId },
   }).catch(() => {});
 }
 

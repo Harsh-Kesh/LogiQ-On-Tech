@@ -9,6 +9,7 @@ import { createMyobPurchaseOrder, createMyobSalesOrder } from '@/lib/myob';
 import { nextDocumentNumber } from '@/lib/document-sequences';
 import { sendTransactionalEmail, renderEmailShell, emailInfoTable, emailItemsTable } from '@/lib/email';
 import { createSalesOrder } from '@/lib/sales-orders';
+import { escapeHtml } from '@/lib/mail-helpers';
 
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
@@ -93,71 +94,87 @@ export async function POST(req: Request) {
     : null;
   const vendor = itemMaster?.vendor;
 
+  // The supplier PO is at OUR cost price, never the customer's selling price.
+  const allMasters = await prisma.itemMaster.findMany({ where: { sku: { in: sfOrder.items.map((i) => i.itemCode) } } });
+  const costBySku = new Map(allMasters.map((m) => [m.sku, Number(m.costPrice)]));
+  const supplierCodeBySku = new Map(allMasters.map((m) => [m.sku, m.supplierItemCode]));
+  const costOf = (sku: string, fallback: number) => costBySku.get(sku) ?? fallback;
+
   const poNumber = sfOrder.myobPoNumber || (await nextDocumentNumber('PO'));
 
-  const myobResult = await createMyobPurchaseOrder({
-    supplierContactId: vendor?.myobContactId || 'UNKNOWN',
-    poNumber,
-    deliveryAddress: sfOrder.deliveryAddress || '',
-    currency: 'AUD',
-    lines: sfOrder.items.map((item) => ({
-      itemCode: item.itemCode,
-      description: item.itemName,
-      quantity: item.quantity,
-      unitPrice: Number(item.unitPrice),
-      taxCode: 'GST',
-    })),
-    memo: `Storefront order ${sfOrder.orderNumber} — ${sfOrder.customerName}`,
-  });
-
-  await prisma.storefrontOrder.update({
-    where: { id: storefrontOrderId },
-    data: {
-      myobPoGuid: myobResult.guid,
-      myobPoNumber: myobResult.poNumber,
-      status: 'PO_SENT',
-      poEmailSentAt: new Date(),
-      poEmailSentTo: vendor?.poEmail || undefined,
-    },
-  });
-
-  // Email PO to supplier
-  const supplierEmail = vendor?.poEmail || itemMaster?.supplierEmail;
-  if (supplierEmail) {
-    const accountsEmail = process.env.MS_INVOICE_MAILBOX || process.env.IMAP_USER || 'accounts@logiqon.com';
-    const allMasters = await prisma.itemMaster.findMany({ where: { sku: { in: sfOrder.items.map((i) => i.itemCode) } } });
-    const supplierCodeBySku = new Map(allMasters.map((m) => [m.sku, m.supplierItemCode]));
-    const html = renderEmailShell({
-      eyebrow: 'Purchase Order',
-      heading: `Purchase Order ${poNumber}`,
-      subheading: `Dear ${vendor?.companyName || 'Supplier'}`,
-      bodyHtml: `
-        ${sfOrder.deliveryAddress ? emailInfoTable([{ label: 'Deliver To', value: sfOrder.deliveryAddress }]) : ''}
-        ${emailItemsTable(
-          sfOrder.items.map((i) => {
-            const supplierCode = supplierCodeBySku.get(i.itemCode);
-            return {
-              label: i.itemName,
-              sublabel: supplierCode ? `Item code: ${supplierCode}` : 'Item code not configured',
-              qty: i.quantity,
-              unitPrice: Number(i.unitPrice),
-              lineTotal: i.quantity * Number(i.unitPrice),
-            };
-          }),
-          'AUD'
-        )}
-        <p style="margin:0;font-size:13px;color:#64748b">Please send your invoice to <a href="mailto:${accountsEmail}" style="color:#4C3AE3">${accountsEmail}</a> quoting PO number <strong>${poNumber}</strong>.</p>`,
+  // A retry after a failed email must not raise a second MYOB PO.
+  let myobPoGuid = sfOrder.myobPoGuid;
+  if (!myobPoGuid) {
+    const myobResult = await createMyobPurchaseOrder({
+      supplierContactId: vendor?.myobContactId || 'UNKNOWN',
+      poNumber,
+      deliveryAddress: sfOrder.deliveryAddress || '',
+      currency: 'AUD',
+      lines: sfOrder.items.map((item) => ({
+        itemCode: item.itemCode,
+        description: item.itemName,
+        quantity: item.quantity,
+        unitPrice: costOf(item.itemCode, Number(item.unitPrice)),
+        taxCode: 'GST',
+      })),
+      memo: `Storefront order ${sfOrder.orderNumber} — ${sfOrder.customerName}`,
     });
-    await sendTransactionalEmail({
-      to: supplierEmail,
-      subject: `Purchase Order ${poNumber} — LogiQ-On Tech`,
-      html,
-    }).catch((err) => console.warn('PO retry email failed:', err));
+    myobPoGuid = myobResult.guid;
+    await prisma.storefrontOrder.update({
+      where: { id: storefrontOrderId },
+      data: { myobPoGuid: myobResult.guid, myobPoNumber: myobResult.poNumber },
+    });
   }
 
-  return NextResponse.json({
-    success: true,
-    poNumber: myobResult.poNumber,
-    myobPoGuid: myobResult.guid,
+  const supplierEmail = vendor?.poEmail || itemMaster?.supplierEmail;
+  if (!supplierEmail) {
+    return NextResponse.json(
+      { error: `PO ${poNumber} is recorded but was not emailed: the supplier has no PO email. Add it in Suppliers, then retry.` },
+      { status: 422 }
+    );
+  }
+
+  const accountsEmail = process.env.MS_INVOICE_MAILBOX || process.env.IMAP_USER || 'accounts@logiqon.com';
+  const html = renderEmailShell({
+    eyebrow: 'Purchase Order',
+    heading: `Purchase Order ${poNumber}`,
+    subheading: `Dear ${escapeHtml(vendor?.companyName || 'Supplier')}`,
+    bodyHtml: `
+      ${sfOrder.deliveryAddress ? emailInfoTable([{ label: 'Deliver To', value: escapeHtml(sfOrder.deliveryAddress) }]) : ''}
+      ${emailItemsTable(
+        sfOrder.items.map((i) => {
+          const supplierCode = supplierCodeBySku.get(i.itemCode);
+          const unit = costOf(i.itemCode, Number(i.unitPrice));
+          return {
+            label: i.itemName,
+            sublabel: supplierCode ? `Item code: ${supplierCode}` : 'Item code not configured',
+            qty: i.quantity,
+            unitPrice: unit,
+            lineTotal: i.quantity * unit,
+          };
+        }),
+        'AUD'
+      )}
+      <p style="margin:0;font-size:13px;color:#64748b">Please send your invoice to <a href="mailto:${accountsEmail}" style="color:#6B0DD6">${accountsEmail}</a> quoting PO number <strong>${poNumber}</strong>.</p>`,
   });
+  const sent = await sendTransactionalEmail({
+    to: supplierEmail,
+    subject: `Purchase Order ${poNumber} — LogiQ-On Tech`,
+    html,
+    orderId: sfOrder.id,
+  }).catch((err) => {
+    console.warn('PO retry email failed:', err);
+    return { success: false };
+  });
+  if (!sent.success) {
+    return NextResponse.json({ error: `PO ${poNumber} is recorded but the email to ${supplierEmail} failed. Try again shortly.` }, { status: 502 });
+  }
+
+  // Only now is the PO actually with the supplier.
+  await prisma.storefrontOrder.update({
+    where: { id: storefrontOrderId },
+    data: { status: 'PO_SENT', poEmailSentAt: new Date(), poEmailSentTo: supplierEmail },
+  });
+
+  return NextResponse.json({ success: true, poNumber, myobPoGuid });
 }

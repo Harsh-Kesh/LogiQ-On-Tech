@@ -337,7 +337,7 @@ export default function AdminVendorsPage() {
             <Building className="w-4 h-4 shrink-0" style={{ color: '#94a3b8' }} />
             <span>{v.companyName || 'Pending Company Registration'}</span>
           </div>
-          <div className="text-[11px] font-mono pl-6" style={{ color: '#64748b' }}>
+          <div className="text-xs font-mono pl-6" style={{ color: '#64748b' }}>
             {v.abnAcn ? `ABN/ACN: ${v.abnAcn}` : 'ABN/ACN: Not Provided Yet'}
           </div>
         </div>
@@ -347,8 +347,8 @@ export default function AdminVendorsPage() {
       header: 'Primary Account Contact',
       accessorKey: 'user',
       cell: (v) => (
-        <div className="space-y-0.5 font-mono text-[11px]">
-          <div className="font-bold" style={{ color: '#4C3AE3' }}>{v.user?.email}</div>
+        <div className="space-y-0.5 font-mono text-xs">
+          <div className="font-bold" style={{ color: '#6B0DD6' }}>{v.user?.email}</div>
           <div style={{ color: '#64748b' }}>{v.user?.fullName}</div>
         </div>
       ),
@@ -367,7 +367,7 @@ export default function AdminVendorsPage() {
         const s = statusStyles[v.status] || { bg: '#fafafa', color: '#71717a', border: '#e4e4e7' };
         return (
           <span
-            className="text-[11px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
+            className="text-xs font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
             style={{ background: s.bg, color: s.color, borderColor: s.border }}
           >
             {v.status}
@@ -395,8 +395,8 @@ export default function AdminVendorsPage() {
               setSelectedVendor(v);
               setIsDetailModalOpen(true);
             }}
-            className="font-bold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1.5 cursor-pointer shadow-sm transition-all hover:opacity-90"
-            style={{ background: '#4C3AE3', color: '#fff' }}
+            className="font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer shadow-sm transition-all hover:opacity-90"
+            style={{ background: '#8110FF', color: '#fff' }}
           >
             <Eye className="w-3.5 h-3.5" /> Inspect &amp; Review
           </button>
@@ -414,12 +414,12 @@ export default function AdminVendorsPage() {
       {/* Header Banner */}
       <div className="p-6 rounded-2xl bg-white border flex flex-col md:flex-row md:items-center justify-between gap-6" style={{ borderColor: '#e2e8f0' }}>
         <div className="flex items-center gap-4">
-          <div className="p-3.5 rounded-2xl shrink-0" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
-            <Building className="w-8 h-8" style={{ color: '#4C3AE3' }} />
+          <div className="p-3.5 rounded-2xl shrink-0" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
+            <Building className="w-8 h-8" style={{ color: '#6B0DD6' }} />
           </div>
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-[11px] font-bold" style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #D9D4FB' }}>
-              <ShieldAlert className="w-3.5 h-3.5" style={{ color: '#4C3AE3' }} />
+            <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full text-xs font-bold" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
+              <ShieldAlert className="w-3.5 h-3.5" style={{ color: '#6B0DD6' }} />
               VENDOR GOVERNANCE DIRECTORY
             </div>
             <h1 className="text-2xl font-extrabold tracking-tight" style={{ color: '#0f172a' }}>
@@ -435,9 +435,9 @@ export default function AdminVendorsPage() {
           type="button"
           onClick={fetchVendors}
           className="font-bold px-4 py-2.5 rounded-xl border text-xs inline-flex items-center justify-center gap-2 shrink-0 whitespace-nowrap transition-all cursor-pointer hover:bg-slate-50"
-          style={{ borderColor: '#e2e8f0', color: '#4C3AE3' }}
+          style={{ borderColor: '#e2e8f0', color: '#6B0DD6' }}
         >
-          <RefreshCw className="w-4 h-4" style={{ color: '#4C3AE3' }} /> Refresh Directory
+          <RefreshCw className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Refresh Directory
         </button>
       </div>
 
@@ -506,7 +506,7 @@ export default function AdminVendorsPage() {
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>Primary Account:</span>
-                <span className="font-mono font-bold" style={{ color: '#4C3AE3' }}>{selectedVendor.user?.email}</span>
+                <span className="font-mono font-bold" style={{ color: '#6B0DD6' }}>{selectedVendor.user?.email}</span>
               </div>
               <div>
                 <span className="font-semibold block" style={{ color: '#64748b' }}>Current Lifecycle Status:</span>
@@ -521,7 +521,7 @@ export default function AdminVendorsPage() {
                   const s = statusStyles[selectedVendor.status] || { bg: '#fafafa', color: '#71717a', border: '#e4e4e7' };
                   return (
                     <span
-                      className="inline-block mt-0.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
+                      className="inline-block mt-0.5 text-xs font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider"
                       style={{ background: s.bg, color: s.color, borderColor: s.border }}
                     >
                       {selectedVendor.status}
@@ -540,7 +540,7 @@ export default function AdminVendorsPage() {
             {/* Compliance Docs Section */}
             <div className="space-y-3">
               <h4 className="text-sm font-extrabold flex items-center gap-2" style={{ color: '#0f172a' }}>
-                <FileText className="w-4 h-4" style={{ color: '#4C3AE3' }} /> Submitted Compliance Documents
+                <FileText className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Submitted Compliance Documents
               </h4>
 
               {selectedVendor.docs?.length === 0 ? (
@@ -564,13 +564,13 @@ export default function AdminVendorsPage() {
                     >
                       <div>
                         <div className="font-bold" style={{ color: '#0f172a' }}>{doc.docType}</div>
-                        <div className="text-[11px] font-mono" style={{ color: '#64748b' }}>
+                        <div className="text-xs font-mono" style={{ color: '#64748b' }}>
                           {doc.fileName} • {(doc.fileSize / (1024 * 1024)).toFixed(2)} MB
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
                         <span
-                          className="font-mono text-[10px] font-bold px-2 py-0.5 rounded border uppercase"
+                          className="font-mono text-[11px] font-bold px-2 py-0.5 rounded border uppercase"
                           style={{ background: docStatusStyle.bg, color: docStatusStyle.color, borderColor: docStatusStyle.border }}
                         >
                           {doc.status || 'PENDING'}
@@ -578,8 +578,8 @@ export default function AdminVendorsPage() {
                         <button
                           type="button"
                           onClick={() => handleOpenDoc(doc)}
-                          className="px-2.5 py-1 rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors hover:opacity-80"
-                          style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #D9D4FB' }}
+                          className="px-2.5 py-1 rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors hover:opacity-80"
+                          style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}
                         >
                           <FileCheck className="w-3.5 h-3.5" /> View Doc
                         </button>
@@ -600,7 +600,7 @@ export default function AdminVendorsPage() {
                                 }
                               } catch (e) {}
                             }}
-                            className="px-2.5 py-1 rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors shadow-sm hover:opacity-90"
+                            className="px-2.5 py-1 rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors shadow-sm hover:opacity-90"
                             style={{ background: '#166534', color: '#fff' }}
                           >
                             Approve
@@ -623,7 +623,7 @@ export default function AdminVendorsPage() {
                                 }
                               } catch (e) {}
                             }}
-                            className="px-2.5 py-1 rounded-lg font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
+                            className="px-2.5 py-1 rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                             style={{ background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca' }}
                           >
                             Reject
@@ -641,13 +641,13 @@ export default function AdminVendorsPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-sm font-extrabold flex items-center gap-2" style={{ color: '#0f172a' }}>
-                  <Landmark className="w-4 h-4" style={{ color: '#4C3AE3' }} /> Supplier Payment & Contact Details
+                  <Landmark className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Supplier Payment & Contact Details
                 </h4>
                 <button
                   type="button"
                   onClick={() => openPaymentEdit(selectedVendor)}
-                  className="font-bold px-3 py-1.5 rounded-xl text-[11px] flex items-center gap-1.5 cursor-pointer transition-all hover:opacity-80"
-                  style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #D9D4FB' }}
+                  className="font-bold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 cursor-pointer transition-all hover:opacity-80"
+                  style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}
                 >
                   <Save className="w-3.5 h-3.5" /> Edit Details
                 </button>
@@ -655,35 +655,35 @@ export default function AdminVendorsPage() {
 
               <div className="grid grid-cols-2 gap-3 p-4 rounded-2xl bg-slate-50 border" style={{ borderColor: '#e2e8f0' }}>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>PO Delivery Email</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>PO Delivery Email</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.poEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>AP / Remittance Email</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>AP / Remittance Email</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.apEmail || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>Payment Terms</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Payment Terms</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.paymentTerms || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>Currency</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Currency</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.currency || 'AUD'}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank BSB</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank BSB</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankBsb || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Number</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Number</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountNumber || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Name</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>Bank Account Name</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.bankAccountName || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
                 <div>
-                  <span className="font-semibold block text-[11px] uppercase tracking-wide" style={{ color: '#94a3b8' }}>MYOB Contact ID</span>
+                  <span className="font-semibold block text-xs uppercase tracking-wide" style={{ color: '#94a3b8' }}>MYOB Contact ID</span>
                   <span className="font-mono font-bold text-xs" style={{ color: '#0f172a' }}>{selectedVendor.myobContactId || <span className="italic" style={{ color: '#94a3b8' }}>Not set</span>}</span>
                 </div>
               </div>
@@ -801,12 +801,12 @@ export default function AdminVendorsPage() {
           title={`Edit Payment Details: ${selectedVendor.companyName || selectedVendor.user?.email}`}
         >
           <div className="space-y-5 text-xs font-sans">
-            <p className="text-[11px]" style={{ color: '#64748b' }}>
+            <p className="text-xs" style={{ color: '#64748b' }}>
               These details are used for automated PO emails, Monoova bank transfers, and MYOB contact linking.
             </p>
 
             <div className="p-4 rounded-2xl bg-slate-50 border space-y-4" style={{ borderColor: '#e2e8f0' }}>
-              <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Contact Emails</div>
+              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Contact Emails</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="PO Delivery Email"
@@ -832,7 +832,7 @@ export default function AdminVendorsPage() {
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border space-y-4" style={{ borderColor: '#e2e8f0' }}>
-              <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Payment Settings</div>
+              <div className="text-xs font-bold uppercase tracking-wider" style={{ color: '#475569' }}>Payment Settings</div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <Input
                   label="Payment Terms"
@@ -861,8 +861,8 @@ export default function AdminVendorsPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl space-y-4" style={{ background: '#EEF0FE', border: '1px solid #D9D4FB' }}>
-              <div className="text-[11px] font-bold uppercase tracking-wider flex items-center gap-2" style={{ color: '#4C3AE3' }}>
+            <div className="p-4 rounded-2xl space-y-4" style={{ background: '#F7F1FF', border: '1px solid #DCC2FC' }}>
+              <div className="text-xs font-bold uppercase tracking-wider flex items-center gap-2" style={{ color: '#6B0DD6' }}>
                 <Landmark className="w-3.5 h-3.5" /> Bank Account Details (Monoova NPP Transfer)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

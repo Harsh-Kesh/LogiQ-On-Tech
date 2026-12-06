@@ -165,8 +165,9 @@ export async function recordVendorPayment(invoiceId: string, payment: Omit<Vendo
   // Recomputed by summing every allocation against this invoice — self-healing against
   // drift rather than a running increment, matching the original behavior exactly.
   const allAllocations = await prisma.supplierPaymentAllocation.findMany({ where: { supplierInvoiceId: invoiceId } });
-  const newAmountPaid = allAllocations.reduce((s, a) => s + Number(a.amountAllocated), 0);
-  const newStatus: VendorInvoiceStatus = newAmountPaid >= Number(row.invoiceAmount) ? 'PAID' : newAmountPaid > 0 ? 'PARTIALLY_PAID' : (row.status as VendorInvoiceStatus);
+  // Summed in cents so float drift can't leave a fully-paid invoice PARTIALLY_PAID.
+  const newAmountPaid = allAllocations.reduce((s, a) => s + Math.round(Number(a.amountAllocated) * 100), 0) / 100;
+  const newStatus: VendorInvoiceStatus = Math.round(newAmountPaid * 100) >= Math.round(Number(row.invoiceAmount) * 100) ? 'PAID' : newAmountPaid > 0 ? 'PARTIALLY_PAID' : (row.status as VendorInvoiceStatus);
 
   const updatedRow = await prisma.supplierInvoice.update({
     where: { id: invoiceId },

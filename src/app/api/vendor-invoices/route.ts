@@ -99,7 +99,11 @@ export async function POST(req: Request) {
   if (fieldError) return NextResponse.json({ error: fieldError }, { status: 400 });
 
   const existing = await loadVendorInvoices();
-  if (existing.some((v) => v.vendorInvoiceNumber === body.vendorInvoiceNumber)) {
+  // Invoice numbers are unique per supplier, not across suppliers: two suppliers can both send INV-001.
+  const norm = (x: unknown) => String(x ?? '').trim().toLowerCase();
+  const sameSupplier = (v: { vendorId?: string | null; vendorName?: string }) =>
+    body.vendorId && v.vendorId ? v.vendorId === body.vendorId : norm(v.vendorName) === norm(body.vendorName);
+  if (existing.some((v) => norm(v.vendorInvoiceNumber) === norm(body.vendorInvoiceNumber) && sameSupplier(v))) {
     return NextResponse.json({ error: `Vendor invoice '${body.vendorInvoiceNumber}' already exists. Duplicate submissions are not allowed.` }, { status: 409 });
   }
 

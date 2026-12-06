@@ -17,7 +17,11 @@ function getDefaultDashboardForRole(role: string): string {
 }
 
 export async function middleware(req: NextRequest) {
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET || 'super-secret-ci-key-logiq-2026' });
+  // Must match authOptions.secret in src/lib/auth.ts. No fallback in production.
+  const token = await getToken({
+    req,
+    secret: process.env.NEXTAUTH_SECRET || (process.env.NODE_ENV === 'production' ? undefined : 'dev-only-insecure-secret'),
+  });
   const pathname = req.nextUrl.pathname;
 
   // Protected Dashboard Routes
@@ -28,8 +32,12 @@ export async function middleware(req: NextRequest) {
       return NextResponse.redirect(url);
     }
 
-    const role = (token.role as UserRole) || 'VENDOR';
-    const hasMfaSecret = Boolean(token.mfaSecret);
+    // No role means the account was suspended or removed (see the jwt callback): sign in again.
+    if (!token.role) {
+      return NextResponse.redirect(new URL('/auth/login', req.url));
+    }
+    const role = token.role as UserRole;
+    const hasMfaSecret = token.mfaEnabled === true;
 
     // 2FA enforcement disabled — hooks left in place for future re-enablement
     // if (role === 'PLATFORM_OWNER' && !hasMfaSecret && pathname !== '/dashboard/mfa-enrol') {

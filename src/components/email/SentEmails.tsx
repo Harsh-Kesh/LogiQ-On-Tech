@@ -116,19 +116,19 @@ export default function SentEmails() {
                     key={email.id}
                     onClick={() => selectEmail(email.id)}
                     className={`w-full text-left px-4 py-3 border-b border-slate-100 transition hover:bg-slate-50 ${
-                      isSelected ? 'bg-[#EEF0FE] border-l-2 border-l-[#4C3AE3]' : ''
+                      isSelected ? 'bg-[#F7F1FF] border-l-2 border-l-[#6B0DD6]' : ''
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-0.5">
-                      <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded border ${MODE_BADGE[email.mode]}`}>
+                      <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded border ${MODE_BADGE[email.mode]}`}>
                         {MODE_LABEL[email.mode]}
                       </span>
-                      <span className="text-[11px] text-slate-400 shrink-0">{formatTime(email.sentAt)}</span>
+                      <span className="text-xs text-slate-400 shrink-0">{formatTime(email.sentAt)}</span>
                     </div>
                     <p className="text-xs font-semibold text-slate-500 truncate">
                       {email.mode === 'received' ? 'From supplier' : `To: ${email.to}`}
                     </p>
-                    <p className={`text-sm font-semibold mt-0.5 truncate ${isSelected ? 'text-[#4C3AE3]' : 'text-slate-800'}`}>
+                    <p className={`text-sm font-semibold mt-0.5 truncate ${isSelected ? 'text-[#6B0DD6]' : 'text-slate-800'}`}>
                       {email.subject}
                     </p>
                   </button>
@@ -162,11 +162,11 @@ export default function SentEmails() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded border ${MODE_BADGE[detail.mode]}`}>
+                    <span className={`text-[11px] font-bold px-2 py-0.5 rounded border ${MODE_BADGE[detail.mode]}`}>
                       {MODE_DETAIL[detail.mode]}
                     </span>
                     {detail.orderId && (
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
                         Order linked
                       </span>
                     )}

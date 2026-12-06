@@ -31,7 +31,7 @@ function Field({ label, value, mono }: { label: string; value?: string | null; m
   if (!value) return null;
   return (
     <div>
-      <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>{label}</p>
+      <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>{label}</p>
       <p className={`text-xs leading-snug ${mono ? 'font-mono' : 'font-semibold'}`} style={{ color: '#0f172a' }}>{value}</p>
     </div>
   );
@@ -39,7 +39,7 @@ function Field({ label, value, mono }: { label: string; value?: string | null; m
 
 function MissingTag({ label }: { label: string }) {
   return (
-    <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded" style={{ background: '#fef9c3', color: '#854d0e', border: '1px solid #fde68a' }}>
+    <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded" style={{ background: '#fef9c3', color: '#854d0e', border: '1px solid #fde68a' }}>
       ⚠ {label} not set
     </span>
   );
@@ -196,7 +196,7 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
           {/* SECTION 1: COMPANY IDENTITY */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
             <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-[#4C3AE3]" />
+              <Building2 className="w-4 h-4 text-[#6B0DD6]" />
               <span>1. Company Identity</span>
             </div>
             <Input label="Business / Company Name" required maxLength={200} error={fieldErrors.companyName} value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="e.g. Apex Hardware Pty Ltd" disabled={isEdit} />
@@ -209,7 +209,7 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
           {/* SECTION 2: PROCUREMENT EMAILS */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
             <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#4C3AE3]" />
+              <Mail className="w-4 h-4 text-[#6B0DD6]" />
               <span>2. Procurement Emails</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -240,10 +240,10 @@ function SupplierForm({ initial, onSave, onClose }: FormProps) {
           {/* SECTION 3: BANK DETAILS FOR PAYMENT */}
           <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-4">
             <div className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-2">
-              <CreditCard className="w-4 h-4 text-[#4C3AE3]" />
+              <CreditCard className="w-4 h-4 text-[#6B0DD6]" />
               <span>3. Bank Details for Payment</span>
             </div>
-            <p className="text-[11px] text-slate-500 -mt-1">
+            <p className="text-xs text-slate-500 -mt-1">
               Optional. Fill this in only if LogiQ-On should pay this supplier automatically by bank
               transfer once an order is confirmed received. Leave blank to pay them manually instead.
             </p>
@@ -286,7 +286,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
       <div className="p-5 flex items-start gap-3">
         <div
           className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 text-sm font-black"
-          style={{ background: '#EEF0FE', color: '#4C3AE3' }}
+          style={{ background: '#F7F1FF', color: '#6B0DD6' }}
         >
           {initials}
         </div>
@@ -296,7 +296,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
             <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>{supplier.user.fullName}</p>
           )}
           {!supplier.abnAcn?.startsWith('PENDING-') && (
-            <p className="text-[11px] font-mono mt-1" style={{ color: '#94a3b8' }}>ABN/ACN: {supplier.abnAcn}</p>
+            <p className="text-xs font-mono mt-1" style={{ color: '#94a3b8' }}>ABN/ACN: {supplier.abnAcn}</p>
           )}
         </div>
         <button
@@ -312,9 +312,9 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
       <div className="px-5 pb-4 space-y-3 border-t pt-4" style={{ borderColor: '#f8fafc' }}>
         {/* PO Email */}
         <div>
-          <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>PO Email</p>
+          <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>PO Email</p>
           {supplier.poEmail ? (
-            <a href={`mailto:${supplier.poEmail}`} className="text-xs font-semibold hover:underline flex items-center gap-1" style={{ color: '#4C3AE3' }}>
+            <a href={`mailto:${supplier.poEmail}`} className="text-xs font-semibold hover:underline flex items-center gap-1" style={{ color: '#6B0DD6' }}>
               <Mail className="w-3 h-3" />
               {supplier.poEmail}
             </a>
@@ -326,7 +326,7 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
         {/* AP Email */}
         {supplier.apEmail && supplier.apEmail !== supplier.poEmail && (
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>AP Email</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest mb-0.5" style={{ color: '#94a3b8' }}>AP Email</p>
             <a href={`mailto:${supplier.apEmail}`} className="text-xs font-semibold hover:underline flex items-center gap-1" style={{ color: '#475569' }}>
               <Mail className="w-3 h-3" />
               {supplier.apEmail}
@@ -345,11 +345,11 @@ function SupplierCard({ supplier, onEdit }: { supplier: Supplier; onEdit: () => 
         {/* Payment terms */}
         {supplier.paymentTerms && (
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Terms</span>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#EEF0FE', color: '#4C3AE3', border: '1px solid #D9D4FB' }}>
+            <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: '#94a3b8' }}>Terms</span>
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full" style={{ background: '#F7F1FF', color: '#6B0DD6', border: '1px solid #DCC2FC' }}>
               {supplier.paymentTerms}
             </span>
-            <span className="text-[10px] font-mono" style={{ color: '#94a3b8' }}>{supplier.currency || 'AUD'}</span>
+            <span className="text-[11px] font-mono" style={{ color: '#94a3b8' }}>{supplier.currency || 'AUD'}</span>
           </div>
         )}
       </div>
@@ -441,8 +441,8 @@ export default function VendorMasterDataPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <Truck className="w-5 h-5" style={{ color: '#4C3AE3' }} />
-            <h1 className="text-2xl font-extrabold" style={{ color: '#0f172a' }}>Supplier Master Data</h1>
+            <Truck className="w-5 h-5" style={{ color: '#6B0DD6' }} />
+            <h1 className="text-2xl font-extrabold text-ink">Suppliers</h1>
           </div>
           <p className="text-sm" style={{ color: '#64748b' }}>
             {loading ? 'Loading…' : `${suppliers.length} supplier${suppliers.length !== 1 ? 's' : ''} — manage contacts, PO emails and payment details.`}
@@ -455,7 +455,7 @@ export default function VendorMasterDataPage() {
           <button
             onClick={openAdd}
             className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold shadow-sm transition-all hover:opacity-90"
-            style={{ background: '#4C3AE3', color: '#fff' }}
+            style={{ background: '#8110FF', color: '#fff' }}
           >
             <Plus className="w-4 h-4" /> Add Supplier
           </button>
@@ -491,7 +491,7 @@ export default function VendorMasterDataPage() {
             <button
               onClick={openAdd}
               className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold px-4 py-2 rounded-xl"
-              style={{ background: '#4C3AE3', color: '#fff' }}
+              style={{ background: '#8110FF', color: '#fff' }}
             >
               <Plus className="w-3.5 h-3.5" /> Add your first supplier
             </button>

@@ -37,11 +37,11 @@ export default function HelpdeskFallbackPage() {
 
         <div className="p-4 rounded-2xl space-y-3 text-xs border" style={{ background: '#f8fafc', borderColor: '#e2e8f0' }}>
           <h2 className="text-sm font-bold flex items-center gap-2" style={{ color: '#0f172a' }}>
-            <LifeBuoy className="w-4 h-4" style={{ color: '#4C3AE3' }} /> Alternative support channels
+            <LifeBuoy className="w-4 h-4" style={{ color: '#6B0DD6' }} /> Alternative support channels
           </h2>
           <div className="flex items-center gap-2" style={{ color: '#0f172a' }}>
             <Mail className="w-3.5 h-3.5" style={{ color: '#94a3b8' }} />
-            <a href="mailto:support@logiqon.com.au" className="font-bold hover:underline" style={{ color: '#4C3AE3' }}>
+            <a href="mailto:support@logiqon.com.au" className="font-bold hover:underline" style={{ color: '#6B0DD6' }}>
               support@logiqon.com.au
             </a>
           </div>
@@ -49,7 +49,7 @@ export default function HelpdeskFallbackPage() {
             <Phone className="w-3.5 h-3.5" style={{ color: '#94a3b8' }} />
             <span className="font-mono">+61 3 9000 0000</span>
           </div>
-          <p className="text-[11px] mt-2" style={{ color: '#94a3b8' }}>
+          <p className="text-xs mt-2" style={{ color: '#94a3b8' }}>
             Please include your organisation identifier <span className="font-mono font-bold" style={{ color: '#64748b' }}>logiqon-tech</span> and the source screen when contacting support.
           </p>
         </div>

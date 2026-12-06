@@ -141,9 +141,10 @@ export async function recordCustomerPayment(input: {
   });
   const payment = toPayment(row);
 
-  const newAmountPaid = (inv.amountPaid || 0) + input.amount;
+  // Compare in cents: 0.1 + 0.2 style float drift left fully-paid invoices PARTIALLY_PAID.
+  const newAmountPaid = Math.round(((inv.amountPaid || 0) + input.amount) * 100) / 100;
   const invPatch: any = { amountPaid: newAmountPaid };
-  if (newAmountPaid >= inv.totalValue) {
+  if (Math.round(newAmountPaid * 100) >= Math.round(inv.totalValue * 100)) {
     invPatch.status = 'PAID';
     invPatch.paidAt = new Date().toISOString();
   } else if (newAmountPaid > 0) {

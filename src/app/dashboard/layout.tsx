@@ -2,29 +2,81 @@
 
 export const dynamic = 'force-dynamic';
 
+import './console.css';
 import { useSession, signOut } from 'next-auth/react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Brand from '@/components/Brand';
 import HelpdeskLauncher from '@/components/HelpdeskLauncher';
+import CommandPalette, { type PaletteLink } from '@/components/console/CommandPalette';
 import {
-  Shield, FileText, LogOut, Lock, Package, Truck, ShoppingCart,
-  Menu, X, Search, ShieldCheck, Inbox, BarChart2, LayoutDashboard, Receipt,
+  FileText, LogOut, Lock, Package, Truck, ShoppingCart, Users, Store,
+  Menu, X, Search, ShieldCheck, Inbox, BarChart2, LayoutDashboard, Receipt, ChevronRight, ExternalLink,
 } from 'lucide-react';
+
+const OWNER_ONLY = ['PLATFORM_OWNER'];
+const VENDOR_ONLY = ['VENDOR'];
+
+const NAV_GROUPS = [
+  { label: '', links: [{ name: 'Overview', href: '/dashboard/owner', roles: OWNER_ONLY, icon: LayoutDashboard }] },
+  { label: 'Sales', links: [{ name: 'Shop orders', href: '/dashboard/owner/shop-orders', roles: OWNER_ONLY, icon: ShoppingCart }] },
+  {
+    label: 'Inbox',
+    links: [
+      { name: 'Orders mailbox', href: '/dashboard/owner/orders-mailbox', roles: OWNER_ONLY, icon: Inbox },
+      { name: 'Accounts mailbox', href: '/dashboard/owner/accounts-mailbox', roles: OWNER_ONLY, icon: Receipt },
+    ],
+  },
+  {
+    label: 'Master data',
+    links: [
+      { name: 'Items', href: '/dashboard/owner/items', roles: OWNER_ONLY, icon: Package },
+      { name: 'Suppliers', href: '/dashboard/owner/vendor-master', roles: OWNER_ONLY, icon: Truck },
+      { name: 'Customers', href: '/dashboard/owner/customer-master', roles: OWNER_ONLY, icon: Users },
+    ],
+  },
+  {
+    label: 'Supply chain',
+    links: [
+      { name: 'Traceability', href: '/dashboard/owner/traceability', roles: OWNER_ONLY, icon: Search },
+      { name: 'Warranties', href: '/dashboard/owner/warranties', roles: OWNER_ONLY, icon: ShieldCheck },
+      { name: 'Reports', href: '/dashboard/owner/reports', roles: OWNER_ONLY, icon: BarChart2 },
+    ],
+  },
+  {
+    label: 'Admin',
+    links: [
+      { name: 'Audit logs', href: '/dashboard/owner/audit-logs', roles: OWNER_ONLY, icon: FileText },
+      { name: 'Two-step verification', href: '/dashboard/mfa-enrol', roles: OWNER_ONLY, icon: Lock },
+    ],
+  },
+  { label: '', links: [{ name: 'Supplier portal', href: '/dashboard/vendor', roles: VENDOR_ONLY, icon: Store }] },
+];
+
+const ROLE_LABEL: Record<string, string> = { PLATFORM_OWNER: 'Platform owner', VENDOR: 'Supplier' };
+
+function isActive(pathname: string, href: string) {
+  return pathname === href || (href !== '/dashboard/owner' && pathname.startsWith(href + '/'));
+}
+
+function initials(name: string) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || 'U';
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data: session, status } = useSession();
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
-  const role = (session?.user as any)?.role || 'VENDOR';
-  const mfaEnabled = (session?.user as any)?.mfaEnabled || false;
-  const mfaVerified = (session?.user as any)?.mfaVerified || false;
+  const user = session?.user as any;
+  const role: string = user?.role || 'VENDOR';
+  const mfaEnabled = user?.mfaEnabled || false;
+  const mfaVerified = user?.mfaVerified || false;
 
-  const MFA_REQUIRED_ROLES = ['PLATFORM_OWNER'];
-  const mfaMandatory = MFA_REQUIRED_ROLES.includes(role);
+  const mfaMandatory = role === 'PLATFORM_OWNER';
   const mustEnrol = mfaMandatory && !mfaEnabled;
   const mustVerify = mfaEnabled && !mfaVerified;
   const onEnrolPage = pathname === '/dashboard/mfa-enrol';
@@ -41,6 +93,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [status, mustVerify, mustEnrol, onVerifyPage, onEnrolPage, router]);
 
+  // Close the mobile drawer on navigation and on Escape.
+  useEffect(() => setMobileNavOpen(false), [pathname]);
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMobileNavOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileNavOpen]);
+
   const showBlockingLoader =
     status === 'loading' ||
     (status === 'authenticated' && mustVerify && !onVerifyPage) ||
@@ -48,203 +109,206 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (showBlockingLoader) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: '#f0f4ff' }}>
-        <div className="flex items-center gap-3 bg-white p-6 rounded-2xl shadow-md border border-slate-200">
-          <div className="w-5 h-5 rounded-full border-2 border-t-transparent animate-spin" style={{ borderColor: '#4C3AE3', borderTopColor: 'transparent' }} />
-          <span className="text-xs font-semibold text-slate-600">
-            {mustEnrol ? 'Enrolling required MFA…' : 'Verifying security session…'}
+      <div className="lq-app grid min-h-screen place-items-center">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-6 py-5 shadow-sm" role="status">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-600 border-t-transparent" aria-hidden="true" />
+          <span className="text-sm font-semibold text-slate-700">
+            {mustEnrol ? 'Setting up required two-factor authentication…' : 'Checking your session…'}
           </span>
         </div>
       </div>
     );
   }
 
-  const OWNER_ONLY = ['PLATFORM_OWNER'];
+  const navGroups = NAV_GROUPS
+    .map((g) => ({ ...g, links: g.links.filter((l) => l.roles.includes(role)) }))
+    .filter((g) => g.links.length > 0);
+  const allLinks: PaletteLink[] = navGroups.flatMap((g) => g.links.map((l) => ({ name: l.name, href: l.href, icon: l.icon, group: g.label })));
 
-  const navGroups = [
-    {
-      label: '',
-      links: [
-        { name: 'Overview', href: '/dashboard/owner', roleRequired: OWNER_ONLY, icon: LayoutDashboard },
-      ],
-    },
-    {
-      label: 'Operations',
-      links: [
-        { name: 'Shop Orders', href: '/dashboard/owner/shop-orders', roleRequired: OWNER_ONLY, icon: ShoppingCart },
-      ],
-    },
-    {
-      label: 'Email',
-      links: [
-        { name: 'Orders Mailbox', href: '/dashboard/owner/orders-mailbox', roleRequired: OWNER_ONLY, icon: Inbox },
-        { name: 'Accounts Mailbox', href: '/dashboard/owner/accounts-mailbox', roleRequired: OWNER_ONLY, icon: Receipt },
-      ],
-    },
-    {
-      label: 'Master Data',
-      links: [
-        { name: 'Item Master Data', href: '/dashboard/owner/items', roleRequired: OWNER_ONLY, icon: Package },
-        { name: 'Supplier Master Data', href: '/dashboard/owner/vendor-master', roleRequired: OWNER_ONLY, icon: Truck },
-        { name: 'Customer Master Data', href: '/dashboard/owner/customer-master', roleRequired: OWNER_ONLY, icon: ShoppingCart },
-      ],
-    },
-    {
-      label: 'Supply Chain',
-      links: [
-        { name: 'Traceability', href: '/dashboard/owner/traceability', roleRequired: OWNER_ONLY, icon: Search },
-        { name: 'Warranties', href: '/dashboard/owner/warranties', roleRequired: OWNER_ONLY, icon: ShieldCheck },
-        { name: 'Reports', href: '/dashboard/owner/reports', roleRequired: OWNER_ONLY, icon: BarChart2 },
-      ],
-    },
-    {
-      label: 'Administration',
-      links: [
-        { name: 'Audit Logs', href: '/dashboard/owner/audit-logs', roleRequired: OWNER_ONLY, icon: FileText },
-      ],
-    },
-    {
-      label: 'Security',
-      links: [
-        { name: 'MFA Security', href: '/dashboard/mfa-enrol', roleRequired: OWNER_ONLY, icon: Lock },
-      ],
-    },
-  ]
-    .map((group) => ({ ...group, links: group.links.filter((link) => link.roleRequired.includes(role)) }))
-    .filter((group) => group.links.length > 0);
+  // Breadcrumb: group › page (› details on nested routes such as an order).
+  const current = allLinks
+    .filter((l) => isActive(pathname, l.href))
+    .sort((a, b) => b.href.length - a.href.length)[0];
+  const isNested = current && pathname !== current.href;
 
-  const sidebarContent = (
-    <nav className="sidebar-scroll flex-1 overflow-y-auto px-3 py-6 space-y-6">
-      {navGroups.map((group) => (
-        <div key={group.label || 'primary'}>
-          {group.label && (
-            <div className="px-3 mb-2 text-[10px] font-bold uppercase tracking-widest" style={{ color: 'rgba(255,255,255,0.4)' }}>
-              {group.label}
-            </div>
-          )}
-          <div className="space-y-0.5">
-            {group.links.map((link) => {
-              const isActive = (link as any).activePaths
-                ? (link as any).activePaths.includes(pathname)
-                : pathname === link.href || (link.href !== '/dashboard/owner' && pathname.startsWith(link.href));
-              const Icon = link.icon;
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setMobileNavOpen(false)}
-                  className={`relative flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                    isActive
-                      ? 'bg-white text-[#4C3AE3] shadow-sm font-semibold'
-                      : 'text-white/70 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  {isActive && (
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 h-5 w-1 rounded-full" style={{ background: '#06B6D4' }} />
-                  )}
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{link.name}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </nav>
-  );
+  const name: string = user?.name || user?.email || 'Signed in';
 
-  const sidebarFooter = (
-    <div className="px-3 py-4 border-t" style={{ borderColor: 'rgba(255,255,255,0.1)' }}>
+  const sidebar = (
+    <div className="lqa-sidebar flex h-full flex-col text-white">
+      <div className="flex h-16 shrink-0 items-center gap-3 px-5">
+        <Brand tone="light" />
+      </div>
+
       <button
-        onClick={() => signOut({ callbackUrl: '/auth/login' })}
-        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-white/70 hover:text-white hover:bg-white/10 transition-all"
+        type="button"
+        onClick={() => setPaletteOpen(true)}
+        className="mx-4 mb-2 flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left text-sm text-slate-300 transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
       >
-        <LogOut className="w-4 h-4 shrink-0" />
-        <span>Sign Out</span>
+        <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
+        <span className="flex-1">Jump to…</span>
+        <kbd className="rounded-md border border-white/15 px-1.5 text-[11px] font-semibold text-slate-400">Ctrl K</kbd>
       </button>
+
+      <nav aria-label="Console" className="lqa-scroll flex-1 space-y-6 overflow-y-auto px-3 py-4">
+        {navGroups.map((group, gi) => (
+          <div key={group.label || `g${gi}`}>
+            {group.label && (
+              <p className="mb-1.5 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400">{group.label}</p>
+            )}
+            <ul className="space-y-0.5">
+              {group.links.map((link) => {
+                const active = isActive(pathname, link.href);
+                const Icon = link.icon;
+                return (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      aria-current={active ? 'page' : undefined}
+                      className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+                        active ? 'bg-white/[0.08] text-white' : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
+                      }`}
+                    >
+                      {active && <span className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-[image:var(--lq-grad)]" aria-hidden="true" />}
+                      <Icon className={`h-[18px] w-[18px] shrink-0 ${active ? 'text-signal-400' : 'text-slate-400 group-hover:text-slate-200'}`} aria-hidden="true" />
+                      <span className="truncate">{link.name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </nav>
+
+      <div className="shrink-0 border-t border-white/10 p-3">
+        <div className="flex items-center gap-3 rounded-xl px-2 py-2">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[image:var(--lq-grad)] text-xs font-bold text-white" aria-hidden="true">
+            {initials(name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-semibold text-white">{name}</p>
+            <p className="flex items-center gap-1.5 text-xs text-slate-400">
+              {ROLE_LABEL[role] || role}
+              {mfaEnabled && (
+                <span className="inline-flex items-center gap-0.5 text-emerald-300" title="Two-factor authentication on">
+                  · <Lock className="h-3 w-3" aria-hidden="true" /> 2FA
+                </span>
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => signOut({ callbackUrl: '/auth/login' })}
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-white/[0.07] hover:text-white"
+            aria-label="Sign out"
+            title="Sign out"
+          >
+            <LogOut className="h-[18px] w-[18px]" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 
   return (
-    <div className="min-h-screen font-sans" style={{ background: '#f4f3fe', color: '#0f172a' }}>
-      {/* Brand gradient strip — mirrors the logo mark's diagonal gradient */}
-      <div className="sticky top-0 z-50 h-[3px]" style={{ background: 'linear-gradient(90deg, #4C3AE3 0%, #06B6D4 100%)' }} />
-      {/* Top Header */}
-      <header className="bg-white border-b border-slate-200 sticky top-[3px] z-50 px-6 py-3.5 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
+    <div className="lq-app min-h-screen">
+      <a href="#lqa-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lg">
+        Skip to content
+      </a>
+
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[var(--lqa-sidebar-w)] lg:block">{sidebar}</aside>
+
+      {/* Mobile drawer */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Console menu">
+          <div className="absolute inset-0 bg-ink/60 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 w-[min(84vw,300px)] shadow-2xl">
+            {sidebar}
             <button
-              onClick={() => setMobileNavOpen((v) => !v)}
-              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-500 hover:bg-slate-100"
-              aria-label={mobileNavOpen ? 'Close menu' : 'Open menu'}
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-xl text-slate-300 hover:bg-white/10 hover:text-white"
+              aria-label="Close menu"
             >
-              {mobileNavOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              <X className="h-5 w-5" />
             </button>
-            <Brand />
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full border" style={{ background: '#EEF0FE', color: '#4C3AE3', borderColor: '#D9D4FB' }}>
-              <Shield className="w-3 h-3" /> Platform Console
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="hidden sm:flex flex-col items-end gap-0.5">
-              <span className="text-xs font-bold text-slate-800">{session?.user?.name || 'Platform Owner'}</span>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: '#EEF0FE', color: '#4C3AE3' }}>
-                  Platform Owner
-                </span>
-                {mfaEnabled ? (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1" style={{ background: '#f0fdf4', color: '#166534' }}>
-                    <Lock className="w-2.5 h-2.5" /> 2FA On
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full" style={{ background: '#fffbeb', color: '#92400e' }}>
-                    MFA Pending
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <HelpdeskLauncher />
-
-            <button
-              onClick={() => signOut({ callbackUrl: '/auth/login' })}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-red-600 hover:bg-red-50 border border-slate-200 transition-all"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Sign Out</span>
-            </button>
-          </div>
+          </aside>
         </div>
-      </header>
+      )}
 
-      <div className="flex" style={{ minHeight: 'calc(100vh - 64px)' }}>
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:flex lg:flex-col w-60 shrink-0 sticky top-[64px] h-[calc(100vh-64px)]" style={{ background: 'linear-gradient(170deg, #4C3AE3 0%, #3D2DC9 55%, #2A1F8F 100%)' }}>
-          {sidebarContent}
-          {sidebarFooter}
-        </aside>
+      <div className="lg:pl-[var(--lqa-sidebar-w)]">
+        <header className="sticky top-0 z-30 border-b border-[var(--lqa-line)] bg-white/85 backdrop-blur-md">
+          <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="-ml-2 grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"
+              aria-label="Open menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
 
-        {/* Mobile Drawer */}
-        {mobileNavOpen && (
-          <div className="lg:hidden fixed inset-0 z-40" role="dialog" aria-modal="true">
-            <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileNavOpen(false)} />
-            <aside className="absolute left-0 top-0 bottom-0 w-72 flex flex-col shadow-2xl" style={{ background: 'linear-gradient(170deg, #4C3AE3 0%, #3D2DC9 55%, #2A1F8F 100%)' }}>
-              <div className="px-4 py-3.5 flex items-center justify-between" style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
-                <span className="text-white font-bold text-sm">Platform Console</span>
-                <button onClick={() => setMobileNavOpen(false)} className="p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10">
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-              {sidebarContent}
-              {sidebarFooter}
-            </aside>
+            {/* Phones: logo instead of a squashed breadcrumb (each page has its own title). */}
+            <div className="flex-1 sm:hidden">
+              <Brand />
+            </div>
+            <nav aria-label="Breadcrumb" className="hidden min-w-0 flex-1 sm:block">
+              <ol className="flex items-center gap-1.5 text-sm">
+                <li className="hidden text-slate-500 sm:block">Console</li>
+                {current?.group && (
+                  <>
+                    <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-300 sm:block" aria-hidden="true" />
+                    <li className="hidden text-slate-500 sm:block">{current.group}</li>
+                  </>
+                )}
+                {current && (
+                  <>
+                    <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-300 sm:block" aria-hidden="true" />
+                    <li className="min-w-0 truncate">
+                      {isNested ? (
+                        <Link href={current.href} className="text-slate-500 hover:text-brand-700">{current.name}</Link>
+                      ) : (
+                        <span className="font-semibold text-slate-900" aria-current="page">{current.name}</span>
+                      )}
+                    </li>
+                  </>
+                )}
+                {/* Phones show just the section name: nested pages carry their own back link. */}
+                {isNested && (
+                  <>
+                    <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-300 sm:block" aria-hidden="true" />
+                    <li className="hidden truncate font-semibold text-slate-900 sm:block" aria-current="page">Details</li>
+                  </>
+                )}
+              </ol>
+            </nav>
+
+            <button
+              type="button"
+              onClick={() => setPaletteOpen(true)}
+              className="grid h-10 w-10 place-items-center rounded-xl text-slate-600 hover:bg-slate-100 lg:hidden"
+              aria-label="Jump to a page"
+            >
+              <Search className="h-5 w-5" />
+            </button>
+            <Link
+              href="/"
+              target="_blank"
+              className="hidden items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 md:inline-flex"
+            >
+              View site <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            <HelpdeskLauncher />
           </div>
-        )}
+        </header>
 
-        {/* Main Content */}
-        <main className="flex-1 min-w-0 p-6 lg:p-8">{children}</main>
+        <main id="lqa-main" className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          {children}
+        </main>
       </div>
+
+      <CommandPalette links={allLinks} open={paletteOpen} onOpenChange={setPaletteOpen} />
     </div>
   );
 }

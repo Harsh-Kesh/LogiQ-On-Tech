@@ -2,45 +2,46 @@
 // Sektor calls this URL whenever an order's fulfilment status changes.
 // Configure in Sektor portal: Webhook URL = https://yourdomain.com/api/webhooks/sektor
 // Set SEKTOR_WEBHOOK_SECRET in Railway variables (production → web) to the secret Sektor provides.
+// Without the secret the endpoint refuses every call (it emails customers, so it must be signed).
 //
 // Status progression Sektor sends:
 //   PROCESSING       → order received by Sektor, being picked
 //   DISPATCHED       → left Sektor warehouse, in transit
 //   OUT_FOR_DELIVERY → with last-mile courier
-//   DELIVERED        → confirmed delivered (triggers FULFILLED + SO→Invoice)
+//   DELIVERED        → confirmed delivered (a DISPATCHED order becomes FULFILLED via markDelivered)
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { sendTransactionalEmail, renderEmailShell, emailInfoTable, emailItemsTable, emailCallout } from '@/lib/email';
+import { sendTransactionalEmail, renderEmailShell, emailCallout } from '@/lib/email';
+import { escapeHtml } from '@/lib/mail-helpers';
 import { logAuditEvent } from '@/lib/audit';
-import { convertMyobSalesOrderToInvoice } from '@/lib/myob';
+import { markDelivered } from '@/lib/dispatch';
 import crypto from 'crypto';
 
 // Sektor signs every webhook with HMAC-SHA256 using the shared secret.
 function verifySignature(body: string, signature: string | null, secret: string): boolean {
   if (!signature) return false;
-  const expected = crypto.createHmac('sha256', secret).update(body).digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  const expected = Buffer.from(crypto.createHmac('sha256', secret).update(body).digest('hex'));
+  const given = Buffer.from(signature);
+  return given.length === expected.length && crypto.timingSafeEqual(given, expected);
 }
 
 const STATUS_LABELS: Record<string, string> = {
   PROCESSING: 'Processing — being prepared for dispatch',
   DISPATCHED: 'Dispatched — in transit to you',
   OUT_FOR_DELIVERY: 'Out for delivery — arriving today',
-  DELIVERED: 'Delivered ✓',
+  DELIVERED: 'Delivered',
 };
 
 export async function POST(req: Request) {
   const rawBody = await req.text();
   const webhookSecret = process.env.SEKTOR_WEBHOOK_SECRET;
-
-  // Verify signature if secret is configured
-  if (webhookSecret) {
-    const sig = req.headers.get('x-sektor-signature');
-    if (!verifySignature(rawBody, sig, webhookSecret)) {
-      console.warn('[Sektor webhook] Invalid signature');
-      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
-    }
+  if (!webhookSecret) {
+    return NextResponse.json({ error: 'Sektor webhook is not configured' }, { status: 503 });
+  }
+  if (!verifySignature(rawBody, req.headers.get('x-sektor-signature'), webhookSecret)) {
+    console.warn('[Sektor webhook] Invalid signature');
+    return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
   }
 
   let payload: any;
@@ -51,127 +52,74 @@ export async function POST(req: Request) {
   }
 
   // Sektor sends: { poNumber, sektorOrderId, status, trackingNumber, estimatedDelivery, updatedAt }
-  const { poNumber, sektorOrderId, status, trackingNumber, updatedAt } = payload;
-  if (!poNumber || !status) {
+  const { poNumber, status, trackingNumber, updatedAt } = payload;
+  if (typeof poNumber !== 'string' || typeof status !== 'string' || !poNumber || !status) {
     return NextResponse.json({ error: 'poNumber and status are required' }, { status: 400 });
   }
 
-  // Match to our StorefrontOrder by PO number
-  const sfOrder = await prisma.storefrontOrder.findFirst({
-    where: { myobPoNumber: poNumber },
-    include: { items: true },
-  });
-
+  const sfOrder = await prisma.storefrontOrder.findFirst({ where: { myobPoNumber: poNumber } });
   if (!sfOrder) {
     console.warn(`[Sektor webhook] No order found for PO ${poNumber}`);
     return NextResponse.json({ received: true, matched: false });
   }
 
-  const statusAt = updatedAt ? new Date(updatedAt) : new Date();
-  const isFinalDelivery = status === 'DELIVERED';
-
-  // Update Sektor status fields
-  const updateData: any = {
-    sektorStatus: status,
-    sektorStatusUpdatedAt: statusAt,
-    ...(trackingNumber ? { sektorTrackingNumber: trackingNumber } : {}),
-    ...(sektorOrderId ? { sektorOrderRef: sektorOrderId } : {}),
-  };
-
-  if (isFinalDelivery && sfOrder.status === 'SUPPLIER_PAID') {
-    updateData.status = 'FULFILLED';
-    updateData.fulfilledAt = statusAt;
+  // Replays and repeated statuses change nothing and email nobody. A repeated DELIVERED
+  // for an order still DISPATCHED is Sektor retrying after markDelivered failed: process it.
+  const deliveryPending = status === 'DELIVERED' && sfOrder.status === 'DISPATCHED';
+  if (!deliveryPending && sfOrder.sektorStatus === status && (!trackingNumber || trackingNumber === sfOrder.sektorTrackingNumber)) {
+    return NextResponse.json({ received: true, matched: true, orderNumber: sfOrder.orderNumber, status, unchanged: true });
   }
 
-  await prisma.storefrontOrder.update({ where: { id: sfOrder.id }, data: updateData });
+  const parsedAt = updatedAt ? new Date(updatedAt) : null;
+  const statusAt = parsedAt && !Number.isNaN(parsedAt.getTime()) ? parsedAt : new Date();
 
-  // Convert MYOB Sales Order → Customer Invoice on delivery
-  let myobInvoiceNumber: string | null = null;
-  if (isFinalDelivery && sfOrder.myobSoGuid) {
-    try {
-      const invoiceDate = statusAt.toISOString().split('T')[0];
-      const invoiceResult = await convertMyobSalesOrderToInvoice(
-        sfOrder.myobSoGuid,
-        invoiceDate,
-        `Tax Invoice — ${sfOrder.orderNumber} — delivered ${invoiceDate}`
-      );
-      myobInvoiceNumber = invoiceResult.invoiceNumber;
-      await prisma.storefrontOrder.update({
-        where: { id: sfOrder.id },
-        data: { myobInvoiceGuid: invoiceResult.guid, myobInvoiceNumber: invoiceResult.invoiceNumber },
-      });
-    } catch (err) {
-      console.warn('[Sektor webhook] MYOB SO→Invoice conversion failed:', err);
+  await prisma.storefrontOrder.update({
+    where: { id: sfOrder.id },
+    data: {
+      sektorStatus: status,
+      sektorStatusUpdatedAt: statusAt,
+      ...(typeof trackingNumber === 'string' && trackingNumber ? { sektorTrackingNumber: trackingNumber } : {}),
+    },
+  });
+
+  let emailed = false;
+  if (status === 'DELIVERED') {
+    // Same path as the owner's "Mark delivered" and the tracking cron: FULFILLED, warranty dates, delivery email.
+    if (sfOrder.status === 'DISPATCHED') {
+      await markDelivered(sfOrder.id, { deliveredAt: statusAt, source: 'courier' });
+      emailed = true;
     }
-  }
-
-  // Email customer with status update
-  const statusLabel = STATUS_LABELS[status] || status;
-  const totalInc = Number(sfOrder.totalAmount);
-  const totalEx = +(totalInc / 1.1).toFixed(2);
-  const gst = +(totalInc - totalEx).toFixed(2);
-  const invoiceDate = statusAt.toISOString().split('T')[0];
-
-  if (isFinalDelivery) {
-    // Full delivery email with tax invoice
-    const html = renderEmailShell({
-      eyebrow: 'Delivery Confirmation',
-      heading: 'Your order has been delivered',
-      subheading: `Hi ${sfOrder.customerName}, here's your tax invoice for your records`,
-      tone: 'success',
-      bodyHtml: `
-        ${emailInfoTable([
-          { label: 'Order #', value: sfOrder.orderNumber, accent: true },
-          { label: 'Invoice #', value: myobInvoiceNumber || 'Pending' },
-          { label: 'Tracking', value: trackingNumber || sfOrder.sektorTrackingNumber || '—' },
-        ])}
-        <p style="margin:16px 0 4px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;color:#64748b">Tax Invoice</p>
-        ${emailItemsTable(
-          sfOrder.items
-            .map((item) => ({ label: item.itemName, qty: item.quantity, lineTotal: Number(item.lineTotal) }))
-            .concat(Number(sfOrder.freight) > 0 ? [{ label: 'Freight', qty: 1, lineTotal: Number(sfOrder.freight) * 1.1 }] : []),
-          'AUD',
-          {
-            totals: [
-              { label: 'Subtotal (ex GST)', value: `AUD ${totalEx.toFixed(2)}` },
-              { label: 'GST (10%)', value: `AUD ${gst.toFixed(2)}` },
-              { label: 'Total Paid (inc GST)', value: `AUD ${totalInc.toFixed(2)}`, strong: true },
-            ],
-          }
-        )}
-        <p style="margin:0 0 4px;font-size:11.5px;color:#94a3b8">ABN: 87 641 792 770 · Payment received ${sfOrder.paidAt ? new Date(sfOrder.paidAt).toLocaleDateString('en-AU') : invoiceDate}</p>
-        <p style="margin:0;font-size:13px;color:#64748b">Thank you for your business.</p>`,
-    });
-    await sendTransactionalEmail({
-      to: sfOrder.customerEmail,
-      subject: `Delivered + Tax Invoice — ${sfOrder.orderNumber}`,
-      html,
-    }).catch((err) => console.warn('[Sektor webhook] Delivery email failed:', err));
-  } else {
-    // Status update email
+  } else if (STATUS_LABELS[status]) {
+    const statusLabel = STATUS_LABELS[status];
+    const tracking = typeof trackingNumber === 'string' && trackingNumber ? escapeHtml(trackingNumber) : '';
     const html = renderEmailShell({
       eyebrow: 'Order Update',
-      heading: statusLabel.replace(' ✓', ''),
+      heading: statusLabel,
       subheading: `Order ${sfOrder.orderNumber}`,
       bodyHtml: `
-        <p>Hi <strong>${sfOrder.customerName}</strong>, here's an update on your order.</p>
+        <p>Hi <strong>${escapeHtml(sfOrder.customerName)}</strong>, here's an update on your order.</p>
         ${emailCallout(
-          `<strong style="display:block;font-size:14px;margin-bottom:${trackingNumber ? '6px' : '0'}">${statusLabel}</strong>${trackingNumber ? `Tracking: <strong>${trackingNumber}</strong>` : ''}`
+          `<strong style="display:block;font-size:14px;margin-bottom:${tracking ? '6px' : '0'}">${statusLabel}</strong>${tracking ? `Tracking: <strong>${tracking}</strong>` : ''}`
         )}
         <p style="margin:0;font-size:13px;color:#64748b">Thank you for your business.</p>`,
     });
-    await sendTransactionalEmail({
+    const res = await sendTransactionalEmail({
       to: sfOrder.customerEmail,
       subject: `Order Update — ${sfOrder.orderNumber} — ${statusLabel.split('—')[0].trim()}`,
       html,
-    }).catch((err) => console.warn('[Sektor webhook] Status email failed:', err));
+      orderId: sfOrder.id,
+    }).catch((err) => {
+      console.warn('[Sektor webhook] Status email failed:', err);
+      return { success: false };
+    });
+    emailed = !!res.success;
   }
 
   await logAuditEvent({
     action: 'SEKTOR_STATUS_UPDATE',
     module: 'GOVERNANCE',
     targetId: sfOrder.id,
-    payloadJson: { orderNumber: sfOrder.orderNumber, status, trackingNumber, myobInvoiceNumber },
+    payloadJson: { orderNumber: sfOrder.orderNumber, status, trackingNumber, emailed },
   }).catch(() => {});
 
   return NextResponse.json({ received: true, matched: true, orderNumber: sfOrder.orderNumber, status });
